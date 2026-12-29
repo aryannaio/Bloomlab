@@ -68,7 +68,10 @@ export const references = [
     name: 'GOV.UK · Extracting and sorting observations',
     url: 'https://www.gov.uk/service-manual/user-research/analyse-a-research-session',
   },
-  { name: 'ASQ · Drawing a process flow', url: 'https://asq.org/quality-resources/flowchart' },
+  {
+    name: 'Atlassian · Drawing a process flow',
+    url: 'https://www.atlassian.com/work-management/project-management/flowchart',
+  },
   {
     name: 'GOV.UK · Consent and anonymous notes',
     url: 'https://www.gov.uk/service-manual/user-research/taking-notes-and-recording-user-research-sessions',
