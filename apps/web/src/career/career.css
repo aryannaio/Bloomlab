@@ -221,6 +221,22 @@
 .career .cs-focus {
   background: #fff9e1;
 }
+.career .cs-sample {
+  background: #f1faf7;
+  line-height: 1.55;
+}
+.career .cs-sample summary {
+  padding: 10px 0;
+}
+.career .cs-sample details {
+  margin: 4px 0;
+  padding: 0;
+}
+.career .cs-sample details details {
+  background: white;
+  padding: 4px 12px;
+  border-radius: 12px;
+}
 .career .cs-feedback {
   background: #ddf7ee;
 }
@@ -275,6 +291,18 @@
   .career .cs-columns {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
+  }
+  .career .cs-plan > div {
+    display: contents;
+  }
+  .career .cs-focus {
+    order: -3;
+  }
+  .career .cs-sample {
+    order: -2;
+  }
+  .career .cs-plan-later .cs-learn {
+    order: -1;
   }
 }
 @media (max-width: 640px) {

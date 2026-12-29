@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Button, Field, Input, Select, StatusPill } from '@bloomlab/design-system';
-import { content } from '../content/bundle';
+import { content, featureGuide } from '../content/bundle';
 import { db } from '../data/db';
 import { ResultView } from '../exercise/ResultView';
 import {
@@ -59,6 +59,7 @@ export default function SearchScreen() {
     else input.current?.focus();
   }, [entry, attemptId]);
   const feature = content.ghl_features.find((f) => f.id === entry);
+  const guide = feature && featureGuide(feature);
   const term = content.glossary.find((g) => g.id === entry);
   const attempt = history?.attempts.find((a) => a.id === attemptId);
   const exercise = content.exercises.find((e) => e.id === attempt?.exercise_id);
@@ -218,9 +219,12 @@ export default function SearchScreen() {
           </ol>
         </>
       )}
-      {feature && (
+      {feature && guide && (
         <section className={styles.detail} aria-label="GHL registry guidance">
-          <StatusPill label={feature.status.replaceAll('_', ' ')} tone="neutral" />
+          <div>
+            At last review <StatusPill label={feature.status.replaceAll('_', ' ')} tone="neutral" />
+          </div>
+          {guide.caution && <p>{guide.caution}</p>}
           <p>{fidelity[feature.simulation_fidelity]}</p>
           {feature.approximation_note && <p>{feature.approximation_note}</p>}
           {feature.verification_note && (
@@ -241,7 +245,7 @@ export default function SearchScreen() {
           )}
           <p>
             Verified {feature.last_verified}.{' '}
-            <a href={feature.source_url} target="_blank" rel="noreferrer">
+            <a href={guide.url} target="_blank" rel="noreferrer">
               Official documentation (opens a new tab)
             </a>
           </p>

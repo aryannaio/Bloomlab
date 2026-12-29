@@ -255,7 +255,7 @@
   list-style: none;
 }
 
-.slots > li,
+.slots > div,
 .booked > li {
   min-width: 0;
 }

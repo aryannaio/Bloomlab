@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Diagnostic } from './Diagnostic';
 import { Practice } from './Practice';
+import { WeekBrief } from './WeekBrief';
+import { readings } from './workSamples';
 import { attempt, nextRound } from './assessment';
 import { Link } from 'react-router';
 import { content } from '../content/bundle';
@@ -99,7 +101,7 @@ function Day({ ctx, index, go }: { ctx: Context; index: number; go: (i: number) 
   const unit = content.learning_units.find((u) => u.id === week.id);
   const firstMonth = !!row && w < 4;
   const session = w * 5 + d;
-  const [provider, topic, tip, url] = week.resource;
+  const [provider, topic, tip, url] = readings[w + 1] ?? week.resource;
   const half = Math.ceil(week.headings.length / 2);
   const read =
     [
@@ -151,14 +153,21 @@ function Day({ ctx, index, go }: { ctx: Context; index: number; go: (i: number) 
           fictional data and authorized practice environments. Fees are examples.
         </p>
       )}
-      <div className="cs-columns">
+      <div className={firstMonth ? 'cs-columns cs-plan' : 'cs-columns cs-plan cs-plan-later'}>
         <div>
+          {row && (
+            <article className="cs-focus">
+              <small>Session {session + 1} of 130 / Your assignment</small>
+              <h2>{row[0]}</h2>
+              <p>{row[ctx.course.seat === 'A' ? 1 : 2]}</p>
+              <p>Try it independently first. A written recap or a silent demo is fine.</p>
+            </article>
+          )}
           {firstMonth && <Practice key={session} ctx={ctx} session={session} />}
           <article>
             {row ? (
               <>
-                <small>Session {w * 5 + d + 1} of 130</small>
-                <h2>{row[0]}</h2>
+                <h2>Finish today’s work</h2>
                 {firstMonth ? (
                   <p>
                     Apply the lesson to your own deliverable. If there is no suitable contact,
@@ -222,18 +231,7 @@ function Day({ ctx, index, go }: { ctx: Context; index: number; go: (i: number) 
           </div>
         </div>
         <div>
-          {firstMonth && (
-            <article className="cs-focus">
-              <small>Work to show / Week {w + 1}</small>
-              <h2>{row[0]}</h2>
-              <h3>{nameOf(ctx.course.seat, ctx.course)} · Your brief</h3>
-              <p>{row[ctx.course.seat === 'A' ? 1 : 2]}</p>
-              <p>
-                Keep your first answer independent. Swap lead roles on Fridays. Use a written recap
-                or screen recording if you prefer to stay off camera.
-              </p>
-            </article>
-          )}
+          {row && <WeekBrief key={w} week={w} day={d} seat={ctx.course.seat} />}
           {row && (
             <article className="cs-learn">
               <small>{firstMonth ? 'Optional · Bloomlab Academy' : 'Bloomlab Academy'}</small>
@@ -256,6 +254,7 @@ function Day({ ctx, index, go }: { ctx: Context; index: number; go: (i: number) 
                     {topic} ↗
                   </a>
                   <p>{tip}</p>
+                  {provider === 'HubSpot Academy' && <p>Lessons may require a free account.</p>}
                 </>
               )}
             </article>

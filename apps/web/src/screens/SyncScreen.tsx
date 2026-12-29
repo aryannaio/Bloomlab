@@ -417,7 +417,7 @@ export default function SyncScreen() {
         AI settings
       </Link>
       <Link to="/career" className={styles.link}>
-        Career Studio · Email sign-in and progress
+        Sign in to Career Studio to see your progress
       </Link>
       {!device && (
         <p className={styles.muted} role="status">

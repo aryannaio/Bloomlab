@@ -13,7 +13,7 @@ import {
   type SimulatorScenario,
 } from '@bloomlab/simulator-core';
 
-import { content } from '../../content/bundle';
+import { content, featureGuide } from '../../content/bundle';
 import { modeWord } from '../../screens/learningCopy';
 import { featureName } from '../../workflow/palette';
 import {
@@ -74,6 +74,7 @@ export function Feature({ id }: { id: string }) {
   const feature = content.ghl_features.find((candidate) => candidate.id === id);
   const headingId = useId();
   if (!feature) return null;
+  const guide = featureGuide(feature);
   return (
     <aside className={styles.feature} aria-labelledby={headingId} data-embed="feature">
       <p className={styles.embedLabel}>In GHL</p>
@@ -108,18 +109,14 @@ export function Feature({ id }: { id: string }) {
           {
             kind: 'text',
             label: (
-              <a
-                href={feature.source_url}
-                target="_blank"
-                rel="noreferrer"
-                className={styles.featureLink}
-              >
+              <a href={guide.url} target="_blank" rel="noreferrer" className={styles.featureLink}>
                 Official documentation
               </a>
             ),
           },
         ]}
       />
+      {guide.caution && <p className={styles.featureText}>{guide.caution}</p>}
     </aside>
   );
 }

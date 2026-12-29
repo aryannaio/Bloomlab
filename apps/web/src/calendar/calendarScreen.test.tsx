@@ -67,6 +67,23 @@ const slotTimes = () =>
   );
 
 describe('the Lab opens on the shared account', () => {
+  it('keeps one tab stop per available day and lets the learner explore times before choosing', async () => {
+    await openLab();
+    const days = within(screen.getByTestId('calendar-week')).getAllByRole('toolbar');
+    for (const day of days) {
+      expect(day.querySelectorAll('button[tabindex="0"]')).toHaveLength(1);
+    }
+    const times = within(days[0]!).getAllByRole('button');
+    fireEvent.keyDown(times[0]!, { key: 'ArrowDown' });
+    expect(times[1]).toHaveFocus();
+    expect(times[1]).toHaveAttribute('tabindex', '0');
+    fireEvent.keyDown(times[1]!, { key: 'End' });
+    expect(times.at(-1)).toHaveFocus();
+    fireEvent.keyDown(times.at(-1)!, { key: 'ArrowDown' });
+    expect(times[0]).toHaveFocus();
+    expect(screen.queryByTestId('chosen-slot')).toBeNull();
+  });
+
   it('shows the scenario’s calendar, its schedule and what is already booked', async () => {
     await openLab();
     expect(screen.getByTestId('calendar-picker')).toHaveValue('consultation');

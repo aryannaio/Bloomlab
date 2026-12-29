@@ -35,6 +35,7 @@ const EMPTY = {
     'Unlinked device has no server usage data',
   ],
   sync: ['Create a sync key', 'Unlinked device offers recovery-key creation'],
+  career: ['Email sign-in', 'The signed-out learner sees setup guidance and no partner records'],
   'incident-case': ['Nothing has run yet.', 'Empty incident reproduction log'],
 };
 
@@ -407,6 +408,20 @@ export async function runSemanticStates({
       if(url.origin===location.origin&&url.pathname==='/api/sync/devices')return Response.json({devices:[{
         device_id:device.device_id,device_label:'Controlled disposable browser',current:true,
         created_at:new Date().toISOString(),last_seen_at:new Date().toISOString(),revoked_at:null}]});
+      if(url.origin===location.origin&&url.pathname==='/api/career'){
+        const request=JSON.parse(init.body);
+        if(request.action==='set'){
+          if(request.field!=='diagnostic-0'||request.revision!==0||request.value.picks?.join()!=='0,2,1,1,2')
+            throw Error('Unexpected practice submission');
+          sessionStorage.setItem('controlled-diagnostic',JSON.stringify(request.value.picks));
+        }
+        const picks=JSON.parse(sessionStorage.getItem('controlled-diagnostic')||'null');
+        return Response.json({start:'2027-01-04',seat:'A',
+          members:[{seat:'A',name:'Practice learner',units:[],attempts:[],assessed:!!picks,practices:0}],
+          entries:picks?[{field:'diagnostic-0',owner:'A',revision:1,
+            value:{picks,date:new Date(Date.now()+8*3600000).toISOString().slice(0,10)}}]:[]
+        });
+      }
       return original(input,init);
     };
   })()`,
@@ -428,6 +443,32 @@ export async function runSemanticStates({
       'exact screen path and browser build',
       'native link dialog completed',
       'synthetic session persisted; private key omitted from evidence',
+    ],
+  );
+  const career = screens.find((row) => row.name === 'career');
+  await go(career);
+  await wait(has('0 of 5 answered'), 'Empty diagnostic for a linked learner');
+  for (const [i, pick] of [0, 2, 1, 1, 2].entries())
+    await activate(`.cs-options label:nth-of-type(${pick + 1}) input[name="item${i}"]`);
+  await activate('Save and see my results');
+  await wait(has('10 / 10'), 'Scored answers displayed');
+  await go(career);
+  await wait(has('Diagnostic complete'), 'Assessment status after reload');
+  await activate('Diagnostic');
+  await wait(has('10 / 10'), 'Original diagnostic restored');
+  assert(
+    await page.evaluate(
+      "!!document.querySelector('[data-review-private]') && !document.querySelector('input[name=item0]')",
+    ),
+  );
+  await record(
+    career,
+    'completed',
+    'Disposable browser response fixture for a submitted baseline. Server isolation is verified separately.',
+    [
+      'Five answers submitted through the learner form',
+      'The score and completion status survive reload',
+      'The original answer form is replaced by a private report',
     ],
   );
 }

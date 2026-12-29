@@ -20,6 +20,7 @@ it('masks private screenshot content, restores the DOM and fails closed', () => 
         captures++;
         assert.equal(method, 'Page.captureScreenshot');
         assert.equal(options.captureBeyondViewport, false);
+        assert.equal(dom.window.getComputedStyle(dom.window.document.querySelector('[data-review-private] span')).transition, 'none');
         for (const element of dom.window.document.querySelectorAll('[data-testid], [data-review-private], [data-review-private] *, img'))
           assert.equal(dom.window.getComputedStyle(element).visibility, 'hidden');
         assert.equal(dom.window.getComputedStyle(dom.window.document.querySelector('#ordinary')).visibility, 'visible');

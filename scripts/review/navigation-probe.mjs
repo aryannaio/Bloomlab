@@ -12,6 +12,7 @@ const HEAD = process.env.REVIEW_HEAD;
 const REQUIRED_DESTINATIONS = [
   '/',
   '/campaign',
+  '/career',
   '/skills',
   '/search',
   '/workflow',

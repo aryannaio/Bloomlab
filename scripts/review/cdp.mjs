@@ -219,7 +219,8 @@ export async function screenshot(page, file, clip, beyondViewport = true) {
     const masked = await page.evaluate(`(() => {
       const style = document.createElement('style');
       style.id = ${JSON.stringify(maskId)};
-      style.textContent = '[data-review-private], [data-review-private] *, [data-testid="sync-key"], input[type="password"], img[alt="QR code of your Bloomlab Sync Key"] { visibility: hidden !important; }';
+      // Reduced motion can still leave visibility mid-transition on the capture frame.
+      style.textContent = '[data-review-private], [data-review-private] *, [data-testid="sync-key"], input[type="password"], img[alt="QR code of your Bloomlab Sync Key"] { transition: none !important; animation: none !important; visibility: hidden !important; }';
       document.head.append(style);
       return !!style.sheet && [...document.querySelectorAll('[data-review-private], [data-review-private] *, [data-testid="sync-key"], input[type="password"], img[alt="QR code of your Bloomlab Sync Key"]')]
         .every(element => getComputedStyle(element).visibility === 'hidden');
