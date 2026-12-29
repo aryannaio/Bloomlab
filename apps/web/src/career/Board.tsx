@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Diagnostic } from './Diagnostic';
+import { Practice } from './Practice';
+import { attempt, nextRound } from './assessment';
 import { Link } from 'react-router';
 import { content } from '../content/bundle';
 import {
@@ -71,6 +74,10 @@ function Progress({ ctx, w }: { ctx: Context; w: number }) {
             overall
           </p>
           <p>
+            {p.assessed ? 'Diagnostic complete' : 'Diagnostic pending'} / {p.practices ?? 0} of 20
+            cases submitted
+          </p>
+          <p>
             {p.units.includes(week.id) ? 'Lesson finished' : 'Lesson open'} /{' '}
             {p.attempts.includes(week.exercise) ? 'Practice attempted' : 'No synced attempt yet'}
           </p>
@@ -90,6 +97,8 @@ function Day({ ctx, index, go }: { ctx: Context; index: number; go: (i: number) 
   const week = weeks[w]!,
     row = week.days[d];
   const unit = content.learning_units.find((u) => u.id === week.id);
+  const firstMonth = !!row && w < 4;
+  const session = w * 5 + d;
   const [provider, topic, tip, url] = week.resource;
   const half = Math.ceil(week.headings.length / 2);
   const read =
@@ -135,17 +144,33 @@ function Day({ ctx, index, go }: { ctx: Context; index: number; go: (i: number) 
           </button>
         ))}
       </div>
+      {firstMonth && (
+        <p className="cs-guide">
+          Start anytime, even before the calendar date. Allow about 75 minutes. Study for 15, work
+          independently for 30, review together for 15 and spend 15 on a buyer conversation. Use
+          fictional data and authorized practice environments. Fees are examples.
+        </p>
+      )}
       <div className="cs-columns">
         <div>
+          {firstMonth && <Practice key={session} ctx={ctx} session={session} />}
           <article>
             {row ? (
               <>
                 <small>Session {w * 5 + d + 1} of 130</small>
                 <h2>{row[0]}</h2>
-                <p>
-                  Learn together for 20–40 minutes. Work in parallel for 45, then spend 30–45 on
-                  client work.
-                </p>
+                {firstMonth ? (
+                  <p>
+                    Apply the lesson to your own deliverable. If there is no suitable contact,
+                    rehearse the conversation and record it as practice. Count only real outreach in
+                    Results.
+                  </p>
+                ) : (
+                  <p>
+                    Learn together for 20–40 minutes. Work in parallel for 45, then spend 30–45 on
+                    client work.
+                  </p>
+                )}
                 {(['A', 'B'] as const).map((seat, i) => (
                   <Check
                     key={seat}
@@ -197,22 +222,42 @@ function Day({ ctx, index, go }: { ctx: Context; index: number; go: (i: number) 
           </div>
         </div>
         <div>
+          {firstMonth && (
+            <article className="cs-focus">
+              <small>Work to show / Week {w + 1}</small>
+              <h2>{row[0]}</h2>
+              <h3>{nameOf(ctx.course.seat, ctx.course)} · Your brief</h3>
+              <p>{row[ctx.course.seat === 'A' ? 1 : 2]}</p>
+              <p>
+                Keep your first answer independent. Swap lead roles on Fridays. Use a written recap
+                or screen recording if you prefer to stay off camera.
+              </p>
+            </article>
+          )}
           {row && (
             <article className="cs-learn">
-              <small>Bloomlab Academy</small>
+              <small>{firstMonth ? 'Optional · Bloomlab Academy' : 'Bloomlab Academy'}</small>
               <h2>{unit?.title}</h2>
-              <p>{read}</p>
+              <p>
+                {firstMonth
+                  ? 'Additional practice from the Academy. Use the daily case for your Month 1 assessment.'
+                  : read}
+              </p>
               <div className="cs-row">
                 <Link className="cs-main" to={'/academy/' + week.id}>
                   Open lesson
                 </Link>
                 <Link to={'/exercise/' + week.exercise}>Practice case</Link>
               </div>
-              <h3>{provider}</h3>
-              <a href={url} target="_blank" rel="noreferrer">
-                {topic} ↗
-              </a>
-              <p>{tip}</p>
+              {!firstMonth && (
+                <>
+                  <h3>{provider}</h3>
+                  <a href={url} target="_blank" rel="noreferrer">
+                    {topic} ↗
+                  </a>
+                  <p>{tip}</p>
+                </>
+              )}
             </article>
           )}
           <Progress ctx={ctx} w={w} />
@@ -268,10 +313,17 @@ function Team({ ctx }: { ctx: Context }) {
     </article>
   );
 }
-const tabs = ['Day plan', '26 weeks', 'Win clients', 'Results', 'Pair settings'];
+const tabs = ['Day plan', '26 weeks', 'Win clients', 'Results', 'Pair settings', 'Diagnostic'];
 export function Board(ctx: Context) {
   const { course } = ctx;
-  const [tab, choose] = useState(0);
+  const [tab, choose] = useState(() => (attempt(course, nextRound(course)) ? 0 : 5));
+  useEffect(() => {
+    const protect = (event: BeforeUnloadEvent) => {
+      if (document.querySelector('.career [data-draft]')) event.preventDefault();
+    };
+    window.addEventListener('beforeunload', protect);
+    return () => window.removeEventListener('beforeunload', protect);
+  }, []);
   const [index, select] = useState(() => currentDay(course.start));
   const w = Math.floor(index / 7);
   const canLeave = () =>
@@ -291,7 +343,10 @@ export function Board(ctx: Context) {
             key={name}
             aria-pressed={tab === i}
             onClick={() => {
-              if (i !== tab && canLeave()) choose(i);
+              if (i !== tab && canLeave()) {
+                choose(i);
+                window.scrollTo(0, 0);
+              }
             }}
           >
             {name}
@@ -301,6 +356,7 @@ export function Board(ctx: Context) {
       {course.members.length === 1 && (
         <p>Your partner will appear here after activating their account.</p>
       )}
+      {tab === 5 && <Diagnostic ctx={ctx} go={go} />}
       {tab === 0 && <Day ctx={ctx} index={index} go={go} />}
       {tab === 1 && (
         <>

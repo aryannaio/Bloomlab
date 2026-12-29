@@ -171,6 +171,84 @@
 .career .cs-green {
   background: #e0f8f1;
 }
+.career .cs-options {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  margin: 22px 0;
+}
+.career .cs-options legend {
+  font-size: 18px;
+  font-weight: 650;
+  padding: 0;
+  margin-bottom: 8px;
+}
+.career .cs-options label {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-weight: 450;
+  border: 1px solid #d8d9ef;
+  border-radius: 12px;
+  padding: 12px 15px;
+  margin: 7px 0;
+  cursor: pointer;
+}
+.career .cs-options label:hover,
+.career .cs-options label:has(:checked) {
+  border-color: #7262cc;
+  background: #f1eeff;
+}
+.career .cs-options input {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  min-height: 0;
+  margin: 3px 0 0;
+  accent-color: #6541c9;
+}
+.career .cs-feedback,
+.career .cs-caution,
+.career .cs-demo,
+.career .cs-response,
+.career .cs-guide {
+  border-radius: 14px;
+  padding: 16px;
+  background: #f0efff;
+  border: 0;
+  margin: 14px 0;
+}
+.career .cs-focus {
+  background: #fff9e1;
+}
+.career .cs-feedback {
+  background: #ddf7ee;
+}
+.career .cs-response {
+  white-space: pre-wrap;
+}
+.career .cs-caution {
+  background: #ffe3cf;
+}
+.career .cs-guide {
+  font-size: 15px;
+  margin-bottom: 0;
+}
+.career .cs-reading {
+  display: grid;
+  gap: 5px;
+  font-size: 15px;
+}
+.career .cs-tutorial {
+  line-height: 1.6;
+}
+.career .cs-tutorial h3 {
+  margin-top: 24px;
+}
+.career .cs-tutorial form[data-draft] {
+  border-left: 3px solid #9178dc;
+  padding-left: 10px;
+}
 .career progress {
   width: 100%;
   height: 12px;

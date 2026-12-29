@@ -138,6 +138,43 @@ describe('Paired Career Studio', () => {
       .run();
     await post(a, 'read', {}, 401);
   });
+  it('keeps scored work private, rejects early retests and protects first attempts', async () => {
+    const key = generateSyncKey(),
+      a = (await learner(key)).session_token,
+      other = (await learner(key)).session_token,
+      b = (await learner()).session_token;
+    const team = crypto.randomUUID();
+    await access(a, 'activate', await invite(team, 'A'));
+    await access(b, 'activate', await invite(team, 'B'));
+    const save = (field: string, value: unknown, status = 200, revision = 0) =>
+      post(a, 'set', { field, value, revision, owner: 'B' }, status);
+    const record = { picks: [0, 1, 2, 1, 1], date: '2001-01-01' };
+    const review = { marks: [2, 1, 1, 1, 0], blocked: false, feedback: 'Personal correction' };
+    await save('diagnostic-1', record, 400);
+    await save('diagnostic-0', { picks: [2, 2, 2, 2, 3] }, 400);
+    await save('diagnostic-0', record);
+    await save('diagnostic-0', record, 409, 1);
+    await save('diagnostic-1', record, 400);
+    await save('diagnostic-2', record, 400);
+    await save('review-0', review, 400);
+    await save('practice-20', { answer: 'A private answer', pick: 1 }, 400);
+    await save('practice-0', { answer: 'A private answer', pick: 1 });
+    await save('practice-0', { answer: 'A replacement', pick: 1 }, 409, 1);
+    await save('review-0', review);
+    await save('review-0', review, 409);
+    expect((await post(other, 'read')).entries).toHaveLength(3);
+    const partner = await post(b, 'read');
+    expect(partner.entries).toEqual([]);
+    expect(partner.members[0]).toMatchObject({ assessed: true, practices: 1 });
+    expect(partner.members[1]).toMatchObject({ assessed: false, practices: 0 });
+    await env.DB.prepare(
+      "UPDATE career_entries SET value=json_set(value,'$.date','2020-01-01') WHERE team_id=? AND field='diagnostic-0'",
+    )
+      .bind(team)
+      .run();
+    await save('diagnostic-1', record);
+    await save('diagnostic-2', record);
+  });
   it('rejects expired setup links and throttles repeated password failures', async () => {
     const a = (await learner()).session_token;
     await access(a, 'activate', await invite(crypto.randomUUID(), 'A', true), 401);

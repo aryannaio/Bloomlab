@@ -26,12 +26,19 @@ export function currentDay(start: string) {
   return Math.min(181, Math.max(0, Math.round((+at(today()) - +at(start)) / 86400000)));
 }
 export type Seat = 'A' | 'B';
-export type Member = { seat: Seat; name: string; units: string[]; attempts: string[] };
+export type Member = {
+  seat: Seat;
+  name: string;
+  units: string[];
+  attempts: string[];
+  assessed?: boolean;
+  practices?: number;
+};
 export type Entry = {
   owner: Seat | 'team';
   field: string;
   revision: number;
-  value: string | number | boolean;
+  value: string | number | boolean | Record<string, unknown>;
 };
 export interface Course {
   seat: Seat;
