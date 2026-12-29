@@ -322,7 +322,7 @@ describe('devices (SYNC-004, SYNC-005)', () => {
 });
 
 describe('schema (DATA-004, DATA-005)', () => {
-  it('creates the spec §93 tables plus notes, private media/recovery and call infrastructure, and no curriculum tables', async () => {
+  it('creates the spec §93 tables plus notes, private media/recovery, call and pair progress infrastructure, and no curriculum tables', async () => {
     const { results } = await env.DB.prepare(
       "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'd1_%' AND name NOT LIKE '_cf_%'",
     ).all<{ name: string }>();
@@ -360,6 +360,10 @@ describe('schema (DATA-004, DATA-005)', () => {
         'call_voice_assets',
         'scenario_attachments',
         'recovery_stages',
+        'career_accounts',
+        'career_entries',
+        'career_members',
+        'career_teams',
       ].sort(),
     );
     for (const learnerOwned of [

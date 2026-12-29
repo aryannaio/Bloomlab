@@ -35,7 +35,7 @@ import { DeviceIdentity } from './DeviceIdentity';
 import styles from './SyncScreen.module.css';
 
 const RECOVERY_WARNING =
-  'There is no account and no password reset. If you lose every connected device and this key, nothing on the server can be recovered. Save the key somewhere safe before you continue.';
+  'Keep this recovery key somewhere safe. There is no automatic password reset. Anyone with this key can access your progress.';
 
 const TONES: Record<SyncStatus, StatusTone> = {
   offline: 'warning',
@@ -367,7 +367,7 @@ function Linked({ device }: { device: DeviceRecord }) {
       <Stack gap={3}>
         <h2 className={styles.heading}>Your sync key</h2>
         <p className={styles.muted}>
-          Use it to link another device. Keep it private: it is the only way back in.
+          Keep it private. Use it to recover your progress on another device.
         </p>
         {device.sync_key && showKey ? (
           <Stack gap={3}>
@@ -415,6 +415,9 @@ export default function SyncScreen() {
       </h1>
       <Link to="/settings/ai" className={styles.link}>
         AI settings
+      </Link>
+      <Link to="/career" className={styles.link}>
+        Career Studio · Email sign-in and progress
       </Link>
       {!device && (
         <p className={styles.muted} role="status">

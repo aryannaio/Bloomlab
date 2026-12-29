@@ -1,0 +1,235 @@
+.career {
+  color: var(--bl-color-text);
+  max-width: 1120px;
+  margin: 28px auto 0;
+  overflow-wrap: anywhere;
+}
+.career h1,
+.career h2,
+.career h3 {
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  margin: 0 0 12px;
+  font-family: var(--bl-font-display, 'Bricolage Grotesque', sans-serif);
+}
+.career h1 {
+  font-size: clamp(32px, 4vw, 46px);
+}
+.career h2 {
+  font-size: clamp(23px, 3vw, 30px);
+}
+.career h3 {
+  font-size: 20px;
+  margin: 18px 0 8px;
+}
+.career p {
+  margin: 9px 0 15px;
+}
+.career .cs-banner,
+.career article {
+  margin: 16px 0;
+  padding: clamp(16px, 2.4vw, 29px);
+  border: 1px solid #dedfec;
+  background: white;
+  border-radius: 22px;
+  min-width: 0;
+}
+.career .cs-banner {
+  background:
+    radial-gradient(circle at 92% 5%, #ffec9e 0 6%, transparent 6.3%),
+    linear-gradient(135deg, #efeaff, #d9eeff 78%, #a5e6dd);
+  padding-right: 16%;
+}
+.career .cs-banner h2 {
+  font-size: clamp(29px, 3.3vw, 44px);
+  max-width: 28ch;
+}
+.career small {
+  font-weight: 700;
+  display: block;
+  color: #513999;
+  margin-bottom: 9px;
+}
+.career .cs-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin: 12px 0;
+}
+.career .cs-heading h1 {
+  margin: 0 auto 0 0;
+}
+.career [role='status'] {
+  font-size: 14px;
+}
+.career [role='alert'] {
+  padding: 15px;
+  border-radius: 14px;
+  background: #ffe1ee;
+}
+.career .cs-columns,
+.career .cs-pair,
+.career .cs-days {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(285px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.career .cs-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.career .cs-days {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+}
+.career .cs-days button {
+  padding: 9px 0;
+}
+.career .cs-days span {
+  font-size: 13px;
+  font-weight: 500;
+}
+.career select,
+.career button,
+.career input,
+.career textarea,
+.career .cs-main {
+  font: inherit;
+  font-size: 16px;
+  min-height: 44px;
+  border: 1px solid #cac9de;
+  border-radius: 12px;
+  background: white;
+  color: inherit;
+  padding: 9px 13px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.career button,
+.career .cs-main {
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  text-decoration: none;
+}
+.career .cs-main,
+.career [aria-pressed='true'] {
+  background: #31235a;
+  color: white;
+  border-color: #31235a;
+}
+.career button:hover,
+.career .cs-main:hover {
+  border-color: #765acc;
+  box-shadow: 0 2px 5px #25125b20;
+}
+.career button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.career select {
+  flex: 1;
+  min-width: 0;
+}
+.career label {
+  display: block;
+  margin: 14px 0;
+  font-weight: 600;
+}
+.career label input,
+.career textarea,
+.career label select {
+  display: block;
+  margin-top: 5px;
+  width: 100%;
+  font-weight: 400;
+}
+.career .cs-check {
+  display: flex;
+  gap: 14px;
+  padding: 17px 0;
+  border-top: 1px solid #dedfec;
+  font-weight: 400;
+  margin: 0;
+}
+.career .cs-check input {
+  flex-shrink: 0;
+  margin: 3px 0 0;
+  width: 21px;
+  height: 21px;
+  min-height: 0;
+  accent-color: #6541c9;
+}
+.career .cs-check:has(:checked) strong {
+  color: #156049;
+}
+.career .cs-learn {
+  background: linear-gradient(140deg, #efebff, white);
+}
+.career .cs-green {
+  background: #e0f8f1;
+}
+.career progress {
+  width: 100%;
+  height: 12px;
+  accent-color: #563cc5;
+}
+.career details {
+  margin: 10px 0;
+  padding: 12px 0;
+  border-top: 1px solid #d5d4e7;
+}
+.career summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.career blockquote {
+  margin: 12px 0;
+  padding-left: 15px;
+  border-left: 4px solid #9984e6;
+}
+.career li + li {
+  margin-top: 10px;
+}
+@media (max-width: 1070px) {
+  .career .cs-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+@media (max-width: 640px) {
+  .career .cs-days {
+    gap: 3px;
+  }
+  .career .cs-days button,
+  .career .cs-days span {
+    font-size: 11px;
+  }
+  .career .cs-row {
+    gap: 6px;
+  }
+  .career button {
+    padding: 8px;
+  }
+  .career .cs-pair {
+    grid-template-columns: 1fr;
+  }
+  .career .cs-banner {
+    padding: 16px;
+    background: linear-gradient(130deg, #efeaff, #c2eff2);
+  }
+  .career .cs-week {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px auto;
+  }
+  .career .cs-week select {
+    padding: 6px;
+    text-overflow: ellipsis;
+    width: 100%;
+  }
+  .career .cs-heading h1 {
+    width: 100%;
+  }
+}

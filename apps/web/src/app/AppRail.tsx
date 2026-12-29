@@ -40,6 +40,7 @@ interface Area {
 const AREAS: Area[] = [
   { to: '/', label: 'Home', icon: IconHome, end: true },
   { to: '/campaign', label: 'Campaign', icon: IconCampaign },
+  { to: '/career', label: 'Career Studio', icon: IconCalendar },
   { to: '/skills', label: 'Skill Map', icon: IconMap },
   { to: '/search', label: 'Search', icon: IconSearch },
   { to: '/workflow', label: 'Workflow', icon: IconBolt },
