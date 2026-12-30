@@ -27,8 +27,8 @@ export default defineConfig({
       includeAssets: ['favicon.svg', 'icons/*.png'],
       manifest: {
         id: '/',
-        name: 'Bloomlab',
-        short_name: 'Bloomlab',
+        name: 'Bloomdeck',
+        short_name: 'Bloomdeck',
         description: 'A mastery simulator for funnel and GoHighLevel systems.',
         lang: 'en',
         start_url: '/',

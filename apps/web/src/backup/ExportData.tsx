@@ -39,7 +39,7 @@ export function ExportData() {
           file; keep it private. Use the separate private-media archive below for recoverable files.
         </p>
         <Button loading={busy} onClick={() => void run()}>
-          Export Bloomlab Data
+          Export Bloomdeck Data
         </Button>
         <p role={error ? 'alert' : 'status'}>{status}</p>
       </section>

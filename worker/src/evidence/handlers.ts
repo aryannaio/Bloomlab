@@ -180,7 +180,7 @@ export async function handleEvidence(request: Request, env: Storage): Promise<Re
   try {
     const session = await authenticate(request, env.DB);
     if (!session)
-      throw new AssetError(401, 'Link this device with your Bloomlab Sync Key, then retry.');
+      throw new AssetError(401, 'Link this device with your Bloomdeck Sync Key, then retry.');
     const url = new URL(request.url);
     const match = /^\/api\/evidence\/assets\/([a-f0-9-]{36})(\/image)?$/.exec(url.pathname);
     if (!match || !z.string().uuid().safeParse(match[1]).success)

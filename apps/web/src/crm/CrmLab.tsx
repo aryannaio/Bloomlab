@@ -121,7 +121,7 @@ export default function CrmLab() {
         </h1>
         <p className={styles.lead}>
           {account.account.name}. Everything you change here happens in the same simulated account
-          the rest of Bloomlab runs on.
+          the rest of Bloomdeck runs on.
         </p>
       </div>
 
@@ -220,7 +220,7 @@ export default function CrmLab() {
 
       {refusal && (
         <Surface tone="snow" padding="md" className={styles.refusal} role="alert">
-          <p className={styles.refusalTitle}>Bloomlab refused that change.</p>
+          <p className={styles.refusalTitle}>Bloomdeck refused that change.</p>
           <p className={styles.refusalBody}>{refusal.message}</p>
           <div className={styles.actions}>
             <Button size="sm" variant="ghost" onClick={dismissRefusal}>

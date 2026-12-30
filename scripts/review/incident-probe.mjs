@@ -174,7 +174,7 @@ try {
     reproduced: auth.ready,
     credentialRefused: auth.reasons.some((row) => row.includes('refused the credential')),
     statusShown: auth.body.includes('401'),
-    endpointDescribedAsSimulated: auth.body.includes('Bloomlab sends no request'),
+    endpointDescribedAsSimulated: auth.body.includes('Bloomdeck sends no request'),
     // The token itself is never written anywhere a learner or a log can read it.
     noTokenLeak: !auth.body.includes('rota_live_'),
   });

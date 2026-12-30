@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Bloomlab web application (React + Vite, served by the Cloudflare Worker)",
+  "description": "Bloomdeck web application (React + Vite, served by the Cloudflare Worker)",
   "scripts": {
     "dev": "vite",
     "build": "vite build && node ../../scripts/check-browser-secrets.mjs",

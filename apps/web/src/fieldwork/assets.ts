@@ -59,7 +59,7 @@ export async function evidenceFetch(
   const device = await database.device.toCollection().first();
   if (!device?.session_token)
     throw new Error(
-      'Link this device with your Bloomlab Sync Key in Settings, then retry. Your proof is saved here.',
+      'Link this device with your Bloomdeck Sync Key in Settings, then retry. Your proof is saved here.',
     );
   const response = await fetch(`/api/evidence/assets/${id}${image ? '/image' : ''}${query}`, {
     ...init,

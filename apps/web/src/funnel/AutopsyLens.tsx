@@ -153,7 +153,7 @@ function Reach({ autopsy }: { autopsy: FunnelAutopsy }) {
     <View
       id="reach"
       title="Scroll behaviour"
-      note="How far down each step the traffic got, measured in the step's own blocks. Not pixels: Bloomlab models conversion architecture, so depth is counted in the things a visitor was shown."
+      note="How far down each step the traffic got, measured in the step's own blocks. Not pixels: Bloomdeck models conversion architecture, so depth is counted in the things a visitor was shown."
     >
       <div className={styles.autopsyTableWrap}>
         <table className={styles.autopsyTable}>

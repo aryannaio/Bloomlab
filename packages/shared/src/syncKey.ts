@@ -79,7 +79,7 @@ export function normalizeSyncKey(input: string): SyncKeyCheck {
     return { ok: false, reason: `A sync key has ${KEY_LENGTH} characters after BLM` };
   }
   if (/[^0-9A-HJKMNP-TV-Z]/.test(text)) {
-    return { ok: false, reason: 'That is not a Bloomlab sync key' };
+    return { ok: false, reason: 'That is not a Bloomdeck sync key' };
   }
   return { ok: true, key: text };
 }

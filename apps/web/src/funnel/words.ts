@@ -83,7 +83,7 @@ export const BLOCK_ROLE_ORIGIN: Record<FunnelBlockRole, TermOrigin> = {
 
 export const ORIGIN_NOTE: Record<TermOrigin, string> = {
   bloomlab:
-    'Bloomlab conversion vocabulary. HighLevel has no element with this name — you decide the section, this names its job.',
+    'Bloomdeck conversion vocabulary. HighLevel has no element with this name — you decide the section, this names its job.',
   ghl: 'A real HighLevel object. This block uses one from the training account.',
 };
 

@@ -107,7 +107,7 @@ export function PrivateMediaRecovery() {
       </Cluster>
       <Field
         label="Choose private-media archive"
-        hint="Bloomlab .blb archive, up to 25 MB. Choosing a file does not change saved media."
+        hint="Bloomdeck .blb archive, up to 25 MB. Choosing a file does not change saved media."
       >
         <Input
           ref={input}

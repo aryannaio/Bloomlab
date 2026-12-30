@@ -245,13 +245,13 @@ export function Fieldwork({
         ))}
       </ol>
       <p>
-        Work manually in your GHL training/subaccount. Bloomlab records your proof; it does not
+        Work manually in your GHL training/subaccount. Bloomdeck records your proof; it does not
         inspect GHL or verify your reasoning automatically. AI is not needed.
       </p>
       <p className={styles.note}>
         Use fictional records. Crop or redact customer details from screenshots where possible. Do
         not include passwords, tokens, session cookies or account URLs in your proof. Screenshots
-        stay private to your Bloomlab learner.
+        stay private to your Bloomdeck learner.
       </p>
       {!completed && (
         <p role="status">

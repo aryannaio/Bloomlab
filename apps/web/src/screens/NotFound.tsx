@@ -11,7 +11,7 @@ export function NotFound() {
         Nothing at this address.
       </h1>
       <p className={styles.body}>
-        <Link to="/">Back to Bloomlab</Link>
+        <Link to="/">Back to Bloomdeck</Link>
       </p>
     </Stack>
   );

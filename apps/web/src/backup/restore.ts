@@ -184,7 +184,7 @@ function parseBackup(text: string): Parsed {
 }
 async function inspect(backup: Parsed, database: BloomlabDatabase) {
   const device = await database.device.toCollection().first();
-  if (!device) throw new Error('Open Bloomlab on this device before restoring a backup.');
+  if (!device) throw new Error('Open Bloomdeck on this device before restoring a backup.');
   const incoming = rowsOf(backup);
   const current = {} as RestoreRows;
   for (const entity of LOCAL_SYNC_ENTITIES)
@@ -192,7 +192,7 @@ async function inspect(backup: Parsed, database: BloomlabDatabase) {
   for (const records of Object.values(incoming))
     if (records.some((row) => row.learner_id !== device.learner_id))
       throw new Error(
-        'This backup belongs to another learner. Link with its original Bloomlab Sync Key first; records are never reassigned.',
+        'This backup belongs to another learner. Link with its original Bloomdeck Sync Key first; records are never reassigned.',
       );
   const next = {} as RestoreRows;
   const groups: RestorePreview['groups'] = [];

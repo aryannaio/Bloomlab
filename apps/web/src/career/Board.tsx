@@ -1,3 +1,4 @@
+import { Office } from './Office';
 import { SkillsLab } from './SkillsLab';
 import { ProjectShelf, Trail } from './Trail';
 import { FieldLab } from './FieldLab';
@@ -97,7 +98,7 @@ function Progress({ ctx, w }: { ctx: Context; w: number }) {
       ))}
       <p>
         Sessions count when your own task and the shared step are complete. Lesson and practice
-        indicators use your synced Bloomlab records.
+        indicators use your synced Bloomdeck records.
       </p>
     </article>
   );
@@ -273,7 +274,7 @@ function Day({ ctx, index, go }: { ctx: Context; index: number; go: (i: number) 
           {row && <WeekBrief week={w} day={d} seat={ctx.course.seat} />}
           {row && (
             <article className="cs-learn">
-              <small>{firstMonth ? 'Optional · Bloomlab Academy' : 'Bloomlab Academy'}</small>
+              <small>{firstMonth ? 'Optional · Bloomdeck Academy' : 'Bloomdeck Academy'}</small>
               <h2>{unit?.title}</h2>
               <p>
                 {firstMonth
@@ -374,6 +375,7 @@ const tabs = [
   'Portfolio',
   'Role-play',
   'Skills lab',
+  'Office',
 ];
 export function Board(ctx: Context) {
   const { course } = ctx;
@@ -390,6 +392,12 @@ export function Board(ctx: Context) {
   const canLeave = () =>
     !document.querySelector('.career [data-draft]') ||
     confirm('Discard unsaved edits? Choose Cancel to save them first.');
+  function openTab(i: number) {
+    if (i !== tab && canLeave()) {
+      choose(i);
+      window.scrollTo(0, 0);
+    }
+  }
   function go(i: number) {
     if (tab === 0 && i === index) {
       document.getElementById('cs-study')?.focus();
@@ -402,18 +410,19 @@ export function Board(ctx: Context) {
   }
   return (
     <>
+      <label className="cs-section-select">
+        Section
+        <select value={tab} onChange={(e) => openTab(Number(e.target.value))}>
+          {tabs.map((name, i) => (
+            <option key={name} value={i}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </label>
       <div className="cs-row cs-tabs">
         {tabs.map((name, i) => (
-          <button
-            key={name}
-            aria-pressed={tab === i}
-            onClick={() => {
-              if (i !== tab && canLeave()) {
-                choose(i);
-                window.scrollTo(0, 0);
-              }
-            }}
-          >
+          <button key={name} aria-pressed={tab === i} onClick={() => openTab(i)}>
             {name}
           </button>
         ))}
@@ -474,6 +483,7 @@ export function Board(ctx: Context) {
       {tab === 6 && <Portfolio ctx={ctx} initial={w} />}
       {tab === 7 && <Rehearsal ctx={ctx} />}
       {tab === 8 && <SkillsLab />}
+      {tab === 9 && <Office {...ctx} />}
     </>
   );
 }

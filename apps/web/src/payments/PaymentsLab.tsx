@@ -95,7 +95,7 @@ export default function PaymentsLab() {
       </nav>
       {refusal && (
         <section role="alert">
-          <p>Bloomlab refused that change: {refusal.message}</p>
+          <p>Bloomdeck refused that change: {refusal.message}</p>
           <Button variant="ghost" onClick={dismissRefusal}>
             Dismiss
           </Button>

@@ -122,7 +122,7 @@ async function boundedArchive(request: Request): Promise<Uint8Array> {
   const declared = Number(request.headers.get('content-length'));
   if (Number.isFinite(declared) && declared > RECOVERY_MAX_BYTES)
     throw new RecoveryError(413, 'Recovery archive exceeds 25 MB.');
-  if (!request.body) throw new RecoveryError(400, 'Choose a Bloomlab recovery archive.');
+  if (!request.body) throw new RecoveryError(400, 'Choose a Bloomdeck recovery archive.');
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
   let length = 0;
@@ -717,7 +717,7 @@ async function exportArchive(env: Storage, session: Session): Promise<Response> 
     headers: {
       'content-type': RECOVERY_MEDIA_TYPE,
       'content-length': String(archive.byteLength),
-      'content-disposition': `attachment; filename="bloomlab-private-media-${now.slice(0, 10)}.blb"`,
+      'content-disposition': `attachment; filename="bloomdeck-private-media-${now.slice(0, 10)}.blb"`,
       'cache-control': 'private, no-store',
       'x-content-type-options': 'nosniff',
     },

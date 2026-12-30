@@ -106,7 +106,7 @@ export default function DesignGallery() {
     <OnlySection.Provider value={only}>
       <Stack as="article" gap={6} className={styles.screen} aria-labelledby="gallery-title">
         <p className={styles.back}>
-          <Link to="/">← Bloomlab</Link>
+          <Link to="/">← Bloomdeck</Link>
         </p>
         <div>
           <h1 id="gallery-title" className={styles.title}>

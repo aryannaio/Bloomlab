@@ -2,7 +2,7 @@
 // including the glyph wrapper: its 4px gap is distinct from the SVG edge's 6px distance.
 export function sidebarCompositionChecks({ row, icon, glyph, label, gap, labelFontSize }, mode) {
   return {
-    requestedRow: row.height === 56 && row.width >= 44,
+    requestedRow: row.height === 44 && row.width >= 44,
     requestedIcon: icon.visible && icon.width === 20 && icon.height === 20,
     requestedLabel: label.visible && label.boxes > 0 && labelFontSize === 11.5,
     requestedGap: gap === 4,

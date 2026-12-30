@@ -11,7 +11,7 @@ it('masks private screenshot content, restores the DOM and fails closed', () => 
     import {JSDOM} from 'jsdom';
     import {screenshot} from './scripts/review/cdp.mjs';
     const folder = mkdtempSync(join(tmpdir(), 'screenshot-privacy-'));
-    const dom = new JSDOM('<p data-testid="sync-key">synthetic-key</p><div data-review-private><span>private</span></div><input data-review-private value="entered-key"><img alt="QR code of your Bloomlab Sync Key"><p id="ordinary">ordinary content</p>', {runScripts:'outside-only'});
+    const dom = new JSDOM('<p data-testid="sync-key">synthetic-key</p><div data-review-private><span>private</span></div><input data-review-private value="entered-key"><img alt="QR code of your Bloomlab Sync Key"><img alt="QR code of your Bloomdeck Sync Key"><p id="ordinary">ordinary content</p>', {runScripts:'outside-only'});
     let captures = 0;
     let failCapture = false;
     const page = {

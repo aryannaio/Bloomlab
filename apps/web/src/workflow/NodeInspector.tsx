@@ -462,7 +462,7 @@ function StepEditor({
             {(node.ghl_feature_id === 'GHL-WF-SEND-SMS' ||
               node.ghl_feature_id === 'GHL-WF-SEND-EMAIL') && (
               <Field
-                label="Purpose (Bloomlab only)"
+                label="Purpose (Bloomdeck only)"
                 hint="A grading tag such as confirmation or reminder_24h. Not a GoHighLevel setting."
                 id={`${node.id}-purpose`}
               >

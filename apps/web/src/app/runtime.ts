@@ -13,6 +13,6 @@ const MODE_TO_ENVIRONMENT: Readonly<Record<string, RuntimeEnvironment>> = {
 
 export function getRuntimeEnvironment(mode: string = import.meta.env.MODE): RuntimeEnvironment {
   const environment = MODE_TO_ENVIRONMENT[mode];
-  if (!environment) throw new Error(`Vite mode "${mode}" has no Bloomlab environment mapping`);
+  if (!environment) throw new Error(`Vite mode "${mode}" has no Bloomdeck environment mapping`);
   return environment;
 }

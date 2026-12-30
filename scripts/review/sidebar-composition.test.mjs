@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { sidebarCompositionChecks } from './sidebar-composition.mjs';
 
 const expanded = {
-  row: { left: 12, right: 177, top: 84, bottom: 140, height: 56, width: 165, cx: 94.5, cy: 112 },
+  row: { left: 12, right: 177, top: 90, bottom: 134, height: 44, width: 165, cx: 94.5, cy: 112 },
   icon: {
     left: 22,
     right: 42,
@@ -31,7 +31,7 @@ const expanded = {
 };
 const collapsed = {
   ...expanded,
-  row: { left: 8, right: 57, top: 100, bottom: 156, height: 56, width: 49, cx: 32.5, cy: 128 },
+  row: { left: 8, right: 57, top: 106, bottom: 150, height: 44, width: 49, cx: 32.5, cy: 128 },
   icon: {
     ...expanded.icon,
     left: 22.5,
@@ -41,14 +41,14 @@ const collapsed = {
     cx: 32.5,
     cy: 117.375,
   },
-  glyph: { left: 20.5, right: 44.5, top: 105.375, bottom: 129.375, cx: 32.5, cy: 117.375 },
+  glyph: { left: 20.5, right: 44.5, top: 107.375, bottom: 127.375, cx: 32.5, cy: 117.375 },
   label: {
     left: 16.25,
     right: 48.734,
-    top: 133.375,
-    bottom: 150.625,
+    top: 131.375,
+    bottom: 148.625,
     cx: 32.492,
-    cy: 142,
+    cy: 140,
     boxes: 1,
     visible: true,
   },
@@ -56,14 +56,14 @@ const collapsed = {
 const passes = (composition, mode) =>
   Object.values(sidebarCompositionChecks(composition, mode)).every(Boolean);
 
-test('accepts 56px expanded rows with 20px icons, 4px wrapper gap and 11.5px labels', () => {
+test('accepts 44px expanded rows with 20px icons, 4px wrapper gap and 11.5px labels', () => {
   assert.equal(passes(expanded, 'expanded'), true);
 });
 test('accepts a centered compact icon and visible label group when collapsed', () => {
   assert.equal(passes(collapsed, 'collapsed'), true);
 });
-test('rejects obsolete 48px rows and oversized rows', () => {
-  for (const height of [48, 60, 70])
+test('rejects undersized targets and the previous spacious rows', () => {
+  for (const height of [40, 48, 56, 60, 70])
     assert.equal(passes({ ...expanded, row: { ...expanded.row, height } }, 'expanded'), false);
 });
 test('rejects hidden collapsed wording', () => {

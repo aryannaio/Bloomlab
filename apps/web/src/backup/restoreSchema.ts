@@ -329,5 +329,5 @@ export function assertSafeBackup(value: unknown) {
   // This also refuses unsafe named headers and credential-bearing URL/string values.
   // Top-level private_assets is reference-only metadata, not raw media.
   if (JSON.stringify(safeBackupValue(value)) !== JSON.stringify(value))
-    throw new Error('Backup contains fields or private values excluded by Export Bloomlab Data.');
+    throw new Error('Backup contains fields or private values excluded by Export Bloomdeck Data.');
 }
