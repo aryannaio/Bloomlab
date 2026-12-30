@@ -41,6 +41,8 @@ gates:
       - SK-BUILD-advanced-scheduling
       - SK-BUILD-payment-lifecycle
       - SK-ARCHITECT-scheduling-specialties
+    projects:
+      - PRJ-reconcile-two-branches
     pass_criteria:
       independent_evidence_per_skill: 1
       pressure_test_required: false
@@ -55,6 +57,8 @@ gates:
       - SK-JUDGMENT-ai-boundaries
       - SK-AUTOMATE-customer-ai
       - SK-AUTOMATE-workflow-ai
+    projects:
+      - PRJ-separate-classification-from-action
     pass_criteria:
       independent_evidence_per_skill: 1
       pressure_test_required: false
@@ -67,6 +71,8 @@ gates:
     summary: Separate product roles, knowledge and deployment scope.
     skills:
       - SK-AUTOMATE-managed-agents
+    projects:
+      - PRJ-design-an-agent-handover
     pass_criteria:
       independent_evidence_per_skill: 1
       pressure_test_required: false
@@ -80,6 +86,8 @@ gates:
     skills:
       - SK-CONNECT-ai-tools
       - SK-DIAGNOSE-ai-operations
+    projects:
+      - PRJ-review-an-external-action
     pass_criteria:
       independent_evidence_per_skill: 1
       pressure_test_required: false

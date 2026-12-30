@@ -98,6 +98,72 @@ describe('Persistent clients and saved project evidence', () => {
     b.close();
     stranger.close();
   });
+  it('keeps pinned starter evidence from the preceding release and rejects other hashes', async () => {
+    const db = freshDatabase();
+    await ensureClients(db);
+    const id = boss.stages[0]!.exercises[0]!;
+    const { attempt, evidence } = await projectEvidence(db, id);
+    const owner = (await ensureDevice(db)).learner_id;
+    await selectProjectAttempt(boss.id, boss.stages[0]!.id, id, attempt!.id, db);
+    const record = (await db.client_progress.get(clientProgressId(client)))!;
+    const versions = {
+      ...attempt!.versions,
+      content: '2026.10.12.2',
+      content_hash: '475012fd10efbf376b076cb6efe87f3fbf482438137b6558bdee3b92399a4e6a',
+    };
+    const legacy = {
+      ...record,
+      engagements: {
+        [boss.id]: { ...record.engagements[boss.id]!, content_version: versions.content },
+      },
+    };
+    const check = (v: typeof versions) =>
+      projectProgress(
+        boss,
+        legacy,
+        [{ ...attempt!, versions: v }],
+        evidence.map((e) => ({ ...e, versions: v })),
+        owner,
+        content,
+      ).stages[0]!.missing;
+    expect(check(versions)).not.toContain(id);
+    expect(check({ ...versions, content_hash: 'mismatched' })).toContain(id);
+    db.close();
+  });
+  it('supplies a usable two-stage project for every advanced checkpoint with exercise evidence for every skill', async () => {
+    const paths = content.campaigns.filter((c) => c.id !== 'CAMP-FIELD_READY');
+    const visited = new Set<string>();
+    for (const path of paths)
+      for (const gate of path.gates.filter((g) => g.number >= 2 && !g.placement)) {
+        expect(gate.projects.length).toBeGreaterThan(0);
+        for (const id of gate.projects) {
+          const p = content.projects.find((p) => p.id === id)!;
+          if (p.tier !== 'advanced') continue;
+          visited.add(id);
+          expect(p.skills).toEqual(gate.skills);
+          expect(p.stages.length).toBeGreaterThanOrEqual(2);
+          const db = freshDatabase();
+          await ensureClients(db);
+          let tick = 0;
+          for (const stage of p.stages) {
+            expect((await view(db, p)).next?.id).toBe(stage.id);
+            for (const ex of stage.exercises) {
+              const { attempt } = await projectEvidence(db, ex, {
+                at: new Date(Date.UTC(2026, 11, 30, 1, ++tick)).toISOString(),
+              });
+              await selectProjectAttempt(p.id, stage.id, ex, attempt!.id, db);
+            }
+          }
+          const practiced = p.stages.flatMap((s) =>
+            s.exercises.flatMap((e) => content.exercises.find((x) => x.id === e)!.skills),
+          );
+          expect(practiced).toEqual(expect.arrayContaining(gate.skills));
+          expect((await view(db, p)).complete).toBe(true);
+          db.close();
+        }
+      }
+    expect(visited.size).toBe(35);
+  }, 60000);
   it('walks all five serious starter projects using explicitly controlled valid evidence', async () => {
     const projects = content.projects.filter((row) => row.tier === 'field_ready');
     expect(projects).toHaveLength(5);

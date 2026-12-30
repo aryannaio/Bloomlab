@@ -1,0 +1,23 @@
+id: PRJ-decide-what-to-distribute
+title: Decide what to distribute
+tier: advanced
+brief: >-
+  A partner asks for branded access and assumes an account copy will include billing and support.
+  Use the exercises as practice. Apply their checks to this fictional client and keep your own evidence for the two deliverables.
+client: CL-copperline-consulting
+skills:
+  - SK-SCALE-agency-specialist
+stages:
+  - id: s1
+    name: Map the decision
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-scale-agency
+    deliverable: Assign support, invoice and account ownership across both organizations.
+  - id: s2
+    name: Test the handoff
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-scale-specialist
+    deliverable: Write the distribution decision with one excluded service and an exit procedure.
+fieldwork_required: false
+portfolio: null
+capstone: false

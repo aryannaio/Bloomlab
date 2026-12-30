@@ -1,0 +1,23 @@
+id: PRJ-design-an-agent-handover
+title: Design an agent handover
+tier: advanced
+brief: >-
+  A new operator inherits an assistant trained on two conflicting service menus.
+  Use the exercises as practice. Apply their checks to this fictional client and keep your own evidence for the two deliverables.
+client: CL-copperline-consulting
+skills:
+  - SK-AUTOMATE-managed-agents
+stages:
+  - id: s1
+    name: Map the decision
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-ai-agents
+    deliverable: Inventory the approved sources and assign an owner to resolve the conflict.
+  - id: s2
+    name: Test the handoff
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-ai-tools
+    deliverable: Hand over a retrieval test, a permission boundary and a safe response when the source is absent.
+fieldwork_required: false
+portfolio: null
+capstone: false

@@ -1,0 +1,26 @@
+id: PRJ-connect-a-promise-to-checkout
+title: Connect a promise to checkout
+tier: advanced
+brief: >-
+  An ad promises a consultation. The confirmation implies a paid reservation before payment settles.
+  Use the exercises as practice. Apply their checks to this fictional client and keep your own evidence for the two deliverables.
+client: CL-glowhaus-medspa
+skills:
+  - SK-BUILD-conversion-copy
+  - SK-BUILD-lead-capture-form
+  - SK-BUILD-payment-lifecycle
+stages:
+  - id: s1
+    name: Map the decision
+    exercises:
+      - EX-WRITE_IT-consultation-copy
+    deliverable: Rewrite the headline and confirmation to distinguish an inquiry from a paid booking.
+  - id: s2
+    name: Test the handoff
+    exercises:
+      - EX-FUNNEL_ASSEMBLY-glowhaus-consult-funnel
+      - EX-BUILD_IT-payment-lifecycle
+    deliverable: Walk through paid, failed and returning visitors. Keep the next action consistent on mobile.
+fieldwork_required: false
+portfolio: null
+capstone: false

@@ -31,6 +31,8 @@ gates:
     skills:
       - SK-ARCHITECT-companies-objects
       - SK-ARCHITECT-smart-lists
+    projects:
+      - PRJ-separate-people-from-accounts
     pass_criteria:
       independent_evidence_per_skill: 1
       pressure_test_required: false
@@ -45,6 +47,8 @@ gates:
       - SK-CONNECT-json
       - SK-CONNECT-http
       - SK-CONNECT-ghl-api
+    projects:
+      - PRJ-define-an-intake-contract
     pass_criteria:
       independent_evidence_per_skill: 1
       pressure_test_required: false
@@ -57,6 +61,8 @@ gates:
     summary: Local retry/idempotency work plus the existing separate real-GHL fieldwork boundary.
     skills:
       - SK-CONNECT-webhook-payloads
+    projects:
+      - PRJ-recover-a-repeated-booking
     pass_criteria:
       independent_evidence_per_skill: 1
       pressure_test_required: false

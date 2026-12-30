@@ -8,6 +8,9 @@ import { updates, watchUpdates } from './pwa/updates';
 import './styles/global.css';
 import { preserveFirstVisit } from './pwa/visitedAssets';
 
+// Startup recovery ends before any learner state or update handlers are touched.
+document.getElementById('startup-help')?.remove();
+
 // Keep the precache and API NetworkOnly behavior, but let the learner choose a safe reload.
 updates.activator(
   registerSW({

@@ -1,0 +1,23 @@
+id: PRJ-make-a-defensible-renewal-case
+title: Make a defensible renewal case
+tier: advanced
+brief: >-
+  Booked jobs increased from 12 to 16 while completed jobs stayed at 10. The owner wants to double spending.
+  Use the exercises as practice. Apply their checks to this fictional client and keep your own evidence for the two deliverables.
+client: CL-tidy-trail
+skills:
+  - SK-DIAGNOSE-advanced-reporting
+stages:
+  - id: s1
+    name: Map the decision
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-specialty-reporting
+    deliverable: Compare completion rates and identify a missing cost or cancellation record.
+  - id: s2
+    name: Test the handoff
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-retention
+    deliverable: Recommend a bounded experiment with a review date instead of projecting revenue.
+fieldwork_required: false
+portfolio: null
+capstone: false

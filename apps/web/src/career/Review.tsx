@@ -1,3 +1,4 @@
+import { QuotePractice } from './QuotePractice';
 import { useState } from 'react';
 import {
   command,
@@ -278,6 +279,7 @@ export function Sales({ ctx }: { ctx: Context }) {
           Agree on dates, inputs, exclusions, approval and payment in writing. For fixed work,
           consider half upfront and half on acceptance. Avoid sales guarantees.
         </p>
+        <QuotePractice fees={sampleFees} />
         <details>
           <summary>Workshop and camera practice</summary>
           <p>

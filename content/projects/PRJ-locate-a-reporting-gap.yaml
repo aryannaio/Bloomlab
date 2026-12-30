@@ -1,0 +1,23 @@
+id: PRJ-locate-a-reporting-gap
+title: Locate a reporting gap
+tier: advanced
+brief: >-
+  There were 100 visits, 20 inquiries, 8 bookings and 5 visits attended. The team reports 40 percent attendance.
+  Use the exercises as practice. Apply their checks to this fictional client and keep your own evidence for the two deliverables.
+client: CL-atlas-realty
+skills:
+  - SK-DIAGNOSE-advanced-reporting
+stages:
+  - id: s1
+    name: Map the decision
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-specialty-reporting
+    deliverable: Label each denominator and identify what the 40 percent actually describes.
+  - id: s2
+    name: Test the handoff
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-retention
+    deliverable: Give the owner the correct attendance rate and a follow-up test for no-shows.
+fieldwork_required: false
+portfolio: null
+capstone: false

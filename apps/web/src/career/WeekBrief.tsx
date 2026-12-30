@@ -17,7 +17,7 @@ export function WeekBrief({ week, day, seat }: { week: number; day: number; seat
   const own = seat === 'A' ? brief.systems : brief.creative;
   const partner = seat === 'B' ? brief.systems : brief.creative;
   return (
-    <article className="cs-sample">
+    <article id="cs-brief" tabIndex={-1} className="cs-sample">
       <small>
         Week {week + 1} work sample / {market.role}
       </small>

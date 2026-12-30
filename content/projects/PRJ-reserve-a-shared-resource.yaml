@@ -1,0 +1,28 @@
+id: PRJ-reserve-a-shared-resource
+title: Reserve a shared resource
+tier: advanced
+brief: >-
+  Two services need the same room at 10 a.m. A repeat guest belongs to two companies.
+  Use the exercises as practice. Apply their checks to this fictional client and keep your own evidence for the two deliverables.
+client: CL-halcyon-yoga
+skills:
+  - SK-ARCHITECT-companies-objects
+  - SK-ARCHITECT-smart-lists
+  - SK-BUILD-advanced-scheduling
+  - SK-ARCHITECT-scheduling-specialties
+stages:
+  - id: s1
+    name: Map the decision
+    exercises:
+      - EX-BUILD_IT-companies-objects
+      - EX-BUILD_IT-smart-lists
+    deliverable: Sketch the contact, organizations and shared room. Mark the live audience rule.
+  - id: s2
+    name: Test the handoff
+    exercises:
+      - EX-BUILD_IT-advanced-scheduling
+      - EX-WHAT_WOULD_YOU_BUILD-specialty-scheduling
+    deliverable: Demonstrate the conflicting requests and the reopened slot after one cancellation.
+fieldwork_required: false
+portfolio: null
+capstone: false

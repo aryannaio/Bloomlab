@@ -1,0 +1,28 @@
+id: PRJ-trace-a-registration-across-tools
+title: Trace a registration across tools
+tier: advanced
+brief: >-
+  The registration sheet shows 51 rows but only 49 webinar attendees. Two retries share event IDs.
+  Use the exercises as practice. Apply their checks to this fictional client and keep your own evidence for the two deliverables.
+client: CL-summit-coaching
+skills:
+  - SK-CONNECT-json
+  - SK-CONNECT-http
+  - SK-CONNECT-webhook-payloads
+  - SK-CONNECT-ghl-api
+stages:
+  - id: s1
+    name: Map the decision
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-connect-json
+      - EX-WHAT_WOULD_YOU_BUILD-connect-http
+    deliverable: Follow one event through all four systems and identify the stable identifier.
+  - id: s2
+    name: Test the handoff
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-connect-webhooks
+      - EX-WHAT_WOULD_YOU_BUILD-connect-ghl-api
+    deliverable: Explain how to reconcile the difference without assuming two customers were lost.
+fieldwork_required: false
+portfolio: null
+capstone: false

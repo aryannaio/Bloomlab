@@ -85,6 +85,27 @@ function entry(body: Input, member: Member) {
   if (/^diagnostic-[012]$/.test(field) || lessonField.test(field)) {
     return { field, owner: member.seat, revision, value: learningValue(field, value, revision) };
   }
+  if (/^sample-(?:[0-9]|1[0-9]|2[0-5])$/.test(field)) {
+    const parts = (value as { parts?: unknown } | null)?.parts;
+    if (
+      !Array.isArray(parts) ||
+      parts.length !== 5 ||
+      !parts.every((p) => typeof p === 'string' && p.length <= 640)
+    )
+      return fail('Use five short sections for your sample.');
+    return { field, owner: member.seat, revision, value: JSON.stringify({ parts }) };
+  }
+  if (/^lab-(?:[4-9]|1[0-9]|2[0-5])$/.test(field)) {
+    const { pick, repair } = (value ?? {}) as Record<string, unknown>;
+    if (!choice(pick) || !(repair === -1 || choice(repair)))
+      return fail('Check both case decisions.');
+    return { field, owner: member.seat, revision, value: JSON.stringify({ pick, repair }) };
+  }
+  if (/^rehearsal-[0-7]$/.test(field)) {
+    if (typeof value !== 'string' || value.length > 1200 || !value.trim())
+      return fail('Write a short buyer reply.');
+    return { field, owner: member.seat, revision, value: JSON.stringify(value.trim()) };
+  }
   const [type, day, col] = field.split('-');
   const index = Number(day);
   const daily = index < 182 && index % 7 < 5;

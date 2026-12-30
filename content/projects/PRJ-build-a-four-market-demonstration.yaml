@@ -1,0 +1,28 @@
+id: PRJ-build-a-four-market-demonstration
+title: Build a four-market demonstration
+tier: advanced
+brief: >-
+  A buyer asks whether a follow-up system can be reused outside the original market.
+  Use the exercises as practice. Apply their checks to this fictional client and keep your own evidence for the two deliverables.
+client: CL-copperline-consulting
+skills:
+  - SK-SCALE-medspa-system
+  - SK-SCALE-coach-system
+  - SK-SCALE-home-services-system
+  - SK-SCALE-photographer-system
+stages:
+  - id: s1
+    name: Map the decision
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-vertical-coach
+      - EX-WHAT_WOULD_YOU_BUILD-vertical-medspa
+    deliverable: Storyboard an enrollment, a consultation, an inquiry and a dispatch with different timing.
+  - id: s2
+    name: Test the handoff
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-vertical-photographer
+      - EX-WHAT_WOULD_YOU_BUILD-vertical-home-services
+    deliverable: Demonstrate the exception in each market. State what transfers and what needs a new approval.
+fieldwork_required: false
+portfolio: null
+capstone: false

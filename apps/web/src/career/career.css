@@ -295,14 +295,11 @@
   .career .cs-plan > div {
     display: contents;
   }
-  .career .cs-focus {
-    order: -3;
-  }
   .career .cs-sample {
     order: -2;
   }
-  .career .cs-plan-later .cs-learn {
-    order: -1;
+  .career .cs-plan .cs-lab {
+    order: -3;
   }
 }
 @media (max-width: 640px) {
@@ -328,14 +325,368 @@
   }
   .career .cs-week {
     display: grid;
-    grid-template-columns: 44px minmax(0, 1fr) 44px auto;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+  }
+  .career .cs-week button:last-child {
+    grid-area: 2/2;
+  }
+  .career .cs-week button:first-child {
+    grid-area: 2/1;
+  }
+  .career .cs-week button:nth-child(3) {
+    grid-area: 2/3;
   }
   .career .cs-week select {
+    grid-column: 1/-1;
     padding: 6px;
     text-overflow: ellipsis;
     width: 100%;
   }
   .career .cs-heading h1 {
     width: 100%;
+  }
+}
+
+.career .cs-session {
+  padding: clamp(18px, 2.4vw, 30px);
+  background:
+    radial-gradient(ellipse at 100% 110%, #bbf1dc 0%, transparent 48%),
+    linear-gradient(115deg, #eee9ff, #dcecff);
+  color: #231847;
+}
+.career .cs-session-head,
+.career .cs-session-foot,
+.career .cs-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.career .cs-session-head,
+.career .cs-session-foot {
+  justify-content: space-between;
+  font-size: 14px;
+}
+.career .cs-session-head {
+  font-weight: 650;
+  margin-bottom: 12px;
+}
+.career .cs-state {
+  padding: 4px 12px;
+  background: #ffffffbf;
+  border-radius: 20px;
+}
+.career .cs-session h2 {
+  max-width: 36ch;
+}
+.career .cs-session > p {
+  max-width: 73ch;
+  line-height: 1.55;
+}
+.career .cs-session-foot {
+  margin-top: 14px;
+}
+.career .cs-meter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 650;
+  margin-top: 12px;
+}
+.career .cs-meter progress {
+  flex: 1;
+  min-width: 0;
+  height: 8px;
+  border-radius: 8px;
+  overflow: hidden;
+  appearance: none;
+  border: 0;
+  background: #31235a20;
+}
+.career .cs-meter progress::-webkit-progress-bar {
+  background: transparent;
+}
+.career .cs-meter progress::-webkit-progress-value {
+  background: #563cc5;
+}
+.career .cs-meter progress::-moz-progress-bar {
+  background: #563cc5;
+}
+.career .cs-jumps button:first-child {
+  background: #31235a;
+  color: white;
+  border-color: #31235a;
+}
+.career .cs-resume details {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.career .cs-resume summary {
+  padding: 10px 6px;
+}
+.career .cs-plan article[tabindex] {
+  scroll-margin-top: 90px;
+}
+@media (max-width: 640px) {
+  .career .cs-jumps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .career .cs-session-head {
+    font-size: 13px;
+  }
+  .career .cs-session .cs-state {
+    font-size: 13px;
+  }
+}
+
+.career .cs-quote {
+  padding: 1px 18px 10px;
+  background: #f2efff;
+  border-radius: 18px;
+}
+.career .cs-quote .cs-pair label {
+  margin: 0;
+}
+.career .cs-quote dl {
+  font-size: 16px;
+}
+.career .cs-quote dl div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 10px 0;
+  border-bottom: 1px solid #d5d4e7;
+}
+.career .cs-quote dd {
+  font-weight: 700;
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .career .cs-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .career .cs-tabs button {
+    font-size: 13px;
+    padding: 6px 3px;
+  }
+  .career .cs-quote .cs-pair {
+    gap: 10px;
+  }
+}
+
+.career .cs-path-art {
+  width: 21%;
+  float: right;
+  margin: 0 2% 0 4%;
+  max-width: 210px;
+}
+.career .cs-session-foot {
+  clear: both;
+}
+.career .cs-tabs {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+.career .cs-tabs button {
+  padding: 8px 3px;
+  height: 100%;
+}
+.career .cs-prompt,
+.career .cs-dialog {
+  margin: 20px 0;
+  background: #ece7ff;
+  padding: 17px 19px;
+  border-radius: 16px;
+  color: #2d204d;
+}
+.career .cs-prompt p {
+  font-size: 19px;
+  font-weight: 650;
+}
+.career .cs-prompt span {
+  font-size: 15px;
+}
+.career .cs-lab h3 {
+  margin-top: 22px;
+}
+.career .cs-trace,
+.career .cs-moves,
+.career .cs-map-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 16px 0;
+}
+.career .cs-trace button {
+  display: flex;
+  position: relative;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  font-weight: 450;
+  line-height: 1.4;
+  padding: 12px;
+}
+.career .cs-trace button:not(:last-child)::after {
+  position: absolute;
+  content: '→';
+  right: -15px;
+  top: 45%;
+  color: #4e4093;
+  font-weight: 700;
+}
+.career .cs-num {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  background: #dedaef;
+  color: #392d68;
+  font-size: 15px;
+  font-weight: 750;
+}
+.career .cs-trace [aria-pressed='true'] .cs-num {
+  background: #a8f0d6;
+}
+.career .cs-dialog {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  border-bottom-left-radius: 3px;
+  max-width: 88%;
+  font-size: 19px;
+}
+.career .cs-dialog .cs-num {
+  background: white;
+}
+.career .cs-moves {
+  margin-left: 7%;
+}
+.career .cs-moves button {
+  padding: 16px;
+  font-size: 16px;
+}
+.career .cs-moves button[aria-pressed='true']:disabled {
+  opacity: 1;
+}
+.career .cs-rolehead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.career .cs-rolehead h2 {
+  margin: 0;
+  flex: 1 1 265px;
+}
+.career .cs-rolehead select {
+  flex: 1 1 265px;
+  width: 100%;
+  text-overflow: ellipsis;
+}
+.career .cs-print {
+  background: linear-gradient(180deg, #e2f8ef, white 260px);
+}
+.career .cs-print section {
+  border-top: 1px solid #dedfec;
+}
+.career .cs-coach {
+  background: linear-gradient(150deg, #fff1d5, #fffaf1);
+}
+.career .cs-map-grid section {
+  border-radius: 18px;
+  background: #ede8ff;
+  padding: 18px;
+}
+.career .cs-map-grid section:nth-child(3n + 2) {
+  background: #e0f6f1;
+}
+.career .cs-map-grid section:nth-child(3n) {
+  background: #fff0d2;
+}
+.career .cs-map-grid h3 {
+  margin: 7px 0 14px;
+}
+.career .cs-map-grid button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 5px;
+}
+.career .cs-bar {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+}
+.career .cs-bar i {
+  height: 10px;
+  flex: 1;
+  background: #e2e3ef;
+  border-radius: 4px;
+}
+.career .cs-bar i.filled {
+  background: #22684d;
+}
+.career .cs-roleplay textarea {
+  max-width: 760px;
+}
+@media (max-width: 1100px) {
+  .career .cs-tabs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .career .cs-map-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 790px) {
+  .career .cs-path-art {
+    display: none;
+  }
+  .career .cs-moves {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+@media (max-width: 640px) {
+  .career .cs-trace,
+  .career .cs-map-grid {
+    grid-template-columns: 1fr;
+  }
+  .career .cs-trace button {
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    align-items: center;
+  }
+  .career .cs-trace button .cs-num {
+    grid-row: 1/3;
+  }
+  .career .cs-trace button:not(:last-child)::after {
+    content: '↓';
+    top: 100%;
+    right: 48%;
+    line-height: 14px;
+  }
+  .career .cs-dialog {
+    max-width: 100%;
+    padding: 14px;
+    font-size: 16px;
+  }
+  .career .cs-tabs button {
+    font-size: 13px;
+    padding: 5px 1px;
+  }
+}
+@media (max-width: 420px) {
+  .career .cs-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

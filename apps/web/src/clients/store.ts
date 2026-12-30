@@ -8,7 +8,7 @@ import { db, type BloomlabDatabase } from '../data/db';
 import { ensureDevice } from '../data/device';
 import { randomId } from '../data/envelope';
 import { createSyncableStore } from '../data/stores';
-import { projectProgress, clientProgressId } from './progression';
+import { projectProgress, clientProgressId, projectSelections } from './progression';
 import { recomputeProgress } from '../data/learning/progress';
 export { clientProgressId } from './progression';
 
@@ -108,8 +108,7 @@ export async function selectProjectAttempt(
       if (!stage?.unlocked || !stage.exercises.includes(exerciseId))
         throw new Error('Complete the earlier project stage first');
       const existing = record.engagements[projectId];
-      const selections =
-        existing?.content_version === bundle.content_version ? existing.stage_attempts : {};
+      const selections = projectSelections(project, existing, bundle);
       const stage_attempts = Object.fromEntries(
         project.stages
           .slice(0, index + 1)

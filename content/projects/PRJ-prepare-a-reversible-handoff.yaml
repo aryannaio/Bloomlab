@@ -1,0 +1,23 @@
+id: PRJ-prepare-a-reversible-handoff
+title: Prepare a reversible handoff
+tier: advanced
+brief: >-
+  A dispatcher wants to change weekend routing just before a busy Friday.
+  Use the exercises as practice. Apply their checks to this fictional client and keep your own evidence for the two deliverables.
+client: CL-northwind-hvac
+skills:
+  - SK-CONNECT-git
+stages:
+  - id: s1
+    name: Map the decision
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-connect-git
+    deliverable: Isolate the proposed change. Write the acceptance check and name a reviewer.
+  - id: s2
+    name: Test the handoff
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-scale-templates
+    deliverable: Give the reviewer a release note, rollback trigger and restoration check.
+fieldwork_required: false
+portfolio: null
+capstone: false

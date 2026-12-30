@@ -33,6 +33,8 @@ gates:
       - SK-SCALE-reusable-templates
       - SK-SCALE-snapshot-portability
       - SK-SCALE-agency-architecture
+    projects:
+      - PRJ-package-a-second-location
     pass_criteria:
       independent_evidence_per_skill: 1
       pressure_test_required: false
@@ -48,6 +50,8 @@ gates:
       - SK-SCALE-coach-system
       - SK-SCALE-home-services-system
       - SK-SCALE-photographer-system
+    projects:
+      - PRJ-adapt-the-intake-desk
     pass_criteria:
       independent_evidence_per_skill: 1
       pressure_test_required: false
@@ -63,6 +67,8 @@ gates:
       - SK-ARCHITECT-smart-lists
       - SK-BUILD-advanced-scheduling
       - SK-ARCHITECT-scheduling-specialties
+    projects:
+      - PRJ-reserve-a-shared-resource
     pass_criteria:
       independent_evidence_per_skill: 1
       pressure_test_required: false
@@ -76,6 +82,8 @@ gates:
       Ready requirements.
     skills:
       - SK-SCALE-agency-specialist
+    projects:
+      - PRJ-decide-what-to-distribute
     pass_criteria:
       independent_evidence_per_skill: 1
       pressure_test_required: false

@@ -1,0 +1,23 @@
+id: PRJ-handle-duplicate-deliveries
+title: Handle duplicate deliveries
+tier: advanced
+brief: >-
+  Registration R7 arrives three times. R8 is a second legitimate registration by the same person.
+  Use the exercises as practice. Apply their checks to this fictional client and keep your own evidence for the two deliverables.
+client: CL-paperplane-course
+skills:
+  - SK-CONNECT-webhook-payloads
+stages:
+  - id: s1
+    name: Map the decision
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-connect-webhooks
+    deliverable: Choose a deduplication key and show why email alone loses a seat.
+  - id: s2
+    name: Test the handoff
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-connect-javascript
+    deliverable: Show the resulting two registrations, the duplicate log and one invalid payload.
+fieldwork_required: false
+portfolio: null
+capstone: false

@@ -1,0 +1,24 @@
+id: PRJ-route-an-uncertain-conversation
+title: Route an uncertain conversation
+tier: advanced
+brief: >-
+  A member asks about a pause and mentions a refund. The assistant can explain policy but cannot issue refunds.
+  Use the exercises as practice. Apply their checks to this fictional client and keep your own evidence for the two deliverables.
+client: CL-halcyon-yoga
+skills:
+  - SK-AUTOMATE-customer-ai
+  - SK-AUTOMATE-workflow-ai
+stages:
+  - id: s1
+    name: Map the decision
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-ai-customer
+    deliverable: Separate an informational reply from an action request. Name the safe fallback.
+  - id: s2
+    name: Test the handoff
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-ai-workflows
+    deliverable: Show how an ambiguous output stops before any account change.
+fieldwork_required: false
+portfolio: null
+capstone: false

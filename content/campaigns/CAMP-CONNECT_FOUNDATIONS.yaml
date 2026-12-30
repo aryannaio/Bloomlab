@@ -23,6 +23,8 @@ gates:
       zero and missing-value distinctions.
     skills:
       - SK-CONNECT-json
+    projects:
+      - PRJ-repair-a-misleading-import
     pass_criteria:
       independent_evidence_per_skill: 1
   - id: GATE-3
@@ -32,6 +34,8 @@ gates:
       credentials or duplicating writes.
     skills:
       - SK-CONNECT-http
+    projects:
+      - PRJ-diagnose-an-uncertain-write
     pass_criteria:
       independent_evidence_per_skill: 1
   - id: GATE-4
@@ -41,6 +45,8 @@ gates:
       retries and durable recovery.
     skills:
       - SK-CONNECT-webhook-payloads
+    projects:
+      - PRJ-handle-duplicate-deliveries
     pass_criteria:
       independent_evidence_per_skill: 1
   - id: GATE-5
@@ -51,6 +57,8 @@ gates:
       without exposing account credentials.
     skills:
       - SK-CONNECT-ghl-api
+    projects:
+      - PRJ-choose-the-right-account-contract
     pass_criteria:
       independent_evidence_per_skill: 1
   - id: GATE-6
@@ -61,6 +69,8 @@ gates:
       without destructive history rewriting.
     skills:
       - SK-CONNECT-git
+    projects:
+      - PRJ-prepare-a-reversible-handoff
     pass_criteria:
       independent_evidence_per_skill: 1
   - id: GATE-7
@@ -70,6 +80,8 @@ gates:
       verify an environment before deployment.
     skills:
       - SK-CONNECT-workers
+    projects:
+      - PRJ-keep-a-submission-boundary-private
     pass_criteria:
       independent_evidence_per_skill: 1
   - id: GATE-8
@@ -79,6 +91,8 @@ gates:
       keeping credential custody private.
     skills:
       - SK-CONNECT-google-cloud
+    projects:
+      - PRJ-resolve-an-access-mismatch
     pass_criteria:
       independent_evidence_per_skill: 1
   - id: GATE-9
@@ -89,5 +103,7 @@ gates:
       typed inputs before adding custom code.
     skills:
       - SK-CONNECT-javascript
+    projects:
+      - PRJ-normalize-attendee-rows
     pass_criteria:
       independent_evidence_per_skill: 1

@@ -1,0 +1,24 @@
+id: PRJ-separate-people-from-accounts
+title: Separate people from accounts
+tier: advanced
+brief: >-
+  A buyer changes employers but still appears on the renewal list for the previous company.
+  Use the exercises as practice. Apply their checks to this fictional client and keep your own evidence for the two deliverables.
+client: CL-signalworks-b2b
+skills:
+  - SK-ARCHITECT-companies-objects
+  - SK-ARCHITECT-smart-lists
+stages:
+  - id: s1
+    name: Map the decision
+    exercises:
+      - EX-BUILD_IT-companies-objects
+    deliverable: Trace both associations. Preserve the earlier deal history without giving the new company access.
+  - id: s2
+    name: Test the handoff
+    exercises:
+      - EX-BUILD_IT-smart-lists
+    deliverable: Compare live renewal membership before and after a simulated transfer.
+fieldwork_required: false
+portfolio: null
+capstone: false

@@ -5,6 +5,28 @@ import { stripEnvelope } from '../data/learning/shape';
 
 export const clientProgressId = (client: string) => `cp:${client}`;
 
+// This release only adds advanced projects. The five existing project definitions,
+// exercises and rubrics are unchanged. Never extend this exception to a later release.
+const previousVersion = '2026.10.12.2';
+const previousHash = '475012fd10efbf376b076cb6efe87f3fbf482438137b6558bdee3b92399a4e6a';
+function carriesForward(project: Project, bundle: ContentBundle) {
+  return (
+    project.tier === 'field_ready' &&
+    bundle.content_version === '2026.12.30' &&
+    bundle.content_hash === '8e4eb061f7e6162bfc9f9c02b3aa86c4673d4427089cf5ef4d09fe8c90229577'
+  );
+}
+export function projectSelections(
+  project: Project,
+  engagement: ClientProgressRecord['engagements'][string] | undefined,
+  bundle: ContentBundle,
+) {
+  return engagement &&
+    (engagement.content_version === bundle.content_version ||
+      (engagement.content_version === previousVersion && carriesForward(project, bundle)))
+    ? engagement.stage_attempts
+    : {};
+}
 export interface ProjectStageView {
   id: string;
   name: string;
@@ -39,7 +61,12 @@ export function eligibleProjectAttempt(
     !attempt.response ||
     (exercise.decision_options.length > 0 &&
       !exercise.decision_options.some((option) => option.value === attempt.response?.choice)) ||
-    attempt.versions.content !== bundle.content_version ||
+    (attempt.versions.content !== bundle.content_version &&
+      !(
+        carriesForward(project, bundle) &&
+        attempt.versions.content === previousVersion &&
+        attempt.versions.content_hash === previousHash
+      )) ||
     !['exercise', 'fieldwork'].includes(attempt.source.type) ||
     attempt.source.id !== exerciseId ||
     (after && Date.parse(attempt.started_at) < Date.parse(after))
@@ -89,8 +116,7 @@ export function projectProgress(
     !record.deleted_at
       ? record.engagements[project.id]
       : undefined;
-  const selections =
-    engagement?.content_version === bundle.content_version ? engagement.stage_attempts : {};
+  const selections = projectSelections(project, engagement, bundle);
   let previousComplete = true;
   let after: string | undefined;
   const stages: ProjectStageView[] = [];

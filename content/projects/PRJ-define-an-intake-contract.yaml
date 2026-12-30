@@ -1,0 +1,26 @@
+id: PRJ-define-an-intake-contract
+title: Define an intake contract
+tier: advanced
+brief: >-
+  An inquiry form sends a blank phone number, a zero budget and no channel preference.
+  Use the exercises as practice. Apply their checks to this fictional client and keep your own evidence for the two deliverables.
+client: CL-atlas-realty
+skills:
+  - SK-CONNECT-json
+  - SK-CONNECT-http
+  - SK-CONNECT-ghl-api
+stages:
+  - id: s1
+    name: Map the decision
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-connect-json
+    deliverable: Annotate the request with types and required fields. Keep zero distinct from unknown.
+  - id: s2
+    name: Test the handoff
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-connect-http
+      - EX-WHAT_WOULD_YOU_BUILD-connect-ghl-api
+    deliverable: Explain which operation is allowed, the expected reply and the safe response to denial.
+fieldwork_required: false
+portfolio: null
+capstone: false

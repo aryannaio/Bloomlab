@@ -1,0 +1,23 @@
+id: PRJ-draw-the-automation-boundary
+title: Draw the automation boundary
+tier: advanced
+brief: >-
+  A customer mentions a possible emergency in a routine booking chat. The owner proposes an automated answer.
+  Use the exercises as practice. Apply their checks to this fictional client and keep your own evidence for the two deliverables.
+client: CL-willow-veterinary
+skills:
+  - SK-JUDGMENT-ai-boundaries
+stages:
+  - id: s1
+    name: Map the decision
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-ai-judgment
+    deliverable: Mark routine routing, human escalation and prohibited advice on the same diagram.
+  - id: s2
+    name: Test the handoff
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-ai-customer
+    deliverable: Demonstrate a safe handoff with no diagnosis and no automated promise.
+fieldwork_required: false
+portfolio: null
+capstone: false

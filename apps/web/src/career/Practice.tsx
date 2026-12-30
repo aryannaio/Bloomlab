@@ -215,7 +215,7 @@ export function Practice({ ctx, session }: PracticeProps) {
   const record = attempt(ctx.course, round);
   const level = record ? grade(round, ctx.course.seat, record.picks).path : 'Guided';
   return (
-    <article className="cs-tutorial">
+    <article className="cs-tutorial" id="cs-study" tabIndex={-1}>
       <small>
         Month 1 / Session {session + 1} of 20 · {level}
       </small>
@@ -234,6 +234,7 @@ export function Practice({ ctx, session }: PracticeProps) {
         ))}
       </div>
       <h3>Try it independently</h3>
+      <p>Use fictional data in an approved practice environment. A written walkthrough is fine.</p>
       <p>{lesson.challenge}</p>
       <details open={level === 'Guided' || undefined}>
         <summary>Need a starting point?</summary>

@@ -1,0 +1,23 @@
+id: PRJ-investigate-a-costly-loop
+title: Investigate a costly loop
+tier: advanced
+brief: >-
+  An agent made twelve calls for three inquiries. One wrong reply was repeated.
+  Use the exercises as practice. Apply their checks to this fictional client and keep your own evidence for the two deliverables.
+client: CL-signalworks-b2b
+skills:
+  - SK-DIAGNOSE-ai-operations
+stages:
+  - id: s1
+    name: Map the decision
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-ai-operations
+    deliverable: Trace calls by inquiry, flag repetition and separate observed cost from estimated cost.
+  - id: s2
+    name: Test the handoff
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-ai-workflows
+    deliverable: Show a stop rule and a controlled retest with the repeated output removed.
+fieldwork_required: false
+portfolio: null
+capstone: false

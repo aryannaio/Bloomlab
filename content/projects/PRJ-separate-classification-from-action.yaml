@@ -1,0 +1,26 @@
+id: PRJ-separate-classification-from-action
+title: Separate classification from action
+tier: advanced
+brief: >-
+  An assistant labels an applicant as ready although a required document is missing.
+  Use the exercises as practice. Apply their checks to this fictional client and keep your own evidence for the two deliverables.
+client: CL-bridge-recruiting
+skills:
+  - SK-JUDGMENT-ai-boundaries
+  - SK-AUTOMATE-customer-ai
+  - SK-AUTOMATE-workflow-ai
+stages:
+  - id: s1
+    name: Map the decision
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-ai-judgment
+    deliverable: Define the required record and a human decision point. Allow the model to summarize only.
+  - id: s2
+    name: Test the handoff
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-ai-customer
+      - EX-WHAT_WOULD_YOU_BUILD-ai-workflows
+    deliverable: Demonstrate that missing evidence cannot trigger progression even with a confident label.
+fieldwork_required: false
+portfolio: null
+capstone: false

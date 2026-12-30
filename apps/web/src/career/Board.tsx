@@ -1,4 +1,10 @@
+import { ProjectShelf, Trail } from './Trail';
+import { FieldLab } from './FieldLab';
+import { Portfolio } from './Portfolio';
+import { PracticeCoach } from './PracticeCoach';
+import { Rehearsal } from './Rehearsal';
 import { useEffect, useState } from 'react';
+import { SessionGuide } from './SessionGuide';
 import { Diagnostic } from './Diagnostic';
 import { Practice } from './Practice';
 import { WeekBrief } from './WeekBrief';
@@ -15,6 +21,9 @@ import {
   months,
   nameOf,
   stamp,
+  studyPlan,
+  studyDays,
+  sessionNumber,
   total,
   weeks,
   type Context,
@@ -100,7 +109,10 @@ function Day({ ctx, index, go }: { ctx: Context; index: number; go: (i: number) 
     row = week.days[d];
   const unit = content.learning_units.find((u) => u.id === week.id);
   const firstMonth = !!row && w < 4;
-  const session = w * 5 + d;
+  const session = sessionNumber(index) - 1;
+  const { next, shared } = studyPlan(ctx.course);
+  const showResume =
+    next !== undefined && next !== index && !done(ctx.course, ctx.course.seat, index);
   const [provider, topic, tip, url] = readings[w + 1] ?? week.resource;
   const half = Math.ceil(week.headings.length / 2);
   const read =
@@ -113,13 +125,21 @@ function Day({ ctx, index, go }: { ctx: Context; index: number; go: (i: number) 
     ][d] || 'Review the case and list one decision you would change.';
   return (
     <>
-      <div className="cs-banner">
-        <small>
-          Month {monthOf(w) + 1} / {months[monthOf(w)]}
-        </small>
-        <h2>{week.name}</h2>
-        <p>{week.pass}</p>
-      </div>
+      {row ? (
+        <SessionGuide course={ctx.course} index={index} go={go} next={next} />
+      ) : (
+        <div className="cs-banner">
+          <small>
+            Week {w + 1} · {week.name}
+          </small>
+          <h2>{d === 5 ? 'Optional catch-up' : 'Take the day off'}</h2>
+          <p>
+            {d === 5
+              ? 'Spend up to 45 minutes on an unfinished step. Switch roles and repeat the hardest part.'
+              : 'No assignments. Your weekday progress stays intact.'}
+          </p>
+        </div>
+      )}
       <div className="cs-row cs-week">
         <button disabled={!w} onClick={() => go(7 * w - 7)} aria-label="Previous week">
           ←
@@ -146,76 +166,94 @@ function Day({ ctx, index, go }: { ctx: Context; index: number; go: (i: number) 
           </button>
         ))}
       </div>
-      {firstMonth && (
-        <p className="cs-guide">
-          Start anytime, even before the calendar date. Allow about 75 minutes. Study for 15, work
-          independently for 30, review together for 15 and spend 15 on a buyer conversation. Use
-          fictional data and authorized practice environments. Fees are examples.
-        </p>
+      {(showResume || shared.length > 0) && (
+        <div className="cs-row cs-resume">
+          {showResume && (
+            <button onClick={() => go(next)}>Resume Session {sessionNumber(next)}</button>
+          )}
+          {shared.length > 0 && (
+            <details>
+              <summary>Shared steps left · {shared.length}</summary>
+              <div className="cs-row">
+                {shared.map((day) => (
+                  <button key={day} onClick={() => go(day)}>
+                    Session {sessionNumber(day)}
+                  </button>
+                ))}
+              </div>
+            </details>
+          )}
+        </div>
       )}
       <div className={firstMonth ? 'cs-columns cs-plan' : 'cs-columns cs-plan cs-plan-later'}>
         <div>
+          {firstMonth ? (
+            <Practice ctx={ctx} session={session} />
+          ) : (
+            row && <FieldLab ctx={ctx} week={w} day={d} />
+          )}
           {row && (
-            <article className="cs-focus">
-              <small>Session {session + 1} of 130 / Your assignment</small>
-              <h2>{row[0]}</h2>
-              <p>{row[ctx.course.seat === 'A' ? 1 : 2]}</p>
-              <p>Try it independently first. A written recap or a silent demo is fine.</p>
+            <article id="cs-tasks" tabIndex={-1}>
+              <h2>Finish today’s work</h2>
+              {index === 0 && (
+                <div className="cs-demo">
+                  <h3>What to leave with today</h3>
+                  <p>
+                    Combine your notes and sketch into a two-sentence offer. Give it to your partner
+                    without explaining it. Can they name the buyer, the problem and what the buyer
+                    receives?
+                  </p>
+                  <details>
+                    <summary>Compare your offer with an example</summary>
+                    <p>
+                      Before your course opens, we’ll test one enrollment from checkout to the first
+                      lesson using an approved test account. You’ll get a one-page report showing
+                      where a student could get stuck, what we verified and which fix to try first.
+                    </p>
+                    <p>
+                      Keep implementation separate. If a buyer needs a fix, agree on the work and
+                      fee before changing anything.
+                    </p>
+                  </details>
+                </div>
+              )}
+              {firstMonth ? (
+                <p>
+                  Apply the lesson to your own deliverable. If there is no suitable contact,
+                  rehearse the conversation and record it as practice. Count only real outreach in
+                  Results.
+                </p>
+              ) : (
+                <p>
+                  Learn together for 20–40 minutes. Work in parallel for 45, then spend 30–45 on
+                  client work.
+                </p>
+              )}
+              <p>
+                Check your own task when it’s done. Either partner can check the shared step for
+                both of you.
+              </p>
+              {(['A', 'B'] as const).map((seat, i) => (
+                <Check
+                  key={seat}
+                  ctx={ctx}
+                  field={'task-' + index}
+                  owner={seat}
+                  title={nameOf(seat, ctx.course)}
+                  task={row[i + 1]!}
+                />
+              ))}
+              <Check
+                ctx={ctx}
+                owner="team"
+                field={'joint-' + index}
+                title="Client work together"
+                task={row[3]!}
+              />
             </article>
           )}
-          {firstMonth && <Practice key={session} ctx={ctx} session={session} />}
-          <article>
-            {row ? (
-              <>
-                <h2>Finish today’s work</h2>
-                {firstMonth ? (
-                  <p>
-                    Apply the lesson to your own deliverable. If there is no suitable contact,
-                    rehearse the conversation and record it as practice. Count only real outreach in
-                    Results.
-                  </p>
-                ) : (
-                  <p>
-                    Learn together for 20–40 minutes. Work in parallel for 45, then spend 30–45 on
-                    client work.
-                  </p>
-                )}
-                {(['A', 'B'] as const).map((seat, i) => (
-                  <Check
-                    key={seat}
-                    ctx={ctx}
-                    field={'task-' + index}
-                    owner={seat}
-                    title={nameOf(seat, ctx.course)}
-                    task={row[i + 1]!}
-                  />
-                ))}
-                <Check
-                  ctx={ctx}
-                  owner="team"
-                  field={'joint-' + index}
-                  title="Client work together"
-                  task={row[3]!}
-                />
-              </>
-            ) : (
-              <>
-                <h2>{d === 5 ? 'Optional catch-up' : 'Take the day off'}</h2>
-                <p>
-                  {d === 5
-                    ? 'Spend up to 45 minutes on an unfinished step. Switch roles and repeat the hardest part.'
-                    : 'No assignments. Your weekday progress stays intact.'}
-                </p>
-              </>
-            )}
-          </article>
-          <article>
-            <EntryField
-              key={index}
-              ctx={ctx}
-              field={'note-' + index}
-              label="Private evidence and next step"
-            />
+          <article id="cs-notes" tabIndex={-1}>
+            <EntryField ctx={ctx} field={'note-' + index} label="Private evidence and next step" />
             <p>
               Swap screens and check one assumption. Use fictional data for practice and get
               permission before sharing client work.
@@ -231,7 +269,7 @@ function Day({ ctx, index, go }: { ctx: Context; index: number; go: (i: number) 
           </div>
         </div>
         <div>
-          {row && <WeekBrief key={w} week={w} day={d} seat={ctx.course.seat} />}
+          {row && <WeekBrief week={w} day={d} seat={ctx.course.seat} />}
           {row && (
             <article className="cs-learn">
               <small>{firstMonth ? 'Optional · Bloomlab Academy' : 'Bloomlab Academy'}</small>
@@ -242,10 +280,12 @@ function Day({ ctx, index, go }: { ctx: Context; index: number; go: (i: number) 
                   : read}
               </p>
               <div className="cs-row">
-                <Link className="cs-main" to={'/academy/' + week.id}>
-                  Open lesson
+                <Link target="_blank" rel="noopener" className="cs-main" to={'/academy/' + week.id}>
+                  Open lesson ↗
                 </Link>
-                <Link to={'/exercise/' + week.exercise}>Practice case</Link>
+                <Link target="_blank" rel="noopener" to={'/exercise/' + week.exercise}>
+                  Practice case ↗
+                </Link>
               </div>
               {!firstMonth && (
                 <>
@@ -259,6 +299,14 @@ function Day({ ctx, index, go }: { ctx: Context; index: number; go: (i: number) 
               )}
             </article>
           )}
+          <article>
+            <small>
+              Month {monthOf(w) + 1} · {months[monthOf(w)]}
+            </small>
+            <h2>{week.name}</h2>
+            <p>{week.pass}</p>
+          </article>
+          <PracticeCoach course={ctx.course} go={go} />
           <Progress ctx={ctx} w={w} />
         </div>
       </div>
@@ -281,7 +329,10 @@ function Team({ ctx }: { ctx: Context }) {
       <p>
         Signed in as {nameOf(course.seat, course)}. Use separate browser profiles or devices. On a
         new device, sign in with your own email and password. Keep your recovery key in{' '}
-        <Link to="/sync">Sync</Link> private.
+        <Link to="/sync" target="_blank" rel="noopener">
+          Sync ↗
+        </Link>{' '}
+        private.
       </p>
       <p>
         Tasks and weekly activity are shared. Course notes, detailed exercise answers and income are
@@ -312,7 +363,16 @@ function Team({ ctx }: { ctx: Context }) {
     </article>
   );
 }
-const tabs = ['Day plan', '26 weeks', 'Win clients', 'Results', 'Pair settings', 'Diagnostic'];
+const tabs = [
+  'Day plan',
+  '26 weeks',
+  'Win clients',
+  'Results',
+  'Pair settings',
+  'Diagnostic',
+  'Portfolio',
+  'Role-play',
+];
 export function Board(ctx: Context) {
   const { course } = ctx;
   const [tab, choose] = useState(() => (attempt(course, nextRound(course)) ? 0 : 5));
@@ -323,12 +383,16 @@ export function Board(ctx: Context) {
     window.addEventListener('beforeunload', protect);
     return () => window.removeEventListener('beforeunload', protect);
   }, []);
-  const [index, select] = useState(() => currentDay(course.start));
+  const [index, select] = useState(() => studyPlan(course).next ?? studyDays.at(-1)!);
   const w = Math.floor(index / 7);
   const canLeave = () =>
     !document.querySelector('.career [data-draft]') ||
     confirm('Discard unsaved edits? Choose Cancel to save them first.');
   function go(i: number) {
+    if (tab === 0 && i === index) {
+      document.getElementById('cs-study')?.focus();
+      return;
+    }
     if (!canLeave()) return;
     select(i);
     choose(0);
@@ -336,7 +400,7 @@ export function Board(ctx: Context) {
   }
   return (
     <>
-      <div className="cs-row">
+      <div className="cs-row cs-tabs">
         {tabs.map((name, i) => (
           <button
             key={name}
@@ -356,10 +420,13 @@ export function Board(ctx: Context) {
         <p>Your partner will appear here after activating their account.</p>
       )}
       {tab === 5 && <Diagnostic ctx={ctx} go={go} />}
-      {tab === 0 && <Day ctx={ctx} index={index} go={go} />}
+      {tab === 0 && <Day key={index} ctx={ctx} index={index} go={go} />}
       {tab === 1 && (
         <>
+          <Trail course={course} go={go} />
+          <ProjectShelf />
           <Progress ctx={ctx} w={w} />
+          <PracticeCoach course={course} go={go} />
           {months.map((name, m) => (
             <article key={name}>
               <small>Month {m + 1}</small>
@@ -379,6 +446,7 @@ export function Board(ctx: Context) {
                     <div className="cs-row">
                       {week.days.map((r, j) => (
                         <button key={j} onClick={() => go(i * 7 + j)}>
+                          {done(course, course.seat, i * 7 + j) ? '✓ ' : ''}
                           {r[0]}
                         </button>
                       ))}
@@ -401,6 +469,8 @@ export function Board(ctx: Context) {
         />
       )}
       {tab === 4 && <Team ctx={ctx} />}
+      {tab === 6 && <Portfolio ctx={ctx} initial={w} />}
+      {tab === 7 && <Rehearsal ctx={ctx} />}
     </>
   );
 }
