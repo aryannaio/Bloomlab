@@ -1,7 +1,36 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import ts from 'typescript';
+import { SCREEN_INVENTORY } from './screen-matrix.mjs';
 import { joinExactStates, INCIDENT_NA_REASON } from './exact-state-evidence.mjs';
 import * as evidence from './exact-state-evidence.mjs';
+
+test('every learner screen has a policy for all six states before running browser checks', () => {
+  const path = new URL('./screen-state-matrix.mjs', import.meta.url);
+  const tree = ts.createSourceFile(
+    path.pathname,
+    readFileSync(path, 'utf8'),
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.JS,
+  );
+  const family = tree.statements
+    .filter(ts.isVariableStatement)
+    .flatMap((s) => s.declarationList.declarations)
+    .find((d) => d.name.getText() === 'FAMILY')?.initializer;
+  assert(family && ts.isObjectLiteralExpression(family));
+  for (const name of new Set(SCREEN_INVENTORY.map((screen) => screen.family))) {
+    const policy = family.properties.find((p) => p.name?.text === name)?.initializer;
+    assert(policy && ts.isObjectLiteralExpression(policy), `Missing state policy for ${name}`);
+    for (const state of ['empty', 'loading', 'error', 'completed', 'keyboard', 'touch']) {
+      assert(
+        policy.properties.some((p) => p.name?.text === state),
+        `Missing ${name}:${state}`,
+      );
+    }
+  }
+});
 
 test('waits for controlled interception before accepting an already-visible loading screen', async () => {
   let polls = 0;

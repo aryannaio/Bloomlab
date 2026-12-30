@@ -67,11 +67,22 @@ const sharedError = () => ({
     'Every learner route is wrapped by the tested boundary; this is not represented as independent fault injection for every static screen.',
 });
 const notApplicable = (reason) => ({ status: 'N/A', reason });
+// Account and diagnostic states have no equivalent in another lab.
+// Never count a related sync or navigation check as Career Studio evidence.
+const requireCareerState = () => assert.fail('Missing Career Studio browser evidence');
 
 for (const probe of ['polish', 'a11y', 'lazy-route', 'navigation', 'sidebar-resize'])
   assert.equal(probeRows.get(probe)?.status, 'PASSED', `Required ${probe} evidence did not pass`);
 
 const FAMILY = {
+  career: {
+    empty: requireCareerState,
+    loading: requireCareerState,
+    error: requireCareerState,
+    completed: requireCareerState,
+    keyboard: requireCareerState,
+    touch: requireCareerState,
+  },
   home: {
     empty: () => evidence('remediation-home'),
     loading: () => evidence('remediation-home'),
