@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { assertScreenPolicies } from './screen-policies.mjs';
 
 import {
   DEVELOPER_ROUTES,
@@ -8,6 +9,8 @@ import {
   ROUTER_INVENTORY,
   SCREEN_INVENTORY,
 } from './screen-matrix.mjs';
+
+assertScreenPolicies(SCREEN_INVENTORY);
 
 const out = resolve(process.env.REVIEW_OUT ?? '.review/field-ready-screen-inventory');
 mkdirSync(out, { recursive: true });
