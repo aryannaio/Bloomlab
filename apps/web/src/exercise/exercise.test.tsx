@@ -354,7 +354,8 @@ describe('attempt lifecycle and idempotency (D-068)', () => {
     expect(await db.exercise_attempts.count()).toBe(0);
     expect(await db.skill_evidence.count()).toBe(0);
 
-    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'half an answer' } });
+    // The attempt can be stored before the runner has rendered its answer field.
+    fireEvent.change(await screen.findByRole('textbox'), { target: { value: 'half an answer' } });
     await waitFor(async () =>
       expect((await loadAttempt(DECISION, NORMAL_RUN, db))?.response.text).toBe('half an answer'),
     );
