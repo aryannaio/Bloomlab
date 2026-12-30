@@ -1,0 +1,44 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-companies-objects
+type: WHAT_WOULD_YOU_BUILD
+title: Keep both machines on file
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-ARCHITECT-companies-objects
+client: CL-northwind-hvac
+instructions: One buyer needs service alerts for each machine at its own address.
+case_file:
+  records:
+    - value: first
+      label: Buyer M owns unit 71
+    - value: second
+      label: Unit 71 is due in May
+    - value: third
+      label: Unit 83 is due in July for buyer M
+  question: Which entry proves one date per buyer would lose information?
+decision_options:
+  - value: first
+    label: Create a new buyer contact for each machine
+  - value: second
+    label: Link two equipment records to one buyer and trigger by unit
+  - value: third
+    label: Store only the earliest service date on the company
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: third
+    description: The second unit establishes a separate service history.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: second
+    description:
+      Link two equipment records to one buyer and trigger by unit. Move the July visit. The
+      May alert should stay unchanged.
+grading:
+  mode: deterministic
+  pass_threshold: 100

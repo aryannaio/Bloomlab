@@ -1,0 +1,44 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-smart-lists
+type: WHAT_WOULD_YOU_BUILD
+title: Find the extra recipient
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-ARCHITECT-smart-lists
+client: CL-paperplane-course
+instructions: The saved list includes paid learners in Manila. Marketing also requires a current opt-in.
+case_file:
+  records:
+    - value: first
+      label: Manila, paid, opted out
+    - value: second
+      label: Manila, trial, opted in
+    - value: third
+      label: Cebu, paid, opted in
+  question: Who fits the saved list but must be excluded from email?
+decision_options:
+  - value: first
+    label: Keep the reporting list and require permission before sending
+  - value: second
+    label: Filter by city alone at send time
+  - value: third
+    label: Send to everyone with a paid plan
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: first
+    description: The first learner satisfies both list rules and has withdrawn permission.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: first
+    description:
+      Keep the reporting list and require permission before sending. Change only opt-in in a
+      training record. The send decision should change while reporting stays stable.
+grading:
+  mode: deterministic
+  pass_threshold: 100

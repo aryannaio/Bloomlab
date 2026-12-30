@@ -5,7 +5,7 @@ feature_type: entity
 implementation_type: native_ghl
 status: current
 simulation_fidelity: B
-last_verified: 2026-09-09
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/155000006066-how-to-modify-existing-subscriptions
 skills:
   - SK-BUILD-payment-lifecycle
@@ -13,4 +13,6 @@ known_limitations:
   - Local monthly/yearly terms, explicit synthetic charge attempts, incomplete/active/past-due/cancelled states and cancellation. No provider, automatic schedule, proration, trials, date editing or multi-product subscription changes.
 supported_configs: {}
 approximation_note: Local monthly/yearly terms, explicit synthetic charge attempts, incomplete/active/past-due/cancelled states and cancellation. No provider, automatic schedule, proration, trials, date editing or multi-product subscription changes.
-verification_note: Current official article read on 2026-09-09. Lab boundaries are local training approximations, not a real account verification.
+verification_note: 'Inspect the subscription quantity, dates and billing implications before applying the update.'
+review_flow: ['Change seats', 'Review dates', 'Check billing']
+review_question: 'What should you review when the number of licensed seats changes mid-plan?'

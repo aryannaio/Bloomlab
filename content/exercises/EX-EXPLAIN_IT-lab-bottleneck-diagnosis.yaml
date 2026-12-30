@@ -1,0 +1,69 @@
+id: EX-EXPLAIN_IT-lab-bottleneck-diagnosis
+type: EXPLAIN_IT
+title: Find where bookings stall
+mode: independent
+difficulty: 3
+estimated_minutes: 12
+skills:
+  - SK-STRATEGIZE-bottleneck-diagnosis
+client: CL-summit-coaching
+instructions: The goal is more attended calls from existing traffic. Compare proportional losses at
+  each transition. Write both explanations. The check scores your choices and whether you answered
+  both prompts. Ask a partner to review the reasoning.
+case_file:
+  records:
+    - value: first
+      label: 200 inquiries become 160 qualified leads
+    - value: second
+      label: 160 qualified leads become 40 bookings
+    - value: third
+      label: 40 bookings become 32 attended calls
+  question: Which transition loses the largest share?
+decision_options:
+  - value: first
+    label: Study the booking step and test one change before buying traffic
+  - value: second
+    label: Tell the owner the calendar is definitely broken
+  - value: third
+    label: Start by replacing all reminder copy
+format: two_audiences
+written_fields:
+  - key: owner
+    label: For the owner
+    help:
+      Describe the decision and the business impact in plain language. Name one uncertainty. Include
+      the conversion rates and a possible cause.
+    audience: owner
+    rows: 4
+    max_words: 100
+  - key: builder
+    label: For your implementation partner
+    help: Explain how to test your recommendation, including an exception and an expected result.
+      Include the conversion rates and a possible cause.
+    audience: builder
+    rows: 4
+    max_words: 100
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: second
+    description: The middle step loses 75 percent. Each adjacent step loses 20 percent. The cause is unknown.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: first
+    description:
+      Study the booking step and test one change before buying traffic. Ask for booking-page
+      evidence and name the metric and comparison period for one test.
+  - id: explain
+    type: state
+    path: explanation.audiences_answered
+    operator: equals
+    value: 2
+    description: Provide both explanations. Compare them with a partner for accuracy and clarity.
+grading:
+  mode: deterministic
+  pass_threshold: 100

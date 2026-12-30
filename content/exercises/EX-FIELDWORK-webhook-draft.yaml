@@ -1,0 +1,50 @@
+id: EX-FIELDWORK-webhook-draft
+type: FIELDWORK
+title: Inspect a webhook mapping in a training draft
+mode: independent
+difficulty: 3
+estimated_minutes: 25
+skills: [SK-CONNECT-webhook-payloads]
+client: CL-paperplane-course
+instructions: |
+  A course checkout needs to send two text fields to a fulfillment service. Use only an authorized, isolated HighLevel training location with Custom Webhook available. Without access, use the local missing event key case instead and leave this proof open.
+
+  This is a manual configuration inspection. Never publish, send a request, run a test action or enter credentials. Leave out personal data, endpoints and account details. Bloomlab checks the proof form and cannot verify delivery.
+allowed_features: [GHL-WF-CUSTOM-WEBHOOK]
+expected_outcomes:
+  - id: proof_complete
+    type: state
+    path: answer.fieldwork_complete
+    operator: equals
+    value: true
+    description: Record the configuration, all three inspection results and your reasoning.
+grading:
+  mode: deterministic
+  pass_threshold: 100
+fieldwork:
+  required: true
+  tasks:
+    - In a new unpublished workflow with no trigger, open Custom Webhook. Inspect the POST and JSON body controls. Use only a non-routable placeholder such as https://training.invalid if the editor requires a destination.
+    - 'In the draft body editor, model {"event_id":"E8","order_id":"O10"}. Keep both values as text. Inspect the keys and types against the two-field contract. Do not click any send or test button.'
+    - 'Temporarily omit event_id. Compare the draft with the contract, identify the missing key and restore it. Check that the step is still unpublished. Close the editor without executing it.'
+    - Record only your inspection results here. If the controls are unavailable, stop and leave this exercise incomplete.
+  evidence: [configuration_answers, explanation, test_results]
+  proof:
+    configuration:
+      - key: shape
+        prompt: What method, body type, field names and value types did you inspect? Omit the endpoint.
+    explanations:
+      - key: boundary
+        prompt: Explain what you can establish from a draft and what would require authorized delivery testing.
+    tests:
+      - key: complete_body
+        prompt: Compare the complete example with the editor. Confirm both keys and text values are present.
+      - key: missing_key
+        prompt: Confirm your comparison detected the omitted key. Describe the difference and how you restored it.
+      - key: draft_only
+        prompt: Confirm there was no trigger, activation, request or real data. Record what you checked.
+  reasoning_questions:
+    - key: deduplication
+      prompt: Why might a second event for order O10 need a different event identifier? How would you distinguish it from a retry?
+    - key: receiver
+      prompt: What evidence would you need before claiming the receiving service processed the event exactly once?

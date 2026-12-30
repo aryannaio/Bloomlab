@@ -1,0 +1,43 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-learning-access
+type: WHAT_WOULD_YOU_BUILD
+title: Restore the missing course
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-BUILD-learning-access
+client: CL-paperplane-course
+instructions: A learner can sign in but cannot see Module B. Their receipt shows the Plus offer.
+case_file:
+  records:
+    - value: first
+      label: Portal session succeeds
+    - value: second
+      label: Plus offer includes only Module A
+    - value: third
+      label: Community membership is active
+  question: Where is the missing entitlement visible?
+decision_options:
+  - value: first
+    label: Reset the learner password
+  - value: second
+    label: Invite the learner to the community again
+  - value: third
+    label: Confirm the promised bundle and correct the offer and affected access
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: second
+    description: Signing in works. The purchased offer omits the promised module.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: third
+    description: Confirm the promised bundle and correct the offer and affected access. Test a Plus
+      buyer and a Basic buyer separately. Only Plus should open B.
+grading:
+  mode: deterministic
+  pass_threshold: 100

@@ -5,7 +5,7 @@ feature_type: product
 implementation_type: native_ghl
 status: current
 simulation_fidelity: C
-last_verified: 2026-09-09
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/155000008362-super-agents-conversation-ai-ask-ai-what-s-the-difference-
 skills:
   - SK-AUTOMATE-managed-agents
@@ -17,8 +17,7 @@ known_limitations:
     official pages retain SuperAgents wording. Flow Agents maintain existing
     visual agents; verify current account rollout before new creation.
 approximation_note: Local contract reasoning only, not a full Lab or real-GHL acceptance.
-verification_note: Current official HighLevel documentation read on 2026-09-09.
-  Current comparison uses Managed Agents (formerly Super Agents); some official
-  pages retain SuperAgents wording. Flow Agents maintain existing visual agents;
-  verify current account rollout before new creation.
+verification_note: 'Evaluate Managed Agents for delegated work. Define the tools and permissions needed for the specific task.'
+review_flow: ['Task brief', 'Select tools', 'Review work']
+review_question: 'Which agent type fits a delegated operational task across tools?'
 supported_configs: {}

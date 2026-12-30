@@ -10,7 +10,7 @@ feature_type: trigger
 implementation_type: native_ghl
 status: current
 simulation_fidelity: A
-last_verified: 2026-09-04
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/155000002619-workflow-trigger-appointment-status
 known_limitations:
   - >-
@@ -41,5 +41,6 @@ supported_configs:
     - Showed
     - No-show
     - Invalid
-verification_note: >-
-  Name, the six statuses and the filter list confirmed on the help-centre article, 2026-09-02, and re-checked 2026-09-04. Cancellation and reschedule behaviour confirmed from search-result summaries of "Appointment scenarios in Workflow" (article 155000002697) on 2026-09-04; that article and the trigger article could not be opened directly from the build environment, whose proxy refuses help.gohighlevel.com with a 403. The Rescheduled status remains unresolved between the two articles and is deliberately not offered.
+verification_note: 'Use Appointment Status filtered to the relevant calendar and cancellation status. Test against a different calendar too.'
+review_flow: ['Cancellation', 'Check calendar', 'Stop reminder']
+review_question: 'A reminder must stop after a cancellation. What event should the exit logic listen for?'

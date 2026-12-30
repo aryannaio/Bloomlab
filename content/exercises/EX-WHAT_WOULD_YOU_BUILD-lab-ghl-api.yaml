@@ -1,0 +1,45 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-ghl-api
+type: WHAT_WOULD_YOU_BUILD
+title: Scope a contact lookup
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-CONNECT-ghl-api
+client: CL-bridge-recruiting
+instructions: One private internal sync needs read access to contacts in one location. The request
+  uses the documented API version.
+case_file:
+  records:
+    - value: first
+      label: Request targets the approved location
+    - value: second
+      label: Integration allows calendar reads only
+    - value: third
+      label: Contact read returns forbidden
+  question: Which record explains the missing capability?
+decision_options:
+  - value: first
+    label: Request contact read scope for that location and remove unrelated access
+  - value: second
+    label: Switch the lookup to a write request
+  - value: third
+    label: Request agency-wide administration access
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: second
+    description: Calendar read permission cannot satisfy a contact lookup.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: first
+    description:
+      Request contact read scope for that location and remove unrelated access. Verify the
+      approved read with synthetic data. Check that contact writes remain unavailable.
+grading:
+  mode: deterministic
+  pass_threshold: 100

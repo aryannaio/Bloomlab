@@ -1,0 +1,44 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-ivr-phone
+type: WHAT_WOULD_YOU_BUILD
+title: Give silent callers a route
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-AUTOMATE-ivr-phone
+client: CL-northwind-hvac
+instructions: The phone menu promises a staffed fallback after two silent attempts.
+case_file:
+  records:
+    - value: first
+      label: First prompt times out
+    - value: second
+      label: Second prompt times out
+    - value: third
+      label: Menu starts again
+  question: When does the fallback become due?
+decision_options:
+  - value: first
+    label: Keep collecting input until a valid digit arrives
+  - value: second
+    label: Route to the designated desk with a voicemail backup
+  - value: third
+    label: Treat silence as a sales selection
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: second
+    description: Two timeouts reach the stated limit. The third prompt is already late.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: second
+    description:
+      Route to the designated desk with a voicemail backup. Test a valid key, an invalid key
+      and two silent attempts. Only the last case exhausts the silence limit.
+grading:
+  mode: deterministic
+  pass_threshold: 100

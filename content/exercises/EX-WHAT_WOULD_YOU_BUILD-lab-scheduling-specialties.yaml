@@ -1,0 +1,43 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-scheduling-specialties
+type: WHAT_WOULD_YOU_BUILD
+title: Choose the right booking model
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-ARCHITECT-scheduling-specialties
+client: CL-stillwater-photo
+instructions: The studio sells lessons and rents cameras. Decide what the new request consumes.
+case_file:
+  records:
+    - value: first
+      label: Friday lesson with Kim
+    - value: second
+      label: Camera C leaves Friday and returns Monday
+    - value: third
+      label: Kim teaches again Sunday
+  question: Which record needs continuous inventory protection?
+decision_options:
+  - value: first
+    label: Block the instructor through Monday
+  - value: second
+    label: Reduce Friday class capacity by one
+  - value: third
+    label: Reserve camera C across the hire period
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: second
+    description: Only the camera stays unavailable between days.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: third
+    description: Reserve camera C across the hire period. Try hiring C on Sunday and booking Kim
+      separately. Only the hire should conflict.
+grading:
+  mode: deterministic
+  pass_threshold: 100

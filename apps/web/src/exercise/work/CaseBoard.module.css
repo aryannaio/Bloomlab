@@ -1,0 +1,122 @@
+.board {
+  container-type: inline-size;
+  display: grid;
+  gap: 1rem;
+  color: #261e46;
+}
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #554780;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.meter progress {
+  accent-color: #5d41ad;
+  max-width: 36%;
+  height: 0.65rem;
+}
+.board fieldset {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+}
+.board legend {
+  font-size: 1.06rem;
+  font-weight: 700;
+  margin-bottom: 0.8rem;
+  padding: 0;
+}
+.sequence {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.board label {
+  border: 1px solid #c6c5de;
+  border-radius: 14px;
+  background: white;
+  padding: 14px;
+  line-height: 1.45;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.board label:hover {
+  border-color: #7153ca;
+}
+.board label:has(:checked) {
+  background: #effaf6;
+  border-color: #14705c;
+  box-shadow: inset 0 0 0 1px #14705c;
+}
+.board label:focus-within {
+  outline: 3px solid #6148bf;
+  outline-offset: 2px;
+}
+.board input {
+  accent-color: #136552;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex-shrink: 0;
+}
+.sequence label {
+  position: relative;
+  background: #f7f5ff;
+}
+.sequence label + label:before {
+  content: '';
+  position: absolute;
+  left: calc(-1rem - 1px);
+  width: 1rem;
+  top: 1.6rem;
+  height: 2px;
+  background: #aea2d3;
+}
+.sequence span,
+.action {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.sequence span {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #554780;
+  margin-bottom: 0.55rem;
+}
+.sequence b {
+  display: grid;
+  place-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: white;
+  background: #543c96;
+}
+.sequence input {
+  margin-left: auto;
+}
+.action {
+  margin-bottom: 0.6rem;
+}
+.board fieldset:disabled label {
+  cursor: default;
+}
+@container (max-width: 560px) {
+  .sequence {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
+  .sequence label + label:before {
+    left: 1.6rem;
+    top: calc(-0.65rem - 1px);
+    width: 2px;
+    height: 0.65rem;
+  }
+  .sequence label {
+    padding: 11px 14px;
+  }
+}

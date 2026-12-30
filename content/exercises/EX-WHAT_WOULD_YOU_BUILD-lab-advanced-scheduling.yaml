@@ -1,0 +1,44 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-advanced-scheduling
+type: WHAT_WOULD_YOU_BUILD
+title: Protect the only room
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-BUILD-advanced-scheduling
+client: CL-halcyon-yoga
+instructions: A class has four seats. A private session needs the same room. The class has already reserved it.
+case_file:
+  records:
+    - value: first
+      label: Class roster shows two bookings
+    - value: second
+      label: A second instructor is free
+    - value: third
+      label: Private session requests the occupied room at the same time
+  question: Which record shows a conflict with a separate service?
+decision_options:
+  - value: first
+    label: Enforce room availability for both services while keeping class capacity
+  - value: second
+    label: Let the private session use a spare class seat
+  - value: third
+    label: Raise each instructor limit to four
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: third
+    description: Class capacity measures participants. The private request competes for the room itself.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: first
+    description:
+      Enforce room availability for both services while keeping class capacity. A third class
+      member should fit. A simultaneous private appointment should fail.
+grading:
+  mode: deterministic
+  pass_threshold: 100

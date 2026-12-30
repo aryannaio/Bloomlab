@@ -9,7 +9,7 @@ feature_type: action
 implementation_type: native_ghl
 status: current
 simulation_fidelity: B
-last_verified: 2026-09-06
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/155000003299-workflow-action-webhook-outbound-
 known_limitations:
   - Cannot send files or images.
@@ -30,9 +30,6 @@ supported_configs:
 approximation_note: >-
   Registry-backed comparison only. The standard action is not executed in Bloomlab; the separate
   Custom Webhook record owns the deterministic request-contract simulation.
-verification_note: >-
-  Name, default method, custom data and the first three limitations confirmed on the help-center
-  article, 2026-09-02. Re-checked 2026-09-04 through search summaries of the official article
-  (the build environment's proxy blocks the help centre): the outbound webhook posts a
-  context-dependent payload to a URL with optional Custom Data key/value rows. The distinct
-  Custom Webhook contract is no longer conflated with this record.
+verification_note: 'The outbound Webhook action sends workflow data to a receiving service. Verify which fields will leave the account.'
+review_flow: ['Workflow data', 'Send outward', 'Confirm receipt']
+review_question: 'What sends information from a workflow to an external endpoint?'

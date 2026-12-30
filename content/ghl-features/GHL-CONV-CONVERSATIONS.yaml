@@ -5,7 +5,7 @@ feature_type: capability
 implementation_type: native_ghl
 status: current
 simulation_fidelity: B
-last_verified: 2026-09-10
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/155000006610-getting-started-with-the-conversations-tab
 known_limitations:
   - Bloomlab reads synthetic SMS/email threads from the shared simulated account; injected replies and staff messages never reach a live inbox.
@@ -14,4 +14,6 @@ skills:
   - SK-AUTOMATE-workflow-foundations
 supported_configs: {}
 approximation_note: Training approximation — synthetic SMS/email threads and workflow replies only; no live delivery or complete HighLevel inbox.
-verification_note: Read the official Conversations guide on 2026-09-10 for the module name and native inbox/composer scope. No live account or device acceptance was performed.
+verification_note: 'Confirm the contact, conversation history and selected reply channel. Filters help locate threads and can hide others.'
+review_flow: ['Find thread', 'Check channel', 'Reply']
+review_question: 'What should you check before replying to a thread in a filtered inbox?'

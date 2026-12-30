@@ -1,0 +1,72 @@
+id: EX-EXPLAIN_IT-lab-funnel-math
+type: EXPLAIN_IT
+title: Estimate the value of ten more shows
+mode: independent
+difficulty: 3
+estimated_minutes: 12
+skills:
+  - SK-STRATEGIZE-funnel-math
+client: CL-summit-coaching
+instructions: Each sale is worth USD 400. Estimate the extra gross sales from ten additional
+  attendees if the observed close rate holds. Write both explanations. The check scores your choices
+  and whether you answered both prompts. Ask a partner to review the reasoning.
+case_file:
+  records:
+    - value: first
+      label: 200 leads become 100 bookings
+    - value: second
+      label: 100 bookings become 50 attendees
+    - value: third
+      label: 50 attendees produce 10 sales
+  question: Which record gives the rate needed for this estimate?
+decision_options:
+  - value: first
+    label: Promise ten extra sales worth USD 4,000
+  - value: second
+    label: Use the lead-to-sale rate and forecast USD 200
+  - value: third
+    label: Model two extra sales worth USD 800, subject to the same close rate
+format: two_audiences
+written_fields:
+  - key: owner
+    label: For the owner
+    help:
+      Describe the decision and the business impact in plain language. Name one uncertainty. Show
+      your assumptions and a lower-rate example.
+    audience: owner
+    rows: 4
+    max_words: 100
+  - key: builder
+    label: For your implementation partner
+    help:
+      Explain how to test your recommendation, including an exception and an expected result. Show
+      your assumptions and a lower-rate example.
+    audience: builder
+    rows: 4
+    max_words: 100
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: third
+    description:
+      Ten sales divided by 50 attendees is 20 percent. Ten extra attendees at that rate imply
+      two sales.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: third
+    description:
+      Model two extra sales worth USD 800, subject to the same close rate. Recalculate with a
+      10 percent close rate. Explain why the estimate falls to USD 400 and cannot be guaranteed.
+  - id: explain
+    type: state
+    path: explanation.audiences_answered
+    operator: equals
+    value: 2
+    description: Provide both explanations. Compare them with a partner for accuracy and clarity.
+grading:
+  mode: deterministic
+  pass_threshold: 100

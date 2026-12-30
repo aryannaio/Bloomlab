@@ -1,0 +1,44 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-workers
+type: WHAT_WOULD_YOU_BUILD
+title: Trace a preview binding
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-CONNECT-workers
+client: CL-signalworks-b2b
+instructions: Preview and live deployments must use different data stores. Pause before any write.
+case_file:
+  records:
+    - value: first
+      label: Preview config names the live store
+    - value: second
+      label: Preview build compiles
+    - value: third
+      label: Health endpoint returns OK
+  question: What blocks a safe preview test?
+decision_options:
+  - value: first
+    label: Run a sample write because the build passed
+  - value: second
+    label: Switch production to the preview store
+  - value: third
+    label: Bind preview to a dedicated test store and verify the destination
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: first
+    description: The preview configuration targets real data. Health checks alone cannot establish isolation.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: third
+    description:
+      Bind preview to a dedicated test store and verify the destination. Verify the active
+      binding with a test-only marker before writing synthetic records.
+grading:
+  mode: deterministic
+  pass_threshold: 100

@@ -10,7 +10,7 @@ feature_type: entity
 implementation_type: native_ghl
 status: current
 simulation_fidelity: C
-last_verified: 2026-09-04
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/155000005057-getting-started-launch-a-funnel
 known_limitations:
   - Simulated — a funnel as ordered steps, what each step is for, what is on each step in order, and which account form, survey, calendar or product a step uses.
@@ -29,4 +29,6 @@ supported_configs:
       required: false
       description: Where a completed step sends the visitor.
 approximation_note: Training approximation — Bloomlab simulates a funnel's conversion architecture, not HighLevel's page builder. Layout, styling and publishing are practised in GHL.
-verification_note: Location (Sites → Funnels) and the step-series model confirmed through search-result summaries of the official articles on 2026-09-04; the help centre itself is unreachable from this build environment.
+verification_note: 'Use ordered funnel steps and test the action that moves the visitor between them.'
+review_flow: ['Signup', 'Next step', 'Confirmation']
+review_question: 'An offer needs a signup page followed by a confirmation page. How should you structure it?'

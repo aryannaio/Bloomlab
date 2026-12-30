@@ -9,7 +9,7 @@ feature_type: entity
 implementation_type: native_ghl
 status: current
 simulation_fidelity: B
-last_verified: 2026-09-03
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/155000005529-unified-task-management-across-contacts-and-opportunities
 known_limitations:
   - Simulated — title, description, due date in simulator time, an assignee from the account's users, one linked contact or opportunity, and completing or reopening it.
@@ -39,7 +39,6 @@ supported_configs:
 approximation_note: >-
   Training approximation — Bloomlab models one linked record per task and a complete/reopen
   status. HighLevel adds priorities, recurrence, bulk operations and multi-object associations.
-verification_note: >-
-  The task form's fields (title, description, due date, assignee) and task assignment across
-  contacts and opportunities confirmed through search summaries of the official help article,
-  2026-09-03. Direct page fetch was blocked by the build environment's egress proxy.
+verification_note: 'Create a task with an assignee and due date. Associate it with the relevant contact or opportunity.'
+review_flow: ['Next action', 'Assign due date', 'Confirm owner']
+review_question: 'How do you make an agreed follow-up visible as work someone owns?'

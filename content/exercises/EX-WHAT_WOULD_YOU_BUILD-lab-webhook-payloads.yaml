@@ -1,0 +1,44 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-webhook-payloads
+type: WHAT_WOULD_YOU_BUILD
+title: Locate the missing event key
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-CONNECT-webhook-payloads
+client: CL-paperplane-course
+instructions: The receiver requires event_id and order_id. It reports a missing event identifier.
+case_file:
+  records:
+    - value: first
+      label: Source has event_id E8 and order_id 10
+    - value: second
+      label: Outbound body includes order_id 10 only
+    - value: third
+      label: Receiver returns 422 for missing event_id
+  question: At which boundary did the key disappear?
+decision_options:
+  - value: first
+    label: Retry the unchanged body five times
+  - value: second
+    label: Map event_id into the outbound body and validate both keys
+  - value: third
+    label: Use the order number as every event identifier
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: second
+    description: The source contains both keys. The outbound mapping drops one before delivery.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: second
+    description:
+      Map event_id into the outbound body and validate both keys. Compare valid, missing-key
+      and repeated-event samples. The receiver should process E8 only once.
+grading:
+  mode: deterministic
+  pass_threshold: 100

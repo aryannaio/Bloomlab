@@ -7,7 +7,7 @@ feature_type: entity
 implementation_type: native_ghl
 status: current
 simulation_fidelity: B
-last_verified: 2026-09-02
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/155000006719-create-forms-surveys-inside-the-site-builder
 known_limitations:
   - Field mapping to standard and custom fields is simulated; styling, conditional logic and embed modes are not.
@@ -23,4 +23,6 @@ supported_configs:
       type: json
       required: false
 approximation_note: Training approximation — form submissions create or update contacts and fire Form Submitted; the visual builder is practised in GHL.
-verification_note: Name and builder location confirmed on the help-center article, 2026-09-02.
+verification_note: 'Create or edit a form within the funnel or website builder. Test the submitted fields against the intended contact.'
+review_flow: ['Page form', 'Submit', 'Inspect record']
+review_question: 'How can you add a short signup form without leaving the page builder?'

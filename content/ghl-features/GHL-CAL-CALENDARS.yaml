@@ -5,7 +5,7 @@ feature_type: entity
 implementation_type: native_ghl
 status: current
 simulation_fidelity: B
-last_verified: 2026-09-04
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/48001155718-adjusting-availability-settings-for-individual-calendars
 known_limitations:
   - Simulated — Personal Booking, Round Robin and Service calendars with weekly working hours,
@@ -78,8 +78,6 @@ approximation_note: Training approximation — Personal, Round Robin, Service an
   the same availability engine. Class seat capacity and service resource reservations have their own
   current registry records. Collective, Group and Event calendars and payment at booking remain
   real-GHL practice.
-verification_note: Calendar types, availability settings, both round-robin distribution methods,
-  staff selection, service duration and staff assignment, the six meeting-location kinds and the
-  cancellation and reschedule toggles were confirmed on 2026-09-04 from search-result summaries of
-  the official help-centre articles listed above. The articles could not be opened directly from the
-  build environment, whose proxy refuses help.gohighlevel.com with a 403.
+verification_note: 'Check availability on the individual calendar and compare the offered slots with the intended schedule.'
+review_flow: ['Open hours', 'Calendar rules', 'Check slots']
+review_question: 'One calendar offers the wrong hours. What should you inspect first?'

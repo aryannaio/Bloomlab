@@ -1,6 +1,6 @@
-content_version: 2026.12.30
+content_version: 2026.12.30.2
 schema_version: 1
-notes: Applied project sequences for the nine specialization paths.
+notes: Skill practice, webhook fieldwork and HighLevel reference review.
 advanced_paths_enforced: true
 advanced_coverage:
   - ai.deterministic_first

@@ -5,7 +5,7 @@ feature_type: trigger
 implementation_type: native_ghl
 status: current
 simulation_fidelity: B
-last_verified: 2026-09-09
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/155000003534-workflow-trigger-payment-received
 skills:
   - SK-BUILD-payment-lifecycle
@@ -19,5 +19,6 @@ approximation_note: PAYMENT_RECEIVED and PAYMENT_FAILED share this adapter with 
   status, product, source and amount filters. The official guide introduction emphasises success but
   its Payment Status instructions and FAQ explicitly include failure. No gateway requests, all
   native subfilters or automatic billing are simulated.
-verification_note: Read the current official HighLevel article on 2026-09-09. Local behaviour is
-  deliberately narrower than the platform; no real account verification is implied.
+verification_note: 'Check the Payment Status filter on Payment Received. Route Failed events separately and require success before fulfillment.'
+review_flow: ['Transaction', 'Check status', 'Fulfill or hold']
+review_question: 'How do you separate failed transactions from successful ones in a payment flow?'

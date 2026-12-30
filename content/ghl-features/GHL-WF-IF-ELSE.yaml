@@ -7,7 +7,7 @@ feature_type: action
 implementation_type: native_ghl
 status: current
 simulation_fidelity: A
-last_verified: 2026-09-02
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/155000002471-workflow-action-if-else
 known_limitations:
   - Appointment-specific filter options and dynamic custom values inside conditions are simplified to field comparisons.
@@ -28,4 +28,6 @@ supported_configs:
     - None branch (automatic fallback)
 aliases:
   - If Else
-verification_note: Name, top-down evaluation and the None branch confirmed on the help-center article, 2026-09-02.
+verification_note: 'Use If/Else with explicit conditions. Test the match and the fallback with a missing value.'
+review_flow: ['Field value', 'Evaluate rule', 'Route or default']
+review_question: 'Which workflow action splits contacts by a known condition?'

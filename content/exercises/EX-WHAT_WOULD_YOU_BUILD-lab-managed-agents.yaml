@@ -1,0 +1,43 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-managed-agents
+type: WHAT_WOULD_YOU_BUILD
+title: Resolve conflicting policies
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-AUTOMATE-managed-agents
+client: CL-paperplane-course
+instructions: An agent may explain returns using one approved policy. It cannot issue credits.
+case_file:
+  records:
+    - value: first
+      label: Approved guide says 14 days
+    - value: second
+      label: Another approved guide says 30 days
+    - value: third
+      label: Customer asks about day 20
+  question: Where does the knowledge conflict first become visible?
+decision_options:
+  - value: first
+    label: Offer the longer window as a courtesy
+  - value: second
+    label: Grant credit because both guides mention returns
+  - value: third
+    label: Pause the answer and ask the policy owner to reconcile the guides
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: second
+    description: Both sources claim authority and would lead to different answers.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: third
+    description: Pause the answer and ask the policy owner to reconcile the guides. After approval,
+      retire the stale source and test days 14, 20 and 31 before restoring replies.
+grading:
+  mode: deterministic
+  pass_threshold: 100

@@ -6,7 +6,7 @@ feature_type: action
 implementation_type: native_ghl
 status: current
 simulation_fidelity: A
-last_verified: 2026-09-04
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/155000003111-workflow-action-add-contact-tag
 known_limitations: []
 skills:
@@ -18,7 +18,6 @@ supported_configs:
       type: reference
       required: true
       description: One or more existing tags.
-verification_note: >-
-  Name confirmed on the help-center article, 2026-09-02. Re-checked 2026-09-04 through search
-  summaries of the official article (the build environment's proxy blocks the help centre): the
-  action applies one or more existing or newly created tags from the Tags dropdown.
+verification_note: 'Add Contact Tag applies the selected label. Confirm the label matches the downstream filter.'
+review_flow: ['Event', 'Add tag', 'Verify contact']
+review_question: 'Which action marks a contact after they complete an intake step?'

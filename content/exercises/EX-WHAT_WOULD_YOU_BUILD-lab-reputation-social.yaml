@@ -1,0 +1,44 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-reputation-social
+type: WHAT_WOULD_YOU_BUILD
+title: Verify a scheduled post
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-DELIVER-reputation-social
+client: CL-halcyon-yoga
+instructions: A monthly report counts published posts and received reviews. Count only confirmed outcomes.
+case_file:
+  records:
+    - value: first
+      label: Review invitation sent
+    - value: second
+      label: Social post scheduled
+    - value: third
+      label: Published post opens on the intended channel
+  question: Which record supports adding one published post?
+decision_options:
+  - value: first
+    label: Count a review and a post
+  - value: second
+    label: Count scheduling and publication as two posts
+  - value: third
+    label: Count one post and leave the review count unchanged
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: third
+    description: A visible post confirms publication. An invitation provides no review outcome.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: third
+    description:
+      Count one post and leave the review count unchanged. Compare a failed schedule and a
+      submitted review. Only the received review changes its metric.
+grading:
+  mode: deterministic
+  pass_threshold: 100

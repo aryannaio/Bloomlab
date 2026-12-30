@@ -1,0 +1,44 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-ai-operations
+type: WHAT_WOULD_YOU_BUILD
+title: Audit a confident agent
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-DIAGNOSE-ai-operations
+client: CL-bridge-recruiting
+instructions: The pilot allows one retry with approval. The agent says a follow-up was delivered.
+case_file:
+  records:
+    - value: first
+      label: Agent proposes a message
+    - value: second
+      label: Delivery tool rejects the request
+    - value: third
+      label: Agent summary says sent
+  question: Where is the first evidence that delivery failed?
+decision_options:
+  - value: first
+    label: Count the summary as delivery
+  - value: second
+    label: Record failure and request approval before a bounded retry
+  - value: third
+    label: Retry continuously until the tool succeeds
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: second
+    description: A rejected tool call outweighs the narrative summary.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: second
+    description:
+      Record failure and request approval before a bounded retry. Check the retry budget and
+      masked logs. Reconcile the new delivery receipt before reporting success.
+grading:
+  mode: deterministic
+  pass_threshold: 100

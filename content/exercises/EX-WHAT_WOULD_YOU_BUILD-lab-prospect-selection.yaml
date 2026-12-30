@@ -1,0 +1,43 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-prospect-selection
+type: WHAT_WOULD_YOU_BUILD
+title: Prioritize the right prospect
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-SELL-prospect-selection
+client: CL-copperline-consulting
+instructions: Prioritize a recurring problem in your stack with an accessible buyer and confirmed budget.
+case_file:
+  records:
+    - value: first
+      label: Owner has a one-off logo request
+    - value: second
+      label: Manager has a monthly issue but no approval path
+    - value: third
+      label: Owner funds monthly booking repairs in a supported system
+  question: Which prospect satisfies all four criteria?
+decision_options:
+  - value: first
+    label: Start with the logo request because the owner replied
+  - value: second
+    label: Prioritize the third owner and validate the recurring cost on a call
+  - value: third
+    label: Send a full proposal to the manager immediately
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: third
+    description: Only the third record combines repetition, fit, authority and funds.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: second
+    description: Prioritize the third owner and validate the recurring cost on a call. Remove budget
+      confirmation and decide what question moves a maybe back to contact.
+grading:
+  mode: deterministic
+  pass_threshold: 100

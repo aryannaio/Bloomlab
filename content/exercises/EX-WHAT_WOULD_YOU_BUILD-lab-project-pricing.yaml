@@ -1,0 +1,45 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-project-pricing
+type: WHAT_WOULD_YOU_BUILD
+title: Defend a scoped fee
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-SELL-project-pricing
+client: CL-copperline-consulting
+instructions: The build takes 12 hours at a USD 75 floor. Reserve USD 150 for QA. Terms require half
+  up front and one revision.
+case_file:
+  records:
+    - value: first
+      label: Owner has a two-week launch window
+    - value: second
+      label: Approved estimate is 12 hours plus QA
+    - value: third
+      label: Owner asks for unlimited edits
+  question: Which entry provides the basis for calculating the minimum fee?
+decision_options:
+  - value: first
+    label: Quote USD 1,050 with USD 525 up front, one revision and a separate rate for changes
+  - value: second
+    label: Quote USD 900 including all testing and revisions
+  - value: third
+    label: Quote USD 1,050 with a USD 450 deposit and unlimited edits
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: second
+    description: Twelve times 75 plus 150 gives 1,050. Half is 525.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: first
+    description:
+      Quote USD 1,050 with USD 525 up front, one revision and a separate rate for changes.
+      Check the launch window against review time and price a second revision separately.
+grading:
+  mode: deterministic
+  pass_threshold: 100

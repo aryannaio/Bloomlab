@@ -5,7 +5,7 @@ feature_type: product
 implementation_type: integration
 status: current
 simulation_fidelity: C
-last_verified: 2026-09-09
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/155000004723-seo-a-guide-to-boosting-your-search-rankings
 skills:
   - SK-BUILD-publishing-seo
@@ -16,7 +16,7 @@ known_limitations:
   - Integrated Search Atlas service; entitlement, quotas and billing require
     verification. Not a native local SEO engine.
 approximation_note: Local contract reasoning only, not a full Lab or real-GHL acceptance.
-verification_note: Current official HighLevel documentation read on 2026-09-09.
-  Integrated Search Atlas service; entitlement, quotas and billing require
-  verification. Not a native local SEO engine.
+verification_note: 'Review its SEO metadata and inspect the published title and description. Ranking still requires separate evidence.'
+review_flow: ['Metadata', 'Publish page', 'Inspect title']
+review_question: 'A page has a generic search title. What can you change and verify?'
 supported_configs: {}

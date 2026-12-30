@@ -1,0 +1,71 @@
+id: EX-EXPLAIN_IT-lab-evidence-based-audit
+type: EXPLAIN_IT
+title: Make a claim you can defend
+mode: independent
+difficulty: 3
+estimated_minutes: 12
+skills:
+  - SK-SELL-evidence-based-audit
+client: CL-stillwater-photo
+instructions: You may inspect public pages only. Label your observation Verified, your hypothesis
+  Likely and the unseen outcome Unknown. Write both explanations. The check scores your choices and
+  whether you answered both prompts. Ask a partner to review the reasoning.
+case_file:
+  records:
+    - value: first
+      label: Two public mobile tests show a blank booking panel
+    - value: second
+      label: Owner has few public reviews
+    - value: third
+      label: A competitor offers instant scheduling
+  question: Which evidence supports a specific booking issue?
+decision_options:
+  - value: first
+    label: Claim the owner loses half of mobile leads
+  - value: second
+    label: Report the observed blank panel and request analytics before estimating lost bookings
+  - value: third
+    label: State the CRM has stopped sending reminders
+format: two_audiences
+written_fields:
+  - key: owner
+    label: For the owner
+    help: Describe the decision and the business impact in plain language. Name one uncertainty.
+      Separate Verified, Likely and Unknown findings.
+    audience: owner
+    rows: 4
+    max_words: 100
+  - key: builder
+    label: For your implementation partner
+    help: Explain how to test your recommendation, including an exception and an expected result.
+      Separate Verified, Likely and Unknown findings.
+    audience: builder
+    rows: 4
+    max_words: 100
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: first
+    description:
+      Only the mobile checks reproduce the public symptom. Neither cause nor revenue loss is
+      established.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: second
+    description:
+      Report the observed blank panel and request analytics before estimating lost bookings.
+      Ask a partner to repeat both tests. Include device conditions, an alternate explanation and
+      what private evidence would settle it.
+  - id: explain
+    type: state
+    path: explanation.audiences_answered
+    operator: equals
+    value: 2
+    description: Provide both explanations. Compare them with a partner for accuracy and clarity.
+grading:
+  mode: deterministic
+  pass_threshold: 100

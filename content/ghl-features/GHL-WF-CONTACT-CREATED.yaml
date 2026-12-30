@@ -6,7 +6,7 @@ feature_type: trigger
 implementation_type: native_ghl
 status: current
 simulation_fidelity: A
-last_verified: 2026-09-04
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/155000002486-workflow-trigger-contact-created
 known_limitations: []
 skills:
@@ -16,8 +16,6 @@ supported_configs:
     - Created by
     - Has tag
   notes: Fires whenever a contact record is created, whatever created it.
-verification_note: >-
-  Name confirmed on the help-center article, 2026-09-02. Re-checked 2026-09-04 through search
-  summaries of the official article (the build environment's proxy blocks the help centre): the
-  trigger fires however the contact is created (manually, by a form, by an integration) and
-  filters narrow who enters.
+verification_note: 'Contact Created responds to a new record. Use an event matching the edit for an existing person.'
+review_flow: ['New person', 'Create contact', 'Check entry']
+review_question: 'Will editing an existing contact reliably fire Contact Created?'

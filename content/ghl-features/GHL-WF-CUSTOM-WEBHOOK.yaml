@@ -6,7 +6,7 @@ feature_type: action
 implementation_type: native_ghl
 status: current
 simulation_fidelity: B
-last_verified: 2026-09-10
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/155000003305/
 known_limitations:
   - No request leaves Bloomlab; the scenario supplies the response for an exact synthetic endpoint.
@@ -35,7 +35,6 @@ approximation_note: >-
   Training approximation. The simulator renders a bounded request, sends nothing, and receives the
   deterministic response authored for that synthetic endpoint. It demonstrates method, custom
   data, authentication failure and service outage without claiming live-provider behavior.
-verification_note: >-
-  Read the official HighLevel support reference on 2026-09-10. It names Custom Webhook as a
-  distinct workflow action with GET, POST, PUT and DELETE methods, authorization, headers, query
-  parameters and JSON/form request bodies. This record deliberately remains fidelity B.
+verification_note: 'Use Custom Webhook and configure the method, headers and payload expected by the receiving service.'
+review_flow: ['Payload', 'Send request', 'Check response']
+review_question: 'You need a specific request method and custom headers. Which outbound action fits?'

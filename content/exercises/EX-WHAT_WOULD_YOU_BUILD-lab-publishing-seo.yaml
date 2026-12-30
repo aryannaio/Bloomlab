@@ -1,0 +1,45 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-publishing-seo
+type: WHAT_WOULD_YOU_BUILD
+title: Verify the public title
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-BUILD-publishing-seo
+client: CL-tidy-trail
+instructions: An editor reports finishing a local service page. The owner expects the new search
+  title to be visible on the published page.
+case_file:
+  records:
+    - value: first
+      label: Draft title says Northside Repairs
+    - value: second
+      label: Audit preview scores 98
+    - value: third
+      label: Published page title still says Home
+  question: Which observation contradicts the release claim?
+decision_options:
+  - value: first
+    label: Promise a ranking increase based on the score
+  - value: second
+    label: Rewrite the draft headline only
+  - value: third
+    label: Check the published version and metadata before measuring search performance
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: third
+    description: The live title is direct evidence. A draft and a preview score cannot confirm deployment.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: third
+    description:
+      Check the published version and metadata before measuring search performance. Open the
+      released page afresh, check its title and track impressions separately.
+grading:
+  mode: deterministic
+  pass_threshold: 100

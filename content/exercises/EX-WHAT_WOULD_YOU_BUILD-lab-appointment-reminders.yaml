@@ -1,0 +1,44 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-appointment-reminders
+type: WHAT_WOULD_YOU_BUILD
+title: Catch the stale reminder
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-AUTOMATE-appointment-reminders
+client: CL-harbor-dental
+instructions: A 3 pm appointment in the clinic time zone needs one reminder two hours before the visit.
+case_file:
+  records:
+    - value: first
+      label: 9 am booking created
+    - value: second
+      label: 12 noon booking cancelled
+    - value: third
+      label: 1 pm reminder wakes
+  question: Which event invalidates this pending reminder?
+decision_options:
+  - value: first
+    label: Shift the wait to the staff time zone
+  - value: second
+    label: Recheck status and prior sends for this booking before sending
+  - value: third
+    label: Send once per contact each afternoon
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: second
+    description: Cancellation removes the reason to remind even if the timer remains.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: second
+    description: Recheck status and prior sends for this booking before sending. Try a cancelled
+      booking, a duplicate event and a new booking for the same person. Only the new booking merits
+      a reminder.
+grading:
+  mode: deterministic
+  pass_threshold: 100

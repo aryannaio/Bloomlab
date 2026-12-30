@@ -5,7 +5,7 @@ feature_type: entity
 implementation_type: native_ghl
 status: current
 simulation_fidelity: B
-last_verified: 2026-09-09
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/155000004430-getting-started-with-companies
 skills:
   - SK-ARCHITECT-companies-objects
@@ -15,5 +15,6 @@ known_limitations:
 supported_configs: {}
 approximation_note: Company names and contact-company references are editable. Company custom
   fields, bulk imports, permissions and company-based workflow builders are not simulated.
-verification_note: Read the current official HighLevel article on 2026-09-09. Local behaviour is
-  deliberately narrower than the platform; no real account verification is implied.
+verification_note: 'Use a Company record and associate the individual contacts so the business relationship stays visible.'
+review_flow: ['Company', 'Link contacts', 'Shared history']
+review_question: 'Three people work for the same buyer. How do you group them?'

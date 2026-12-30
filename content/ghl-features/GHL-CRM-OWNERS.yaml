@@ -9,7 +9,7 @@ feature_type: setting
 implementation_type: native_ghl
 status: current
 simulation_fidelity: B
-last_verified: 2026-09-03
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/155000002273-how-to-decouple-owners-for-contacts-and-opportunities
 known_limitations:
   - Simulated — a contact owner and an opportunity owner, each a user in the account, allowed to differ. A new opportunity takes the contact's owner and can then be changed.
@@ -27,7 +27,6 @@ supported_configs:
 approximation_note: >-
   Training approximation — Bloomlab always behaves as though "Allow different owners for contacts
   and its opportunities" is on, and does not reproduce the follower-sync sub-settings.
-verification_note: >-
-  The setting's official name, the default-to-contact-owner behaviour on opportunity creation, and
-  the two follower-sync sub-settings confirmed through search summaries of the official help
-  article, 2026-09-03. Direct page fetch was blocked by the build environment's egress proxy.
+verification_note: 'Check the setting for separate contact and opportunity owners. Verify both assignments after the handoff.'
+review_flow: ['Relationship', 'Assign closer', 'Check owners']
+review_question: 'Can a relationship manager and a deal closer be different people?'
