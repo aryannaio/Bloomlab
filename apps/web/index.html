@@ -11,5 +11,38 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <section
+      id="startup-help"
+      role="alert"
+      hidden
+      style="
+        margin: 10vh auto;
+        max-width: 32rem;
+        padding: 1rem;
+        font: 1rem/1.5 system-ui;
+        color: #292045;
+      "
+    >
+      <strong>Bloomlab couldn’t open.</strong>
+      <p>Check your connection, then try again. Keep your saved data on this device.</p>
+      <button type="button" style="font: inherit; padding: 0.65rem 1rem">Try again</button>
+    </section>
+    <script id="startup-recovery">
+      // Only a fresh, empty document can retry. Lazy routes share the entry module, so
+      // a second script URL would create a different module graph. Never reload twice.
+      window.addEventListener(
+        'load',
+        () => {
+          const help = document.getElementById('startup-help');
+          const root = document.getElementById('root');
+          if (!help || !root || root.hasChildNodes()) return;
+          const navigation = performance.getEntriesByType('navigation')[0];
+          help.hidden = false;
+          help.querySelector('button').onclick = () => location.reload();
+          if (navigation?.type === 'navigate' && navigator.onLine) location.reload();
+        },
+        { once: true },
+      );
+    </script>
   </body>
 </html>
