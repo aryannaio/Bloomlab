@@ -1,0 +1,43 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-home-services-system
+type: WHAT_WOULD_YOU_BUILD
+title: Protect the estimate queue
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-SCALE-home-services-system
+client: CL-northwind-hvac
+instructions: The team serves zones A and B. Out-of-area requests need a coverage decision before estimates.
+case_file:
+  records:
+    - value: first
+      label: Request address is in zone C
+    - value: second
+      label: Requester wants a visit tomorrow
+    - value: third
+      label: Estimator has an opening
+  question: Which fact blocks automatic estimate scheduling?
+decision_options:
+  - value: first
+    label: Book the next free estimator
+  - value: second
+    label: Assign a coverage review with an owner and due date
+  - value: third
+    label: Send an estimate based on zone A
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: first
+    description: Availability cannot override the service boundary.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: second
+    description: Assign a coverage review with an owner and due date. Test a zone A address and a
+      missing postcode. Confirm an owner handles exceptions and eligible estimates have a follow-up.
+grading:
+  mode: deterministic
+  pass_threshold: 100

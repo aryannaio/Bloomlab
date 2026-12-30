@@ -1,0 +1,43 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-medspa-system
+type: WHAT_WOULD_YOU_BUILD
+title: Distinguish booking from attendance
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-SCALE-medspa-system
+client: CL-glowhaus-medspa
+instructions: The desk tracks consultations attended separately from confirmations. It needs one verified visit.
+case_file:
+  records:
+    - value: first
+      label: Consultation booked
+    - value: second
+      label: Client confirms by text
+    - value: third
+      label: Desk records check-in at the appointment
+  question: Which record supports an attendance count?
+decision_options:
+  - value: first
+    label: Mark attendance on booking
+  - value: second
+    label: Trigger missed-visit recovery on confirmation
+  - value: third
+    label: Count the checked-in visit and suppress missed-visit recovery
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: third
+    description: The desk records actual arrival. Earlier events only establish intent.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: third
+    description: Count the checked-in visit and suppress missed-visit recovery. Compare confirmed,
+      attended and missed appointments. Verify the recovery path only receives verified misses.
+grading:
+  mode: deterministic
+  pass_threshold: 100

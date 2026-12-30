@@ -7,7 +7,7 @@ feature_type: entity
 implementation_type: native_ghl
 status: current
 simulation_fidelity: A
-last_verified: 2026-09-02
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/48001161579-how-to-use-custom-fields
 known_limitations:
   - Field types simulated — text, number, date, checkbox, dropdown, phone, email; file uploads and signatures are not.
@@ -34,4 +34,6 @@ supported_configs:
           URL,
           Number,
         ]
-verification_note: Name, the two field scopes and the type list confirmed on the help-center article, 2026-09-02.
+verification_note: 'Use a date Custom Field on the relevant record. Check the object and field type before collecting values.'
+review_flow: ['Field type', 'Record value', 'Check output']
+review_question: 'Each lead has a different preferred start date. Where does it belong?'

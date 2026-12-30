@@ -1,0 +1,43 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-google-cloud
+type: WHAT_WOULD_YOU_BUILD
+title: Identify the runtime account
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-CONNECT-google-cloud
+client: CL-signalworks-b2b
+instructions: A test worker needs read access to one training bucket. Your own console can list it.
+case_file:
+  records:
+    - value: first
+      label: Deployment runs as the training service account
+    - value: second
+      label: Your personal console lists the files
+    - value: third
+      label: Worker reports permission denied
+  question: Which record identifies the principal whose permissions matter?
+decision_options:
+  - value: first
+    label: Copy personal credentials into the deployment
+  - value: second
+    label: Give every project member edit access
+  - value: third
+    label: Check the service account binding on the training bucket
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: first
+    description: The deployed workload uses its own identity. Your personal success tests a different principal.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: third
+    description: Check the service account binding on the training bucket. Confirm it can read the
+      sample, cannot write and cannot read a neighboring bucket.
+grading:
+  mode: deterministic
+  pass_threshold: 100

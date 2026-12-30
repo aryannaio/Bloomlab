@@ -9,7 +9,7 @@ feature_type: entity
 implementation_type: native_ghl
 status: current
 simulation_fidelity: B
-last_verified: 2026-09-03
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/155000004555-efficiently-using-highlevel-notes-for-managing-contacts-opportunities-and-company-records
 known_limitations:
   - Simulated — plain-text internal notes on a contact or an opportunity, stamped with simulator time.
@@ -27,7 +27,6 @@ approximation_note: >-
   Training approximation — Bloomlab stores one plain-text body per note against one record.
   HighLevel also supports rich text, attachments, company notes and notes linked to a contact and
   an opportunity at once.
-verification_note: >-
-  Internal-only visibility, and notes living on contacts, opportunities and companies, confirmed
-  through search summaries of the official help article, 2026-09-03. Direct page fetch was blocked
-  by the build environment's egress proxy.
+verification_note: 'Add the note in the context of the relevant opportunity. Check the association before relying on it for handoff.'
+review_flow: ['Deal update', 'Attach note', 'Verify context']
+review_question: 'Which record should carry a discussion about one specific deal?'

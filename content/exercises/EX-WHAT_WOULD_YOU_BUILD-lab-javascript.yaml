@@ -1,0 +1,45 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-javascript
+type: WHAT_WOULD_YOU_BUILD
+title: Keep zero in a transform
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-CONNECT-javascript
+client: CL-northwind-hvac
+instructions: Missing stock defaults to 5. A real zero must survive. The transform uses a logical OR
+  fallback of 5.
+case_file:
+  records:
+    - value: first
+      label: Input qty is 0
+    - value: second
+      label: Output qty is 5
+    - value: third
+      label: Store shows five available
+  question: Where does the data first become wrong?
+decision_options:
+  - value: first
+    label: Change the fallback to 1
+  - value: second
+    label: Convert every input to a boolean first
+  - value: third
+    label: Validate numeric inputs and use qty ?? 5 for missing values
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: second
+    description: The logical OR treats zero as falsy. A nullish fallback preserves it.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: third
+    description:
+      Validate numeric inputs and use qty ?? 5 for missing values. Try zero, null, 3 and a
+      text count. Keep zero, default null, keep 3 and reject the string.
+grading:
+  mode: deterministic
+  pass_threshold: 100

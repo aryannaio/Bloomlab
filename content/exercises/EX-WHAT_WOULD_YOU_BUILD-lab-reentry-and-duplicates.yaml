@@ -1,0 +1,44 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-reentry-and-duplicates
+type: WHAT_WOULD_YOU_BUILD
+title: Trace a double welcome
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-AUTOMATE-reentry-and-duplicates
+client: CL-summit-coaching
+instructions: Every new signup should receive exactly one welcome. A later purchase has its own receipt.
+case_file:
+  records:
+    - value: first
+      label: Form workflow sends welcome to A17
+    - value: second
+      label: Tag workflow sends welcome to A17 for the same signup
+    - value: third
+      label: Order workflow sends a receipt to A17
+  question: Which record proves duplicate delivery?
+decision_options:
+  - value: first
+    label: Give one workflow ownership of the welcome and remove the overlapping send
+  - value: second
+    label: Disable re-entry only on the form workflow
+  - value: third
+    label: Stop all workflows after signup
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: second
+    description: The second welcome came from a different workflow. Each ran once.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: first
+    description:
+      Give one workflow ownership of the welcome and remove the overlapping send. Replay a
+      single signup and then an order. Expect one welcome and one receipt.
+grading:
+  mode: deterministic
+  pass_threshold: 100

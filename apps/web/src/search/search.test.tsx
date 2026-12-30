@@ -117,11 +117,11 @@ describe('INF-017 / CNT-010 one private local search', () => {
     expect(screen.getByRole('searchbox')).toHaveValue(term.term);
     expect(screen.getByRole('searchbox')).toHaveFocus();
   });
-  it('directs learners to the current workflow action list for the retired help link', () => {
+  it('directs learners to the pipeline guide for the retired help link', () => {
     mount('/search#entry=GHL-WF-CREATE-UPDATE-OPPORTUNITY');
     expect(screen.getByRole('link', { name: /Official documentation/ })).toHaveAttribute(
       'href',
-      'https://help.gohighlevel.com/support/solutions/articles/155000002294',
+      'https://help.gohighlevel.com/support/solutions/articles/155000005062',
     );
     expect(screen.getByText(/separate create and update actions/)).toBeInTheDocument();
   });

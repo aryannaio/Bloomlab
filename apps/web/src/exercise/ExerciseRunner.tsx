@@ -364,6 +364,8 @@ export default function ExerciseRunner() {
                     variant="primary"
                     loading={busy}
                     disabled={Boolean(
+                      (exercise.case_file &&
+                        (!attempt.response.prediction.record || !attempt.response.choice)) ||
                       (exercise.type === 'RUN_THE_LEAD' && !attempt.response.run_prediction) ||
                       (exercise.negotiation &&
                         (!attempt.response.negotiation ||

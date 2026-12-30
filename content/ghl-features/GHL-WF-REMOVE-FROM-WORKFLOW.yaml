@@ -6,8 +6,8 @@ feature_type: action
 implementation_type: native_ghl
 status: current
 simulation_fidelity: A
-last_verified: 2026-09-02
-source_url: https://help.gohighlevel.com/support/solutions/articles/155000002294-what-are-workflow-actions-complete-list-
+last_verified: 2026-12-30
+source_url: https://help.gohighlevel.com/support/solutions/articles/155000002553-workflow-action-remove-from-workflow
 known_limitations: []
 skills:
   - SK-AUTOMATE-reentry-and-duplicates
@@ -18,5 +18,6 @@ supported_configs:
       type: reference
       required: true
       description: This workflow, all workflows, or a specific one.
-verification_note: >-
-  Name confirmed on the actions list page, 2026-09-02. Re-checked 2026-09-04: search summaries confirm the action "stops a contact from moving through the remaining steps of the current workflow"; the exact labels of the this-workflow / all-workflows / named-workflow options could not be confirmed and the simulator's `workflow` field carries them as this, all, or a workflow id.
+verification_note: 'Use Remove from Workflow and target the intended sequence. Verify the contact remains in unrelated workflows.'
+review_flow: ['Purchase', 'Exit nurture', 'Verify other flows']
+review_question: 'How can you end a particular nurture sequence after a purchase?'

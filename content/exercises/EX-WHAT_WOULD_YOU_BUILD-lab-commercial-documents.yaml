@@ -1,0 +1,43 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-commercial-documents
+type: WHAT_WOULD_YOU_BUILD
+title: Collect the right approval
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-DELIVER-commercial-documents
+client: CL-oakfold-remodeling
+instructions: The owner requires both a signed agreement and a paid deposit before work starts.
+case_file:
+  records:
+    - value: first
+      label: Estimate accepted
+    - value: second
+      label: Agreement signed
+    - value: third
+      label: Deposit invoice still outstanding
+  question: Which record shows the remaining start condition is unmet?
+decision_options:
+  - value: first
+    label: Treat estimate approval as payment
+  - value: second
+    label: Hold kickoff until the deposit is reconciled
+  - value: third
+    label: Start on signature and record the deposit as received
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: third
+    description: A signed scope settles terms. The deposit remains outstanding.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: second
+    description: Hold kickoff until the deposit is reconciled. Check a partially paid invoice and a
+      settled deposit. Only the settled deposit clears kickoff.
+grading:
+  mode: deterministic
+  pass_threshold: 100

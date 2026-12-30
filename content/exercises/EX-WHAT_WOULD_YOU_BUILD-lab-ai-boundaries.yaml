@@ -1,0 +1,45 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-ai-boundaries
+type: WHAT_WOULD_YOU_BUILD
+title: Choose the smallest role for AI
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-JUDGMENT-ai-boundaries
+client: CL-halcyon-yoga
+instructions: The owner wants AI in a cancellation flow. Refund policy is fixed and exceptions require approval.
+case_file:
+  records:
+    - value: first
+      label: Signed event confirms the cancellation
+    - value: second
+      label: Policy grants credit within 24 hours
+    - value: third
+      label: Free text asks for a special exception
+  question: Which input might benefit from interpretation?
+decision_options:
+  - value: first
+    label: Let AI change the deadline for persuasive requests
+  - value: second
+    label: Keep the rule deterministic and use AI to summarize the exception for review
+  - value: third
+    label: Ask AI to infer cancellation from the email instead of the signed event
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: third
+    description: The exception is ambiguous. The event and policy already determine standard handling.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: second
+    description:
+      Keep the rule deterministic and use AI to summarize the exception for review. Compare
+      an ordinary cancellation and an exception. Neither should let a model issue discretionary
+      credit.
+grading:
+  mode: deterministic
+  pass_threshold: 100

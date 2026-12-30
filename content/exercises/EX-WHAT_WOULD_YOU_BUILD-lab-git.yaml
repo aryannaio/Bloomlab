@@ -1,0 +1,44 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-git
+type: WHAT_WOULD_YOU_BUILD
+title: Choose a safe merge base
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-CONNECT-git
+client: CL-signalworks-b2b
+instructions: A hotfix must ship on the stable branch without unreleased redesign work.
+case_file:
+  records:
+    - value: first
+      label: Stable ends at A
+    - value: second
+      label: Redesign extends A with B and C
+    - value: third
+      label: Fix branch starts at C and adds D
+  question: Which entry confirms the proposed fix includes unapproved ancestry?
+decision_options:
+  - value: first
+    label: Merge the entire fix branch into stable
+  - value: second
+    label: Create a branch from A and apply only D after reviewing its dependencies
+  - value: third
+    label: Rewrite the shared redesign branch to remove B and C
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: third
+    description: D inherits B and C through C. Changing the target alone would include them.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: second
+    description:
+      Create a branch from A and apply only D after reviewing its dependencies. Inspect the
+      pull request diff against stable and run the fix test without the redesign.
+grading:
+  mode: deterministic
+  pass_threshold: 100

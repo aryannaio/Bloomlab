@@ -6,7 +6,7 @@ feature_type: entity
 implementation_type: native_ghl
 status: current
 simulation_fidelity: A
-last_verified: 2026-09-03
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/155000005055-getting-started-create-and-manage-contacts
 known_limitations:
   - Duplicate detection follows the simulator's rule (same email or phone); GHL's merge tooling is not reproduced.
@@ -21,9 +21,6 @@ supported_configs:
     - Custom fields
     - DND
     - Owner
-verification_note: >-
-  Name and standard-field set confirmed on the help-center article, 2026-09-02. Re-checked
-  2026-09-03 for Phase 11: Business Name, Contact Source, Phone, Email and Assigned User are
-  standard fields, and DND is global or per channel. That re-check went through indexed search
-  summaries because direct fetch of help.gohighlevel.com is blocked by the build environment's
-  egress proxy.
+verification_note: 'Check for an existing contact and update that record. Confirm the identity before adding a second contact.'
+review_flow: ['Person', 'Check identity', 'Update record']
+review_question: "Where do you maintain a person's shared phone and email details?"

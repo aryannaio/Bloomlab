@@ -421,6 +421,12 @@ export const ExerciseSchema = z
     /** Named long-form answers, when one textarea is not the right shape (EXR-010). */
     written_fields: z.array(writtenField).default([]),
     decision_options: z.array(decisionOption).default([]),
+    case_file: z
+      .strictObject({
+        records: z.array(decisionOption).length(3),
+        question: z.string().trim().min(8),
+      })
+      .optional(),
     /** The selling families' authored half: evidence, prospect briefs, the frame (Phase 16). */
     sales: SalesConfigSchema.default({
       evidence: [],
@@ -483,6 +489,28 @@ export const ExerciseSchema = z
         )
       )
         issue(['fixture_checks'], `Fixture ${check.key} needs a required passing assertion`);
+    }
+    if (exercise.case_file) {
+      const records = exercise.case_file.records.map((record) => record.value);
+      requireUnique(ctx, records, ['case_file', 'records'], 'case record');
+      const actions = exercise.decision_options.map((option) => option.value);
+      if (actions.length !== 3) issue(['decision_options'], 'Offer three possible responses');
+      for (const [path, values] of [
+        ['prediction.record', records],
+        ['decision.choice', actions],
+      ] as const) {
+        const answers = exercise.expected_outcomes.filter(
+          (row) => row.type === 'state' && row.path === path,
+        );
+        const key = answers[0];
+        if (
+          answers.length !== 1 ||
+          key?.type !== 'state' ||
+          key.operator !== 'equals' ||
+          !values.includes(String(key.value))
+        )
+          issue(['expected_outcomes'], 'Give one valid case answer for ' + path);
+      }
     }
     requireUnique(ctx, exercise.allowed_features, ['allowed_features'], 'allowed feature');
     requireUnique(

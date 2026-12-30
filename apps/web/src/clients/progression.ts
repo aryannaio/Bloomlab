@@ -5,16 +5,19 @@ import { stripEnvelope } from '../data/learning/shape';
 
 export const clientProgressId = (client: string) => `cp:${client}`;
 
-// This release only adds advanced projects. The five existing project definitions,
-// exercises and rubrics are unchanged. Never extend this exception to a later release.
-const previousVersion = '2026.10.12.2';
-const previousHash = '475012fd10efbf376b076cb6efe87f3fbf482438137b6558bdee3b92399a4e6a';
-function carriesForward(project: Project, bundle: ContentBundle) {
-  return (
-    project.tier === 'field_ready' &&
-    bundle.content_version === '2026.12.30' &&
-    bundle.content_hash === '8e4eb061f7e6162bfc9f9c02b3aa86c4673d4427089cf5ef4d09fe8c90229577'
-  );
+// All 40 December projects and their graded dependencies are unchanged. Only
+// the five field-ready projects also existed in the October bundle.
+function compatibleHash(project: Project, bundle: ContentBundle, version: string) {
+  if (
+    bundle.content_version !== '2026.12.30.2' ||
+    bundle.content_hash !== '443bdaee477996d74058d47676985b982946843f547e45c2f2c810c5e724a3a4'
+  )
+    return undefined;
+  if (version === '2026.12.30')
+    return '8e4eb061f7e6162bfc9f9c02b3aa86c4673d4427089cf5ef4d09fe8c90229577';
+  if (project.tier === 'field_ready' && version === '2026.10.12.2')
+    return '475012fd10efbf376b076cb6efe87f3fbf482438137b6558bdee3b92399a4e6a';
+  return undefined;
 }
 export function projectSelections(
   project: Project,
@@ -23,7 +26,7 @@ export function projectSelections(
 ) {
   return engagement &&
     (engagement.content_version === bundle.content_version ||
-      (engagement.content_version === previousVersion && carriesForward(project, bundle)))
+      compatibleHash(project, bundle, engagement.content_version) !== undefined)
     ? engagement.stage_attempts
     : {};
 }
@@ -63,9 +66,8 @@ export function eligibleProjectAttempt(
       !exercise.decision_options.some((option) => option.value === attempt.response?.choice)) ||
     (attempt.versions.content !== bundle.content_version &&
       !(
-        carriesForward(project, bundle) &&
-        attempt.versions.content === previousVersion &&
-        attempt.versions.content_hash === previousHash
+        attempt.versions.content_hash &&
+        attempt.versions.content_hash === compatibleHash(project, bundle, attempt.versions.content)
       )) ||
     !['exercise', 'fieldwork'].includes(attempt.source.type) ||
     attempt.source.id !== exerciseId ||

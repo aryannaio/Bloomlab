@@ -98,7 +98,10 @@ describe('Persistent clients and saved project evidence', () => {
     b.close();
     stranger.close();
   });
-  it('keeps pinned starter evidence from the preceding release and rejects other hashes', async () => {
+  it.each([
+    ['2026.10.12.2', '475012fd10efbf376b076cb6efe87f3fbf482438137b6558bdee3b92399a4e6a'],
+    ['2026.12.30', '8e4eb061f7e6162bfc9f9c02b3aa86c4673d4427089cf5ef4d09fe8c90229577'],
+  ] as const)('keeps pinned evidence from %s and rejects other hashes', async (version, hash) => {
     const db = freshDatabase();
     await ensureClients(db);
     const id = boss.stages[0]!.exercises[0]!;
@@ -108,8 +111,8 @@ describe('Persistent clients and saved project evidence', () => {
     const record = (await db.client_progress.get(clientProgressId(client)))!;
     const versions = {
       ...attempt!.versions,
-      content: '2026.10.12.2',
-      content_hash: '475012fd10efbf376b076cb6efe87f3fbf482438137b6558bdee3b92399a4e6a',
+      content: String(version),
+      content_hash: String(hash),
     };
     const legacy = {
       ...record,

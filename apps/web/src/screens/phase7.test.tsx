@@ -285,9 +285,9 @@ describe('Skill Map (DES-011, PRD-013)', () => {
     expect(dialog).toHaveTextContent('Demonstrated independently 1 time.');
     expect(dialog).toHaveTextContent('Still needed:');
     expect(dialog).toHaveTextContent('Retrieval due in');
-    // The builder offers the next step towards the evidence still owed, from the Phase 15
-    // exercises this capability now has.
-    expect(dialog).toHaveTextContent('Design the next step for eleven businesses');
+    // The new independent sales case covers both outstanding requirements.
+    expect(dialog).toHaveTextContent('Estimate the value of ten more shows');
+    expect(dialog).toHaveTextContent('Next Explain It');
     const evidence = within(dialog).getByRole('heading', { name: 'Evidence' })
       .parentElement as HTMLElement;
     expect(within(evidence).getByText('Demonstrated')).toBeInTheDocument();

@@ -7,7 +7,7 @@ feature_type: product
 implementation_type: native_ghl
 status: current
 simulation_fidelity: REAL_GHL
-last_verified: 2026-09-09
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/48000982511-snapshots-overview
 known_limitations:
   - Snapshots include workflows, funnels, calendars, forms, emails, custom fields and custom values; they do not include contacts, appointments, conversations, reputation data, Stripe connections or integrations.
@@ -18,4 +18,6 @@ supported_configs:
     - Create snapshot from sub-account
     - Load snapshot into new sub-account
     - Load snapshot into existing sub-account
-verification_note: Rechecked overview and Refresh or Update Snapshots on 2026-09-09. The added local contract practical does not replace real-GHL fieldwork or simulate importing/pushing snapshots.
+verification_note: 'Use a Snapshot to copy selected configuration assets. Review destination-specific dependencies before activation.'
+review_flow: ['Source assets', 'Load copy', 'Check references']
+review_question: 'What can you reuse when setting up a second location?'

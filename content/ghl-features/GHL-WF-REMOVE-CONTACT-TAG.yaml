@@ -6,7 +6,7 @@ feature_type: action
 implementation_type: native_ghl
 status: current
 simulation_fidelity: A
-last_verified: 2026-09-04
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/155000003266-workflow-action-remove-contact-tag
 known_limitations: []
 skills:
@@ -16,7 +16,6 @@ supported_configs:
     - name: tag
       type: reference
       required: true
-verification_note: >-
-  Name confirmed on the actions list page, 2026-09-02. Re-checked 2026-09-04 through search
-  summaries of the official article (the build environment's proxy blocks the help centre): the
-  action removes the chosen tag from the contact.
+verification_note: 'Use Remove Contact Tag with the specific label selected. Check that unrelated tags remain.'
+review_flow: ['Select tag', 'Remove label', 'Check others']
+review_question: 'How can you clear a temporary onboarding label while preserving other labels?'

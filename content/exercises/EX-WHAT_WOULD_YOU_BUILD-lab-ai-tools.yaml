@@ -1,0 +1,43 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-ai-tools
+type: WHAT_WOULD_YOU_BUILD
+title: Limit an agent to drafts
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-CONNECT-ai-tools
+client: CL-signalworks-b2b
+instructions: The approved task is to draft responses for workspace A. A human chooses whether to send.
+case_file:
+  records:
+    - value: first
+      label: Connection includes workspace B and send rights
+    - value: second
+      label: Model is told to draft only
+    - value: third
+      label: First run produces a draft
+  question: Where does authority exceed the brief?
+decision_options:
+  - value: first
+    label: Restrict the connection to A and enforce approval outside the model
+  - value: second
+    label: Add a stronger instruction to the prompt
+  - value: third
+    label: Review the first five sends afterwards
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: first
+    description: The connection grants excess rights before any model decision.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: first
+    description: Restrict the connection to A and enforce approval outside the model. A draft for A
+      should work. An external send or a request for B should be refused before any write.
+grading:
+  mode: deterministic
+  pass_threshold: 100

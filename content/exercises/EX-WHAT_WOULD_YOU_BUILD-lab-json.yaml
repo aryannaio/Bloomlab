@@ -1,0 +1,45 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-json
+type: WHAT_WOULD_YOU_BUILD
+title: Preserve a typed payload
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-CONNECT-json
+client: CL-paperplane-course
+instructions: The receiving contract expects an array of items with numeric quantities. A quantity
+  of zero is valid.
+case_file:
+  records:
+    - value: first
+      label: items is an array
+    - value: second
+      label: First item has qty 0
+    - value: third
+      label: Second item has qty "2"
+  question: Which value violates the contract?
+decision_options:
+  - value: first
+    label: Validate each item and encode the second count as a number
+  - value: second
+    label: Turn the array into one comma-separated string
+  - value: third
+    label: Remove zero quantities to avoid false values
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: third
+    description: Quoted digits are strings even when they look numeric.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: first
+    description:
+      Validate each item and encode the second count as a number. Parse the corrected JSON.
+      Check both quantities are numbers and the first is still zero.
+grading:
+  mode: deterministic
+  pass_threshold: 100

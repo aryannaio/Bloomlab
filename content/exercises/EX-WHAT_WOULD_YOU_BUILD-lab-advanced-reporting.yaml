@@ -1,0 +1,44 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-advanced-reporting
+type: WHAT_WOULD_YOU_BUILD
+title: Reconcile two conversion reports
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-DIAGNOSE-advanced-reporting
+client: CL-atlas-realty
+instructions: Both reports cover June. The owner thinks ten paid leads went missing.
+case_file:
+  records:
+    - value: first
+      label: Ad report counts 40 form events
+    - value: second
+      label: CRM counts 30 distinct people
+    - value: third
+      label: Event export shows 10 repeat submissions by those same people
+  question: Which record accounts for the entire difference?
+decision_options:
+  - value: first
+    label: Compare distinct leads after matching identities and date rules
+  - value: second
+    label: Report ten lost leads to sales
+  - value: third
+    label: Add both totals together as inquiries
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: third
+    description: Forty events minus ten repeat submissions equals thirty distinct people.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: first
+    description:
+      Compare distinct leads after matching identities and date rules. Run both definitions
+      on three submissions from two people. Expect three events and two unique leads.
+grading:
+  mode: deterministic
+  pass_threshold: 100

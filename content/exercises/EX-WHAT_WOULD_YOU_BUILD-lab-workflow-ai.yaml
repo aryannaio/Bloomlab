@@ -1,0 +1,43 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-workflow-ai
+type: WHAT_WOULD_YOU_BUILD
+title: Check the extracted count
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-AUTOMATE-workflow-ai
+client: CL-bridge-recruiting
+instructions: A booking requires a positive whole number of guests. The customer says they are unsure.
+case_file:
+  records:
+    - value: first
+      label: Extractor returns guests as unknown
+    - value: second
+      label: Router labels this a booking
+    - value: third
+      label: Calendar reserves one seat
+  question: Which output fails the booking contract first?
+decision_options:
+  - value: first
+    label: Use one seat whenever booking intent is high
+  - value: second
+    label: Convert unknown to zero and continue
+  - value: third
+    label: Validate the extracted count and ask for clarification on failure
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: first
+    description: Intent cannot supply a missing count. The first output fails validation.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: third
+    description: Validate the extracted count and ask for clarification on failure. Test 2, zero, a
+      fraction and an absent field. Only 2 should pass.
+grading:
+  mode: deterministic
+  pass_threshold: 100

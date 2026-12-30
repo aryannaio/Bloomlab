@@ -152,6 +152,12 @@ export const FAMILY_TREATMENTS: Partial<Record<Exercise['type'], Partial<FamilyT
 export function treatmentFor(exercise: Exercise): FamilyTreatment {
   const overrides = FAMILY_TREATMENTS[exercise.type] ?? {};
   const treatment = { ...DEFAULT_TREATMENT, ...overrides };
+  if (exercise.case_file) {
+    treatment.family = 'Skills lab';
+    treatment.stance = 'Read the brief, find the evidence and choose your next step.';
+    treatment.workTitle = 'Your decision';
+    treatment.freeResponse = false;
+  }
   if (exercise.fixture_checks.length) {
     treatment.family = 'Local fixture practical';
     treatment.stance = 'Inspect the supplied data. No external action runs.';

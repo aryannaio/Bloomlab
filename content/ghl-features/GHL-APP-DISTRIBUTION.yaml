@@ -5,7 +5,7 @@ feature_type: product
 implementation_type: native_ghl
 status: current
 simulation_fidelity: C
-last_verified: 2026-09-09
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/155000002141-marketplace-app-distribution-type
 skills:
   - SK-SCALE-agency-specialist
@@ -14,6 +14,7 @@ known_limitations:
     provisioning, billing, app build, installation or live permissions are
     simulated. Plan-specific eligibility must be checked before real work.
 approximation_note: Conceptual scope decisions, not a native product simulator or live acceptance.
-verification_note: Official HighLevel documentation read on 2026-09-09. SaaS,
-  white-label and Marketplace operations are specialist-only.
+verification_note: 'Choose the distribution model and design the OAuth installation flow for the intended accounts.'
+review_flow: ['Distribution', 'OAuth consent', 'Install app']
+review_question: 'What must a Marketplace app plan for beyond writing API calls?'
 supported_configs: {}

@@ -1,3 +1,4 @@
+import { SkillsLab } from './SkillsLab';
 import { ProjectShelf, Trail } from './Trail';
 import { FieldLab } from './FieldLab';
 import { Portfolio } from './Portfolio';
@@ -372,6 +373,7 @@ const tabs = [
   'Diagnostic',
   'Portfolio',
   'Role-play',
+  'Skills lab',
 ];
 export function Board(ctx: Context) {
   const { course } = ctx;
@@ -471,6 +473,7 @@ export function Board(ctx: Context) {
       {tab === 4 && <Team ctx={ctx} />}
       {tab === 6 && <Portfolio ctx={ctx} initial={w} />}
       {tab === 7 && <Rehearsal ctx={ctx} />}
+      {tab === 8 && <SkillsLab />}
     </>
   );
 }

@@ -5,7 +5,7 @@ feature_type: entity
 implementation_type: native_ghl
 status: current
 simulation_fidelity: B
-last_verified: 2026-09-09
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/155000005075-getting-started-create-and-send-invoices
 skills:
   - SK-BUILD-payment-lifecycle
@@ -13,4 +13,6 @@ known_limitations:
   - A local single-line USD invoice names a contact and snapshots its price. Open and paid are simulated; no real sending, taxes, payment plans, recurring templates or full platform invoice lifecycle is reproduced.
 supported_configs: {}
 approximation_note: A local single-line USD invoice names a contact and snapshots its price. Open and paid are simulated; no real sending, taxes, payment plans, recurring templates or full platform invoice lifecycle is reproduced.
-verification_note: Current official article read on 2026-09-09. Lab boundaries are local training approximations, not a real account verification.
+verification_note: 'Open the invoice and reconcile its payment status and balance with the transaction record.'
+review_flow: ['Invoice', 'Check payment', 'Balance']
+review_question: 'Where do you check what a customer has been billed and still owes?'

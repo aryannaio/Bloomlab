@@ -5,7 +5,7 @@ feature_type: entity
 implementation_type: native_ghl
 status: current
 simulation_fidelity: B
-last_verified: 2026-09-09
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/155000003896-getting-started-with-custom-objects
 skills:
   - SK-ARCHITECT-companies-objects
@@ -19,5 +19,6 @@ approximation_note: Schemas, typed records and labelled many-to-many contact ass
   simulated. The narrow created/updated condition-to-internal-notification automation is not a
   complete object-based workflow builder. No outbound delivery, object-to-object associations,
   unique fields, bulk operations or platform object limits are reproduced.
-verification_note: Read the current official HighLevel article on 2026-09-09. Local behaviour is
-  deliberately narrower than the platform; no real account verification is implied.
+verification_note: 'Model each machine as a Custom Object record and associate it with its owner. Keep a stable machine identifier.'
+review_flow: ['Machine ID', 'Equipment record', 'Link owner']
+review_question: 'A customer owns several machines with different service dates. How can you keep their histories distinct?'

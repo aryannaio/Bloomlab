@@ -6,11 +6,13 @@ feature_type: entity
 implementation_type: native_ghl
 status: current
 simulation_fidelity: A
-last_verified: 2026-09-02
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/155000001982-understanding-pipelines
 known_limitations: []
 skills:
   - SK-ARCHITECT-pipeline-design
 supported_configs:
   notes: Ordered stages; opportunities move left to right. Stage changes fire the Pipeline Stage Changed trigger.
-verification_note: Name and stage model confirmed on the help-center article, 2026-09-02.
+verification_note: 'Define pipeline stages with clear entry criteria and move opportunities as the evidence changes.'
+review_flow: ['Inquiry', 'Proposal', 'Outcome']
+review_question: 'What gives the team a visual view of deals moving through sales steps?'

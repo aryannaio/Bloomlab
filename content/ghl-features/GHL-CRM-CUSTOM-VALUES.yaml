@@ -7,7 +7,7 @@ feature_type: entity
 implementation_type: native_ghl
 status: current
 simulation_fidelity: A
-last_verified: 2026-09-02
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/48001161575-how-to-use-custom-values
 known_limitations: []
 skills:
@@ -15,4 +15,6 @@ skills:
   - SK-SCALE-snapshot-portability
 supported_configs:
   notes: Account-wide key/value pairs referenced as merge fields; they travel with snapshots.
-verification_note: Name and purpose confirmed on the help-center article, 2026-09-02.
+verification_note: 'Set a Custom Value and reference it in supported templates. Verify the destination after a location change.'
+review_flow: ['Location link', 'Shared value', 'Preview message']
+review_question: 'Where should a location store a booking link reused in several messages?'

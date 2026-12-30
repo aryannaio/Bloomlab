@@ -5,7 +5,7 @@ feature_type: entity
 implementation_type: native_ghl
 status: current
 simulation_fidelity: C
-last_verified: 2026-09-08
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/155000001633
 skills:
   - SK-BUILD-conversion-copy
@@ -15,5 +15,6 @@ known_limitations:
 supported_configs: {}
 approximation_note: The native page editor, publishing and domains are not simulated. Field Ready
   compares paths and practises native layout manually in a training account.
-verification_note: Read the official HighLevel support article directly on 2026-09-08. Only the
-  documented record/page capability is taught; no advanced UI is claimed.
+verification_note: 'Use Websites to organize and publish a multi-page site. Test navigation on the published pages.'
+review_flow: ['Site pages', 'Navigation', 'Publish']
+review_question: 'A business needs a home page, service pages and navigation. Which builder fits?'

@@ -1,0 +1,69 @@
+id: EX-EXPLAIN_IT-lab-automation-appropriateness
+type: EXPLAIN_IT
+title: Decide whether to automate
+mode: practice
+difficulty: 3
+estimated_minutes: 12
+skills:
+  - SK-JUDGMENT-automation-appropriateness
+client: CL-oakfold-remodeling
+instructions: An owner wants every inquiry to get an automatic quote. Explain what you would sell
+  first. Write both explanations. The check scores your choices and whether you answered both
+  prompts. Ask a partner to review the reasoning.
+case_file:
+  records:
+    - value: first
+      label: Three requests arrive each week
+    - value: second
+      label: Every price needs a site inspection
+    - value: third
+      label: Team spends ten minutes acknowledging each request
+  question: Which fact prevents reliable instant quotes?
+decision_options:
+  - value: first
+    label: Generate prices from the first message
+  - value: second
+    label: Quote the average price and correct it later
+  - value: third
+    label: Offer a consistent acknowledgment and leave pricing with the inspector
+format: two_audiences
+written_fields:
+  - key: owner
+    label: For the owner
+    help:
+      Describe the decision and the business impact in plain language. Name one uncertainty. Explain
+      the inspection requirement.
+    audience: owner
+    rows: 4
+    max_words: 100
+  - key: builder
+    label: For your implementation partner
+    help: Explain how to test your recommendation, including an exception and an expected result.
+      Explain the inspection requirement.
+    audience: builder
+    rows: 4
+    max_words: 100
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: second
+    description: An inspection determines the price. The repeatable task is acknowledgment.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: third
+    description: Offer a consistent acknowledgment and leave pricing with the inspector. Compare two
+      identical inquiries with different inspection outcomes. Explain why a saved reply may be
+      sufficient at this volume.
+  - id: explain
+    type: state
+    path: explanation.audiences_answered
+    operator: equals
+    value: 2
+    description: Provide both explanations. Compare them with a partner for accuracy and clarity.
+grading:
+  mode: deterministic
+  pass_threshold: 100

@@ -1,0 +1,45 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-photographer-system
+type: WHAT_WOULD_YOU_BUILD
+title: Keep a date available until approved
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-SCALE-photographer-system
+client: CL-stillwater-photo
+instructions: The studio reserves dates after signature and deposit. A proposal alone does not reserve a date.
+case_file:
+  records:
+    - value: first
+      label: Couple requests June 9
+    - value: second
+      label: Photographer approves sending the proposal
+    - value: third
+      label: Agreement is unsigned and deposit is pending
+  question: Which record directly confirms the reservation criteria are unmet?
+decision_options:
+  - value: first
+    label: Guarantee the date on inquiry
+  - value: second
+    label: Send a proposal with clear date terms and recheck availability at acceptance
+  - value: third
+    label: Block the date forever on proposal approval
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: third
+    description: Both reservation conditions are outstanding.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: second
+    description:
+      Send a proposal with clear date terms and recheck availability at acceptance. Run two
+      inquiries for one date. Verify the second cannot receive a conflicting confirmation once the
+      first is secured.
+grading:
+  mode: deterministic
+  pass_threshold: 100

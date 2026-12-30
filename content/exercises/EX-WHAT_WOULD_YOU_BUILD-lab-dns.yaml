@@ -1,0 +1,44 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-dns
+type: WHAT_WOULD_YOU_BUILD
+title: Separate a cached reply from a routing issue
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-CONNECT-dns
+client: CL-copperline-consulting
+instructions: The expected alias is app.example.test. The authoritative server and one visitor disagree.
+case_file:
+  records:
+    - value: first
+      label: Authoritative answer is app.example.test
+    - value: second
+      label: Visitor resolver says old.example.test with 120 seconds left
+    - value: third
+      label: Direct request to the new host returns the correct page
+  question: Which record reveals a cached earlier destination?
+decision_options:
+  - value: first
+    label: Edit the authoritative alias again
+  - value: second
+    label: Recheck the visitor resolver after the remaining lifetime expires
+  - value: third
+    label: Rebuild the web page immediately
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: second
+    description: The resolver holds the old value while the authoritative answer matches the plan.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: second
+    description:
+      Recheck the visitor resolver after the remaining lifetime expires. Compare both answers
+      again after expiry. If they agree but the page fails, inspect host routing.
+grading:
+  mode: deterministic
+  pass_threshold: 100

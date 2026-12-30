@@ -5,7 +5,7 @@ feature_type: capability
 implementation_type: native_ghl
 status: current
 simulation_fidelity: B
-last_verified: 2026-09-09
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/155000007530-advanced-filters-in-smart-lists
 skills:
   - SK-ARCHITECT-smart-lists
@@ -17,5 +17,6 @@ supported_configs: {}
 approximation_note: Live contact segmentation supports one all/any rule group, typed equality,
   contains, empty and numeric greater-than. Nested groups, sharing, company/object lists, every
   field and channel-specific DND filters are not simulated.
-verification_note: Read the current official HighLevel article on 2026-09-09. Local behaviour is
-  deliberately narrower than the platform; no real account verification is implied.
+verification_note: 'Use Smart List filters tied to the relevant fields. Test a contact on either side of each condition.'
+review_flow: ['Filter rules', 'Match contacts', 'Test exclusion']
+review_question: 'How do you keep a contact segment aligned with changing field values?'

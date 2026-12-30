@@ -37,7 +37,7 @@ import styles from './ExerciseRunner.module.css';
 import { SignatureMoment } from '../moments/SignatureMoment';
 
 /** One check, with what was expected beside what actually happened (EXR-002). */
-function CheckRow({ result }: { result: AssertionResult }) {
+function CheckRow({ result, isCase }: { result: AssertionResult; isCase: boolean }) {
   const state = result.unevaluated ? 'unevaluated' : result.passed ? 'passed' : 'failed';
   const label = result.unevaluated ? 'Not evaluated' : result.passed ? 'Held' : 'Diverged';
   return (
@@ -50,7 +50,7 @@ function CheckRow({ result }: { result: AssertionResult }) {
         />
         <p className={styles.checkDescription}>{result.description}</p>
       </div>
-      {!result.passed && (
+      {!result.passed && !isCase && (
         <dl className={styles.diff}>
           <dt>Expected</dt>
           <dd>{result.expected}</dd>
@@ -62,7 +62,15 @@ function CheckRow({ result }: { result: AssertionResult }) {
   );
 }
 
-function Tier({ tier, results }: { tier: AssertionTier; results: AssertionResult[] }) {
+function Tier({
+  tier,
+  results,
+  isCase = false,
+}: {
+  tier: AssertionTier;
+  results: AssertionResult[];
+  isCase?: boolean;
+}) {
   if (results.length === 0) return null;
   return (
     <section aria-labelledby={`tier-${tier}`} className={styles.tier}>
@@ -74,7 +82,7 @@ function Tier({ tier, results }: { tier: AssertionTier; results: AssertionResult
       </h3>
       <ul className={styles.checks}>
         {results.map((result) => (
-          <CheckRow key={result.id} result={result} />
+          <CheckRow key={result.id} result={result} isCase={isCase} />
         ))}
       </ul>
     </section>
@@ -280,7 +288,12 @@ export function ResultView({
 
       {report &&
         ASSERTION_TIERS.filter((tier) => tier !== 'critical').map((tier) => (
-          <Tier key={tier} tier={tier} results={report.tiers[tier]} />
+          <Tier
+            key={tier}
+            tier={tier}
+            results={report.tiers[tier]}
+            isCase={!!content.exercises.find((e) => e.id === attempt.exercise_id)?.case_file}
+          />
         ))}
 
       {report && report.tiers.critical.length > 0 && failedCritical.length === 0 && (

@@ -1,0 +1,44 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-retention
+type: WHAT_WOULD_YOU_BUILD
+title: Build a defensible retainer
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-SELL-retention
+client: CL-northwind-hvac
+instructions: The owner will fund ongoing care only when recurring maintenance has measurable value.
+case_file:
+  records:
+    - value: first
+      label: Logo updated once
+    - value: second
+      label: Three monthly checks caught broken booking links
+    - value: third
+      label: Owner asks about a new website
+  question: Which fact supports recurring care?
+decision_options:
+  - value: first
+    label: Bundle unlimited redesign work into maintenance
+  - value: second
+    label: Request a public referral before sharing results
+  - value: third
+    label: Propose monthly link checks, a repair cap and a short incident report
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: second
+    description: Repeated failures justify a defined monitoring and repair service.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: third
+    description: Propose monthly link checks, a repair cap and a short incident report. Specify what
+      happens above the cap. Review incident trends before expanding or asking permission for a
+      referral.
+grading:
+  mode: deterministic
+  pass_threshold: 100

@@ -114,7 +114,12 @@ describe('the repository content', () => {
   it('lists registry records for review once they go stale (GHL-008)', async () => {
     const fresh = await compileContentDir(CONTENT_DIR, { now: NOW });
     expect(fresh.freshness.filter((row) => row.reason === 'stale')).toEqual([]);
-    const later = await compileContentDir(CONTENT_DIR, { now: new Date('2027-03-01T00:00:00Z') });
+    const later = await compileContentDir(CONTENT_DIR, {
+      now: new Date(
+        Math.max(...fresh.ghl_features.map((feature) => Date.parse(feature.last_verified))) +
+          91 * 86400000,
+      ),
+    });
     expect(later.freshness.length).toBe(fresh.ghl_features.length);
   });
 

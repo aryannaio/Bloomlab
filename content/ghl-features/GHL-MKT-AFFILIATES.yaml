@@ -5,7 +5,7 @@ feature_type: product
 implementation_type: native_ghl
 status: current
 simulation_fidelity: C
-last_verified: 2026-09-09
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/155000003633-glossary
 skills:
   - SK-BUILD-commerce-affiliates
@@ -16,7 +16,7 @@ known_limitations:
   - Only the explicitly described product boundary is taught; entitlements, live
     permissions and rollout must be verified in the intended account.
 approximation_note: Local contract reasoning only, not a full Lab or real-GHL acceptance.
-verification_note: Current official HighLevel documentation read on 2026-09-09.
-  Only the explicitly described product boundary is taught; entitlements, live
-  permissions and rollout must be verified in the intended account.
+verification_note: 'Check the affiliate campaign, attribution and commission rules for the qualifying sale or lead.'
+review_flow: ['Referral', 'Confirm sale', 'Review credit']
+review_question: 'How does a partner earn credit for a referred sale?'
 supported_configs: {}

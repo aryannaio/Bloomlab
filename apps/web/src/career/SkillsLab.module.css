@@ -1,0 +1,114 @@
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+.filters label {
+  min-width: 0;
+}
+.card {
+  border-radius: 18px;
+  padding: clamp(16px, 2vw, 26px);
+  background: linear-gradient(140deg, #f4efff, #e2f3ff);
+  border: 1px solid #cac9de;
+}
+.card progress {
+  display: block;
+  width: 100%;
+  accent-color: #543c96;
+  height: 8px;
+}
+.answer {
+  margin-top: 16px;
+  padding: 4px 16px 16px;
+  border-radius: 14px;
+  background: white;
+  border-left: 4px solid #14705c;
+}
+.tile {
+  display: block;
+  border-radius: 14px;
+  border: 1px solid #dad7ed;
+  text-decoration: none;
+  color: #282048;
+  padding: 15px 17px;
+  margin-top: 10px;
+}
+.tile:hover,
+.tile:focus-visible {
+  border-color: #745bbb;
+  background: #f6f4ff;
+}
+.tile span {
+  display: block;
+  color: #156049;
+  font-size: 0.9rem;
+  margin-top: 7px;
+}
+@media (max-width: 480px) {
+  .filters {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .filters label + label {
+    margin-top: 0;
+  }
+}
+
+.card {
+  container-type: inline-size;
+}
+.flow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  list-style: none;
+  margin: 16px 0;
+  padding: 0;
+}
+.flow li {
+  display: grid;
+  position: relative;
+  place-items: center;
+  padding: 10px 6px;
+  min-height: 54px;
+  border-radius: 12px;
+  background: white;
+  color: #372964;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 650;
+}
+.flow li:nth-child(2) {
+  background: #d2f2e8;
+  color: #105544;
+}
+.flow li:has(span) {
+  background: #e8defc;
+  border: 1px dashed #593395;
+  color: #452876;
+  font-size: 20px;
+}
+.flow li + li:before {
+  position: absolute;
+  content: '→';
+  right: 100%;
+  width: 20px;
+  top: calc(50% - 12px);
+  color: #533f83;
+}
+@container (max-width:335px) {
+  .flow {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+  .flow li {
+    min-height: 36px;
+    padding: 6px;
+  }
+  .flow li + li:before {
+    content: '↓';
+    right: calc(50% - 10px);
+    top: -20px;
+  }
+}

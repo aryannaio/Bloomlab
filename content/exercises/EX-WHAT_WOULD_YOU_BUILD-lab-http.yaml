@@ -1,0 +1,45 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-http
+type: WHAT_WOULD_YOU_BUILD
+title: Handle an uncertain write
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-CONNECT-http
+client: CL-paperplane-course
+instructions: The receiver supports an idempotency key and lookup by order reference. A retry could
+  create two orders.
+case_file:
+  records:
+    - value: first
+      label: POST submitted for reference T7
+    - value: second
+      label: Connection closes before the response arrives
+    - value: third
+      label: Retry queue proposes a new reference
+  question: Which record makes the result uncertain?
+decision_options:
+  - value: first
+    label: Look up T7 and reuse its original key for any necessary retry
+  - value: second
+    label: Resend immediately with the new reference
+  - value: third
+    label: Assume the server rejected the order
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: second
+    description: A lost response can hide a successful write.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: first
+    description:
+      Look up T7 and reuse its original key for any necessary retry. Simulate a saved order
+      and a dropped response. A replay should leave one order.
+grading:
+  mode: deterministic
+  pass_threshold: 100

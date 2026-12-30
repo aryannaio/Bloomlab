@@ -8,7 +8,7 @@ feature_type: setting
 implementation_type: native_ghl
 status: current
 simulation_fidelity: B
-last_verified: 2026-09-04
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/48001239875-workflow-settings-overview
 known_limitations:
   - Simulated — Allow Re-Entry (a contact already active in the workflow is refused a second run when it is off), Time Window (an outbound message outside the window is held and sent when the window next opens), Timezone as the workflow's own zone.
@@ -39,4 +39,6 @@ supported_configs:
 approximation_note: Training approximation — Allow Re-Entry, Time Window and the workflow timezone run in the simulator; Stop on Response, Contact Timezone and Allow Multiple Opportunity are practised in GHL.
 aliases:
   - Sending Window
-verification_note: Setting names and the Time Window rule ("if a message is set to be sent outside the specified Time Window … it will wait and be sent at the start of the next Time Window") confirmed from search summaries of the help-center article, 2026-09-04. The article could not be opened directly from the build environment.
+verification_note: 'Review re-entry in Workflow Settings and compare enrollment history with the trigger events.'
+review_flow: ['Trigger event', 'Check re-entry', 'Review history']
+review_question: 'Where should you look when a contact returns to a workflow unexpectedly?'

@@ -1,0 +1,43 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-agency-specialist
+type: WHAT_WOULD_YOU_BUILD
+title: Avoid selling an unapproved product
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-SCALE-agency-specialist
+client: CL-copperline-consulting
+instructions: A client ordered one branded landing page. The team is considering additional work.
+case_file:
+  records:
+    - value: first
+      label: Logo and colors approved
+    - value: second
+      label: Landing page accepted
+    - value: third
+      label: New request asks for branded desktop software and recurring plans
+  question: Which request needs separate specialist scoping?
+decision_options:
+  - value: first
+    label: Include app distribution as a color change
+  - value: second
+    label: Turn on recurring billing during the page review
+  - value: third
+    label: Confirm platform eligibility, billing ownership and distribution before quoting
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: third
+    description: Software distribution and plan administration introduce separate responsibilities.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: third
+    description: Confirm platform eligibility, billing ownership and distribution before quoting.
+      Rehearse the handoff. Identify who can approve billing and who owns app release support.
+grading:
+  mode: deterministic
+  pass_threshold: 100

@@ -5,7 +5,7 @@ feature_type: capability
 implementation_type: integration
 status: current
 simulation_fidelity: C
-last_verified: 2026-09-09
+last_verified: 2026-12-30
 source_url: https://marketplace.gohighlevel.com/docs/ghl/contacts/get-contact/index.html
 known_limitations:
   - Contract-reading exercise only, with a fictional contact identity. No request or real account access.
@@ -13,4 +13,6 @@ known_limitations:
 skills: [SK-CONNECT-ghl-api]
 supported_configs: {}
 approximation_note: The learner inspects a current documented request contract; Bloomlab does not call Get Contact.
-verification_note: Read the official v3 Get Contact endpoint and Contacts API v3 introduction on 2026-09-09. GET, contactId, Version v3 and JSON response are documented.
+verification_note: 'Expect a full 200 response on a successful read. The weak ETag does not provide conditional reads here.'
+review_flow: ['Contact ID', 'Read record', 'Full response']
+review_question: 'Will sending If-None-Match to Get Contact reliably produce a 304 response?'

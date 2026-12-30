@@ -1,0 +1,45 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-payment-lifecycle
+type: WHAT_WOULD_YOU_BUILD
+title: Prevent an unpaid renewal
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-BUILD-payment-lifecycle
+client: CL-halcyon-yoga
+instructions: A subscription stays active only after a successful renewal or an approved grace
+  period. No grace period applies.
+case_file:
+  records:
+    - value: first
+      label: Renewal payment failed
+    - value: second
+      label: A retry is scheduled
+    - value: third
+      label: Access extended for 30 days
+  question: Which event first requires the failed-payment path?
+decision_options:
+  - value: first
+    label: Extend access whenever a retry is scheduled
+  - value: second
+    label: Branch on payment status and extend once on a successful retry
+  - value: third
+    label: Create a second subscription to collect the balance
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: first
+    description: The failed payment is the first decisive signal. A planned retry has no settlement value.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: second
+    description:
+      Branch on payment status and extend once on a successful retry. Replay a failure and
+      two copies of one successful payment. Expect one extension.
+grading:
+  mode: deterministic
+  pass_threshold: 100

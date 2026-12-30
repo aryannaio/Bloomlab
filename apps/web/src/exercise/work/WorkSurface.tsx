@@ -1,3 +1,4 @@
+import { CaseBoard } from './CaseBoard';
 import { SequencePlan } from './SequencePlan';
 import { ReviewChecklist } from './ReviewChecklist';
 import { NegotiationThread } from './NegotiationThread';
@@ -93,7 +94,17 @@ export function WorkSurface({
           onChange={(review) => update({ review })}
         />
       )}
-      {exercise.decision_options.length > 0 && (
+      {exercise.case_file && (
+        <CaseBoard
+          file={exercise.case_file}
+          options={exercise.decision_options}
+          draft={draft}
+          update={update}
+          disabled={disabled}
+          locked={predictionLocked}
+        />
+      )}
+      {!exercise.case_file && exercise.decision_options.length > 0 && (
         <fieldset className={runner.options} disabled={disabled}>
           <legend className={runner.optionsLegend}>Where it lives</legend>
           {exercise.decision_options.map((option) => (
@@ -111,7 +122,7 @@ export function WorkSurface({
         </fieldset>
       )}
 
-      {fields.length > 0 && (
+      {!exercise.case_file && fields.length > 0 && (
         <div className={runner.predictions}>
           {fields.map((field) => (
             <label key={field.key} className={runner.field}>

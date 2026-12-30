@@ -1,0 +1,44 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-workflow-troubleshooting
+type: WHAT_WOULD_YOU_BUILD
+title: Find the first blocked step
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-DIAGNOSE-workflow-troubleshooting
+client: CL-paperplane-course
+instructions: A correctly submitted lead never receives its welcome. Only course inquiries qualify.
+case_file:
+  records:
+    - value: first
+      label: Enrollment succeeded
+    - value: second
+      label: Service field is blank and course filter exits
+    - value: third
+      label: Email action never starts
+  question: Which step explains the skipped email?
+decision_options:
+  - value: first
+    label: Inspect form mapping and retest the service filter
+  - value: second
+    label: Change the sender address
+  - value: third
+    label: Shorten the wait after the filter
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: second
+    description: Enrollment worked. The filter ends the path before email delivery is attempted.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: first
+    description:
+      Inspect form mapping and retest the service filter. Try a course, a different service
+      and a blank value. Only the course should reach the message.
+grading:
+  mode: deterministic
+  pass_threshold: 100

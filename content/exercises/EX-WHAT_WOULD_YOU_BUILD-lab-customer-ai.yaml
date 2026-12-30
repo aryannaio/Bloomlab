@@ -1,0 +1,43 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-customer-ai
+type: WHAT_WOULD_YOU_BUILD
+title: Recover a failed transfer
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-AUTOMATE-customer-ai
+client: CL-oakfold-remodeling
+instructions: An assistant can answer opening hours. A refund dispute must reach a person.
+case_file:
+  records:
+    - value: first
+      label: Caller requests a refund review
+    - value: second
+      label: Assistant starts a transfer
+    - value: third
+      label: Line returns unanswered
+  question: Where is there proof the handoff failed?
+decision_options:
+  - value: first
+    label: Explain the missed transfer and queue a callback with an owner
+  - value: second
+    label: Mark the dispute resolved when transfer starts
+  - value: third
+    label: Offer a refund through the chat assistant
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: third
+    description: An attempted transfer leaves the issue open when nobody answers.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: first
+    description: Explain the missed transfer and queue a callback with an owner. Test answered and
+      unanswered calls. Confirm only the missed call creates a callback.
+grading:
+  mode: deterministic
+  pass_threshold: 100

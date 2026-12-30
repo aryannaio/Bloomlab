@@ -123,6 +123,8 @@ export const GhlFeatureSchema = z
     approximation_note: z.string().trim().min(10).optional(),
     /** How the record was verified (date, page section) — the review log repeats this. */
     verification_note: z.string().optional(),
+    review_flow: z.array(z.string().trim().min(2)).length(3).optional(),
+    review_question: z.string().trim().min(8).optional(),
     /** Older or colloquial names this feature has gone by. */
     aliases: stringList.default([]),
     /** For deprecated / removed features: what to teach instead. */

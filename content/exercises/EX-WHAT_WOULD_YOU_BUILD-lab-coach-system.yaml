@@ -1,0 +1,44 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-coach-system
+type: WHAT_WOULD_YOU_BUILD
+title: Route a coaching application
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-SCALE-coach-system
+client: CL-summit-coaching
+instructions: Only applicants with a stated goal and confirmed weekly availability can book discovery.
+case_file:
+  records:
+    - value: first
+      label: Goal is set to launch a course
+    - value: second
+      label: Weekly availability is unanswered
+    - value: third
+      label: Applicant requests the booking link
+  question: Which fact calls for clarification before booking?
+decision_options:
+  - value: first
+    label: Ask for availability and hold the invitation until confirmed
+  - value: second
+    label: Promise acceptance based on the goal
+  - value: third
+    label: Book immediately because a link was requested
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: second
+    description: One eligibility condition is still unknown.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: first
+    description:
+      Ask for availability and hold the invitation until confirmed. Trace eligible, missing
+      and ineligible answers. Confirm only the qualified applicant receives an invitation.
+grading:
+  mode: deterministic
+  pass_threshold: 100

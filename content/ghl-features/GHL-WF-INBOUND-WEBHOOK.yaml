@@ -6,7 +6,7 @@ feature_type: trigger
 implementation_type: native_ghl
 status: current
 simulation_fidelity: C
-last_verified: 2026-09-02
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/48001237383-how-to-use-the-inbound-webhook-workflow-premium-trigger
 known_limitations:
   - A premium (paid-usage) trigger in GHL; the simulator shows the concept — a URL that starts a workflow with a JSON payload — without the mapping UI.
@@ -19,4 +19,6 @@ supported_configs:
       required: true
       description: Example JSON used to map fields.
 approximation_note: Conceptual demonstration — payload mapping and premium-usage billing are practised in GHL, not simulated.
-verification_note: Name and premium status confirmed on the help-center article, 2026-09-02.
+verification_note: 'Use an Inbound Webhook trigger and map the received fields. Check premium usage before sending a test.'
+review_flow: ['Incoming data', 'Map fields', 'Check trigger']
+review_question: 'An external app needs to start a workflow by sending data. Which direction is this?'

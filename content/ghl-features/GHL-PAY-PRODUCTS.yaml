@@ -5,7 +5,7 @@ feature_type: entity
 implementation_type: native_ghl
 status: current
 simulation_fidelity: B
-last_verified: 2026-09-09
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/155000005071-getting-started-create-sell-products
 skills:
   - SK-BUILD-payment-lifecycle
@@ -17,5 +17,6 @@ supported_configs: {}
 approximation_note: Local named products and immutable USD one-time/monthly/yearly prices. No
   variants, taxes, trials, coupons, provider credentials or actual charges. The first Lab price sets
   the product default used by existing Funnel checkout; additional prices are selected in Payments Lab.
-verification_note: Read the current official HighLevel article on 2026-09-09. Local behaviour is
-  deliberately narrower than the platform; no real account verification is implied.
+verification_note: 'Check the product price and billing frequency selected for the sales channel.'
+review_flow: ['Product', 'Select price', 'Test checkout']
+review_question: 'How do you distinguish a one-time workshop from a recurring plan at checkout?'

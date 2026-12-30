@@ -1,0 +1,44 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-agency-architecture
+type: WHAT_WOULD_YOU_BUILD
+title: Separate account responsibilities
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-SCALE-agency-architecture
+client: CL-copperline-consulting
+instructions: A contractor may edit one location for a week. The agency owner approves billing changes.
+case_file:
+  records:
+    - value: first
+      label: Request names one location
+    - value: second
+      label: Invite includes all locations and billing
+    - value: third
+      label: Contract ends next Friday
+  question: Which record conflicts with approved access?
+decision_options:
+  - value: first
+    label: Limit access to the location and schedule a revocation check
+  - value: second
+    label: Share an agency owner login for the week
+  - value: third
+    label: Leave all access in place until the next invoice
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: second
+    description: The invite grants unrelated location and billing control.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: first
+    description:
+      Limit access to the location and schedule a revocation check. Check the contractor can
+      edit the assigned location only. Confirm removal on the agreed date.
+grading:
+  mode: deterministic
+  pass_threshold: 100

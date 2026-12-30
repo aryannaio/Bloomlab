@@ -1,0 +1,43 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-reusable-templates
+type: WHAT_WOULD_YOU_BUILD
+title: Remove a hidden template dependency
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-SCALE-reusable-templates
+client: CL-halcyon-yoga
+instructions: A reusable reminder must work for several studios without edits to message text.
+case_file:
+  records:
+    - value: first
+      label: Greeting uses contact name
+    - value: second
+      label: Footer contains a fixed address for Studio A
+    - value: third
+      label: Send step uses the selected contact
+  question: Which part will leak the source location into another studio?
+decision_options:
+  - value: first
+    label: Duplicate the hard-coded footer in each template
+  - value: second
+    label: Remove personalization from the greeting
+  - value: third
+    label: Use a location value and require a destination preview before release
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: second
+    description: The address is the one location-specific literal.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: third
+    description: Use a location value and require a destination preview before release. Render the
+      reminder with A, B and an empty value. Block release for the empty destination.
+grading:
+  mode: deterministic
+  pass_threshold: 100

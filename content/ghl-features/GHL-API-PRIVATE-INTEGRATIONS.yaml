@@ -5,7 +5,7 @@ feature_type: capability
 implementation_type: integration
 status: current
 simulation_fidelity: C
-last_verified: 2026-09-09
+last_verified: 2026-12-30
 source_url: https://marketplace.gohighlevel.com/docs/Authorization/PrivateIntegrationsToken/index.html
 known_limitations:
   - No token generation, credential capture or real API calls. OAuth applications remain specialist
@@ -14,6 +14,6 @@ skills:
   - SK-CONNECT-ghl-api
 supported_configs: {}
 approximation_note: Local contract-inspection fixtures only; no live API, signature verification or account connection.
-verification_note: Read the official reference on 2026-09-09; authorisation distinguishes
-  Private Integrations and OAuth. Current Marketplace webhook signature guidance is recorded
-  separately in GHL-API-WEBHOOKS.
+verification_note: 'Create a Private Integration at the right account level with only the required scopes. Keep its token server-side.'
+review_flow: ['Internal sync', 'Grant scopes', 'Store securely']
+review_question: 'How would you connect one approved internal integration with limited access?'

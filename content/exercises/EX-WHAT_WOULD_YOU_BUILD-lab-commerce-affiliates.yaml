@@ -1,0 +1,44 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-commerce-affiliates
+type: WHAT_WOULD_YOU_BUILD
+title: Check a partner payout
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-BUILD-commerce-affiliates
+client: CL-paperplane-course
+instructions: The store pays commissions only on delivered orders after a 14-day return window.
+case_file:
+  records:
+    - value: first
+      label: Referral is attributed to partner P
+    - value: second
+      label: Order paid on May 1
+    - value: third
+      label: Order delivered on May 6
+  question: Which event starts the 14-day clock under this policy?
+decision_options:
+  - value: first
+    label: Approve commission at checkout
+  - value: second
+    label: Calculate eligibility from delivery and check refunds before approval
+  - value: third
+    label: Start the return window on referral
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: third
+    description: The store uses delivery as the start of the return period.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: second
+    description:
+      Calculate eligibility from delivery and check refunds before approval. Compare a May 10
+      return with a retained order after the window. Only the retained order should qualify.
+grading:
+  mode: deterministic
+  pass_threshold: 100

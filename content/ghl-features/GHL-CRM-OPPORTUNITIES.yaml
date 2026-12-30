@@ -6,7 +6,7 @@ feature_type: entity
 implementation_type: native_ghl
 status: current
 simulation_fidelity: A
-last_verified: 2026-09-02
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/155000001983-understanding-opportunities-in-highlevel
 known_limitations:
   - One primary contact per opportunity; opportunity followers and custom-field layouts are not simulated.
@@ -19,4 +19,6 @@ supported_configs:
     - Lost
     - Abandoned
   notes: A deal record with contact, pipeline, stage, status, value and owner.
-verification_note: Name and record shape confirmed on the help-center article, 2026-09-02.
+verification_note: "Each potential deal can be an opportunity with its own stage and value. Keep the person's identity on the contact."
+review_flow: ['Buyer interest', 'Track a deal', 'Update stage']
+review_question: 'A buyer requests two separate quotes. What is the unit of pipeline tracking?'

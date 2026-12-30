@@ -5,7 +5,7 @@ feature_type: product
 implementation_type: native_ghl
 status: current
 simulation_fidelity: C
-last_verified: 2026-09-09
+last_verified: 2026-12-30
 source_url: https://help.gohighlevel.com/support/solutions/articles/155000006058
 skills:
   - SK-AUTOMATE-managed-agents
@@ -17,8 +17,7 @@ known_limitations:
     official pages retain SuperAgents wording. Flow Agents maintain existing
     visual agents; verify current account rollout before new creation.
 approximation_note: Local contract reasoning only, not a full Lab or real-GHL acceptance.
-verification_note: Current official HighLevel documentation read on 2026-09-09.
-  Current comparison uses Managed Agents (formerly Super Agents); some official
-  pages retain SuperAgents wording. Flow Agents maintain existing visual agents;
-  verify current account rollout before new creation.
+verification_note: 'Use Agent Studio to maintain existing Flow Agents. Start new builds with Managed Agents.'
+review_flow: ['Existing flow', 'Edit logic', 'Test branches']
+review_question: 'An older flow needs editing and a new agent is planned. Where do you start?'
 supported_configs: {}

@@ -1,0 +1,43 @@
+id: EX-WHAT_WOULD_YOU_BUILD-lab-snapshot-portability
+type: WHAT_WOULD_YOU_BUILD
+title: Catch an incomplete transfer
+mode: practice
+difficulty: 2
+estimated_minutes: 5
+skills:
+  - SK-SCALE-snapshot-portability
+client: CL-glowhaus-medspa
+instructions: A Snapshot loaded successfully into a training location. The copied workflow is still in draft.
+case_file:
+  records:
+    - value: first
+      label: Workflow and form are present
+    - value: second
+      label: Booking action still points to the source calendar
+    - value: third
+      label: Destination has a local calendar
+  question: Which record blocks activation?
+decision_options:
+  - value: first
+    label: Remap the calendar and inspect all destination references first
+  - value: second
+    label: Assume the load message proves all links are correct
+  - value: third
+    label: Activate both copies and compare real bookings
+expected_outcomes:
+  - id: trace
+    type: state
+    path: prediction.record
+    operator: equals
+    value: second
+    description: Asset presence cannot establish which calendar receives a booking.
+  - id: action
+    type: state
+    path: decision.choice
+    operator: equals
+    value: first
+    description: Remap the calendar and inspect all destination references first. Trace a fictional
+      booking through the destination and confirm no source reference remains.
+grading:
+  mode: deterministic
+  pass_threshold: 100
