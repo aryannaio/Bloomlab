@@ -1,0 +1,26 @@
+id: PRJ-deliver-a-partner-course-sale
+title: Deliver a partner course sale
+tier: advanced
+brief: >-
+  A partner promotes a new course using an outdated lesson list and an affiliate link.
+  Use the exercises as practice. Apply their checks to this fictional client and keep your own evidence for the two deliverables.
+client: CL-paperplane-course
+skills:
+  - SK-BUILD-commerce-affiliates
+  - SK-BUILD-publishing-seo
+  - SK-BUILD-learning-access
+stages:
+  - id: s1
+    name: Map the decision
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-specialty-publishing
+    deliverable: Reconcile the public offer, referral attribution and access conditions.
+  - id: s2
+    name: Test the handoff
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-specialty-commerce
+      - EX-WHAT_WOULD_YOU_BUILD-specialty-learning
+    deliverable: Test one qualifying purchase and one refund. Preserve any separate existing entitlement.
+fieldwork_required: false
+portfolio: null
+capstone: false

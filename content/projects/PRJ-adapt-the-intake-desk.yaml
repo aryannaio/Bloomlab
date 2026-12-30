@@ -1,0 +1,28 @@
+id: PRJ-adapt-the-intake-desk
+title: Adapt the intake desk
+tier: advanced
+brief: >-
+  A partner wants one demo for a clinic, a coach, a repair team and a photographer. Their first commitments differ.
+  Use the exercises as practice. Apply their checks to this fictional client and keep your own evidence for the two deliverables.
+client: CL-bridge-recruiting
+skills:
+  - SK-SCALE-medspa-system
+  - SK-SCALE-coach-system
+  - SK-SCALE-home-services-system
+  - SK-SCALE-photographer-system
+stages:
+  - id: s1
+    name: Map the decision
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-vertical-medspa
+      - EX-WHAT_WOULD_YOU_BUILD-vertical-coach
+    deliverable: Map each inquiry to a specific next action and one detail you must avoid collecting.
+  - id: s2
+    name: Test the handoff
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-vertical-home-services
+      - EX-WHAT_WOULD_YOU_BUILD-vertical-photographer
+    deliverable: Show four fictional handoffs. Identify the point where a booking request needs a person.
+fieldwork_required: false
+portfolio: null
+capstone: false

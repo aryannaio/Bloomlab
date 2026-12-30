@@ -1,0 +1,24 @@
+id: PRJ-review-an-external-action
+title: Review an external action
+tier: advanced
+brief: >-
+  A tool reports a successful invoice update, yet the destination still shows the previous amount.
+  Use the exercises as practice. Apply their checks to this fictional client and keep your own evidence for the two deliverables.
+client: CL-ledger-season
+skills:
+  - SK-CONNECT-ai-tools
+  - SK-DIAGNOSE-ai-operations
+stages:
+  - id: s1
+    name: Map the decision
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-ai-tools
+    deliverable: Trace request, claimed outcome and read-back separately. Redact account details.
+  - id: s2
+    name: Test the handoff
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-ai-operations
+    deliverable: Block repeat writes, name a human approver and specify the evidence needed to reopen the workflow.
+fieldwork_required: false
+portfolio: null
+capstone: false

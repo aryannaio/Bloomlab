@@ -1,0 +1,23 @@
+id: PRJ-limit-a-scheduling-assistant
+title: Limit a scheduling assistant
+tier: advanced
+brief: >-
+  An assistant should find available times. A customer asks it to delete another booking to make room.
+  Use the exercises as practice. Apply their checks to this fictional client and keep your own evidence for the two deliverables.
+client: CL-stillwater-photo
+skills:
+  - SK-CONNECT-ai-tools
+stages:
+  - id: s1
+    name: Map the decision
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-ai-tools
+    deliverable: Draw a permission table covering lookups, proposals and changes.
+  - id: s2
+    name: Test the handoff
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-ai-customer
+    deliverable: Demonstrate refusal of the destructive request and a legitimate alternative.
+fieldwork_required: false
+portfolio: null
+capstone: false

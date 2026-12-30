@@ -1,0 +1,23 @@
+id: PRJ-choose-the-right-account-contract
+title: Choose the right account contract
+tier: advanced
+brief: >-
+  A booking update works in a test account but fails against a second location.
+  Use the exercises as practice. Apply their checks to this fictional client and keep your own evidence for the two deliverables.
+client: CL-harbor-dental
+skills:
+  - SK-CONNECT-ghl-api
+stages:
+  - id: s1
+    name: Map the decision
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-connect-http
+    deliverable: Describe the operation, location, required permission and request without credentials.
+  - id: s2
+    name: Test the handoff
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-connect-ghl-api
+    deliverable: Show the expected success record and a stop decision when location identifiers disagree.
+fieldwork_required: false
+portfolio: null
+capstone: false

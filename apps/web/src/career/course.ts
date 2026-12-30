@@ -77,3 +77,20 @@ export interface Context {
 export function command(field: string, value: Entry['value'], old?: Entry) {
   return { action: 'set', field, value, revision: old?.revision ?? 0 };
 }
+
+export const studyDays = weeks.flatMap((week, w) => week.days.map((_, d) => w * 7 + d));
+export const sessionNumber = (day: number) => Math.floor(day / 7) * 5 + (day % 7) + 1;
+
+// Each learner can keep working while a shared step waits for their partner.
+export function studyPlan(course: Course) {
+  const complete = new Set(
+    course.entries
+      .filter((e) => e.value === true && (e.owner === course.seat || e.owner === 'team'))
+      .map((e) => e.field),
+  );
+  const own = studyDays.find((day) => !complete.has('task-' + day));
+  const shared = studyDays.filter(
+    (day) => complete.has('task-' + day) && !complete.has('joint-' + day),
+  );
+  return { next: own ?? shared[0], shared };
+}

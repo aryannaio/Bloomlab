@@ -30,6 +30,8 @@ gates:
       - SK-BUILD-conversion-copy
       - SK-BUILD-lead-capture-form
       - SK-BUILD-payment-lifecycle
+    projects:
+      - PRJ-connect-a-promise-to-checkout
     pass_criteria:
       independent_evidence_per_skill: 1
       pressure_test_required: false
@@ -44,6 +46,8 @@ gates:
       - SK-BUILD-commerce-affiliates
       - SK-BUILD-publishing-seo
       - SK-BUILD-learning-access
+    projects:
+      - PRJ-deliver-a-partner-course-sale
     pass_criteria:
       independent_evidence_per_skill: 1
       pressure_test_required: false
@@ -56,6 +60,8 @@ gates:
     summary: Reconcile prospect, ad-platform and account evidence without invented causal claims.
     skills:
       - SK-DIAGNOSE-advanced-reporting
+    projects:
+      - PRJ-locate-a-reporting-gap
     pass_criteria:
       independent_evidence_per_skill: 1
       pressure_test_required: false

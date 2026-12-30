@@ -1,0 +1,23 @@
+id: PRJ-recover-a-repeated-booking
+title: Recover a repeated booking
+tier: advanced
+brief: >-
+  A booking callback timed out after the calendar changed. The sender retried twice.
+  Use the exercises as practice. Apply their checks to this fictional client and keep your own evidence for the two deliverables.
+client: CL-stillwater-photo
+skills:
+  - SK-CONNECT-webhook-payloads
+stages:
+  - id: s1
+    name: Map the decision
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-connect-http
+    deliverable: List what the timeout proves and the record you would read before retrying.
+  - id: s2
+    name: Test the handoff
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-connect-webhooks
+    deliverable: Show a duplicate arriving after success and a genuinely different booking from the same person.
+fieldwork_required: false
+portfolio: null
+capstone: false

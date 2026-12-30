@@ -25,6 +25,8 @@ gates:
     summary: Outbound and inbound webhooks, JSON, mapping, failures.
     skills:
       - SK-CONNECT-webhook-payloads
+    projects:
+      - PRJ-replay-a-late-payment
     pass_criteria:
       independent_evidence_per_skill: 2
       fieldwork_required: true

@@ -138,6 +138,42 @@ describe('Paired Career Studio', () => {
       .run();
     await post(a, 'read', {}, 401);
   });
+  it('isolates portfolio drafts, lab decisions and replies between partners and preserves revisions', async () => {
+    const key = generateSyncKey(),
+      a = (await learner(key)).session_token,
+      other = (await learner(key)).session_token,
+      b = (await learner()).session_token;
+    const team = crypto.randomUUID();
+    await access(a, 'activate', await invite(team, 'A'));
+    await access(b, 'activate', await invite(team, 'B'));
+    const parts = ['Problem', 'Built', 'With', 'Evidence', 'Limits'];
+    for (const [field, value] of [
+      ['sample-25', { parts }],
+      ['lab-4', { pick: 1, repair: -1 }],
+      ['rehearsal-7', 'Private draft'],
+    ]) {
+      await post(a, 'set', { field, value, revision: 0, owner: 'team' });
+      await post(other, 'set', { field, value, revision: 0 }, 409);
+      expect((await post(other, 'read')).entries.find((e) => e.field === field)?.value).toEqual(
+        value,
+      );
+      expect((await post(b, 'read')).entries.some((e) => e.field === field)).toBe(false);
+    }
+    await post(other, 'set', {
+      field: 'sample-25',
+      value: { parts: ['', '', '', '', ''] },
+      revision: 1,
+    });
+    for (const [field, value] of [
+      ['sample-26', { parts }],
+      ['sample-0', { parts: ['private'] }],
+      ['lab-3', { pick: 1, repair: 0 }],
+      ['lab-4', { pick: 1, repair: 3 }],
+      ['rehearsal-8', 'test'],
+      ['rehearsal-0', ' '],
+    ])
+      await post(a, 'set', { field, value, revision: 0 }, 400);
+  });
   it('keeps scored work private, rejects early retests and protects first attempts', async () => {
     const key = generateSyncKey(),
       a = (await learner(key)).session_token,

@@ -28,6 +28,8 @@ gates:
     skills:
       - SK-AUTOMATE-customer-ai
       - SK-AUTOMATE-workflow-ai
+    projects:
+      - PRJ-route-an-uncertain-conversation
     pass_criteria:
       independent_evidence_per_skill: 1
       pressure_test_required: false
@@ -40,6 +42,8 @@ gates:
     summary: Distinguish current product roles and ground answers without granting authority.
     skills:
       - SK-AUTOMATE-managed-agents
+    projects:
+      - PRJ-retire-a-stale-policy
     pass_criteria:
       independent_evidence_per_skill: 1
       pressure_test_required: false
@@ -52,6 +56,8 @@ gates:
     summary: Scope MCP/external capabilities and irreversible-action approval.
     skills:
       - SK-CONNECT-ai-tools
+    projects:
+      - PRJ-limit-a-scheduling-assistant
     pass_criteria:
       independent_evidence_per_skill: 1
       pressure_test_required: false
@@ -64,6 +70,8 @@ gates:
     summary: Trace incorrect actions, preserve privacy and bound cost and retries.
     skills:
       - SK-DIAGNOSE-ai-operations
+    projects:
+      - PRJ-investigate-a-costly-loop
     pass_criteria:
       independent_evidence_per_skill: 1
       pressure_test_required: false

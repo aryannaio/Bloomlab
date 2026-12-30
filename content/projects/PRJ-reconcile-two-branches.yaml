@@ -1,0 +1,30 @@
+id: PRJ-reconcile-two-branches
+title: Reconcile two branches
+tier: advanced
+brief: >-
+  A customer has two sites, one paid job and one pending estimate. The sites share a technician.
+  Use the exercises as practice. Apply their checks to this fictional client and keep your own evidence for the two deliverables.
+client: CL-northwind-hvac
+skills:
+  - SK-ARCHITECT-companies-objects
+  - SK-ARCHITECT-smart-lists
+  - SK-BUILD-advanced-scheduling
+  - SK-BUILD-payment-lifecycle
+  - SK-ARCHITECT-scheduling-specialties
+stages:
+  - id: s1
+    name: Map the decision
+    exercises:
+      - EX-BUILD_IT-companies-objects
+      - EX-BUILD_IT-smart-lists
+    deliverable: Map each site to its own job, payer and schedule. Keep pending work outside paid segments.
+  - id: s2
+    name: Test the handoff
+    exercises:
+      - EX-BUILD_IT-advanced-scheduling
+      - EX-WHAT_WOULD_YOU_BUILD-specialty-scheduling
+      - EX-BUILD_IT-payment-lifecycle
+    deliverable: Test a simultaneous booking and a failed payment. Trace the resulting capacity and notices.
+fieldwork_required: false
+portfolio: null
+capstone: false

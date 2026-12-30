@@ -1,0 +1,28 @@
+id: PRJ-defend-a-monthly-account-review
+title: Defend a monthly account review
+tier: advanced
+brief: >-
+  A practice wants a testimonial and an expanded retainer after one busy week with several cancellations.
+  Use the exercises as practice. Apply their checks to this fictional client and keep your own evidence for the two deliverables.
+client: CL-align-chiro
+skills:
+  - SK-SELL-retention
+  - SK-DELIVER-commercial-documents
+  - SK-DELIVER-reputation-social
+  - SK-DIAGNOSE-advanced-reporting
+stages:
+  - id: s1
+    name: Map the decision
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-specialty-documents
+      - EX-WHAT_WOULD_YOU_BUILD-specialty-reputation-social
+    deliverable: Separate signed scope, published claims and confirmed visits. Mark what needs approval.
+  - id: s2
+    name: Test the handoff
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-specialty-reporting
+      - EX-WHAT_WOULD_YOU_BUILD-retention
+    deliverable: Present an evidence-based renewal recommendation with one decision date and no private client details.
+fieldwork_required: false
+portfolio: null
+capstone: false

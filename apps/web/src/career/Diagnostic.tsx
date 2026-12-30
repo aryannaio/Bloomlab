@@ -9,7 +9,7 @@ import {
   tracks,
   type Attempt,
 } from './assessment';
-import { command, plus, today, type Context } from './course';
+import { command, plus, today, sessionNumber, studyPlan, type Context } from './course';
 import { lessons, references } from './lessons';
 
 type Props = { ctx: Context; go: (index: number) => void };
@@ -78,6 +78,7 @@ function Round({ ctx, round }: { ctx: Context; round: number }) {
 function Report({ ctx, go, round, record }: { round: number; record: Attempt } & Props) {
   const result = grade(round, ctx.course.seat, record.picks);
   const { path, points, weakest } = result;
+  const { next } = studyPlan(ctx.course);
   const day = points === 10 ? 0 : reviewSession[weakest]!;
   return (
     <article data-review-private>
@@ -95,8 +96,12 @@ function Report({ ctx, go, round, record }: { round: number; record: Attempt } &
       )}
       <p>{advice[path]}</p>
       <div className="cs-row">
-        <button className="cs-main" onClick={() => go(0)}>
-          Start Session 1
+        <button className="cs-main" onClick={() => go(next ?? 0)}>
+          {next === undefined
+            ? 'Review Session 1'
+            : next === 0
+              ? 'Start Session 1'
+              : 'Continue to Session ' + sessionNumber(next)}
         </button>
         {day !== 0 && (
           <button onClick={() => go(day)}>Review {tracks[weakest]?.toLowerCase()}</button>
@@ -132,6 +137,7 @@ function Report({ ctx, go, round, record }: { round: number; record: Attempt } &
 }
 export function Diagnostic({ ctx, go }: Props) {
   const [round, choose] = useState(() => nextRound(ctx.course));
+  const { next } = studyPlan(ctx.course);
   const record = attempt(ctx.course, round),
     first = attempt(ctx.course, 0);
   return (
@@ -143,7 +149,13 @@ export function Diagnostic({ ctx, go }: Props) {
           Both partners take the first check separately. Only completion and practice counts are
           shared. Your answers and scores stay private.
         </p>
-        <button onClick={() => go(0)}>Go straight to Session 1 →</button>
+        {!record && (
+          <button onClick={() => go(next ?? 0)}>
+            {next === undefined
+              ? 'Review Session 1'
+              : 'Go straight to Session ' + sessionNumber(next) + ' →'}
+          </button>
+        )}
       </div>
       <div className="cs-row">
         {labels.map((label, i) => {

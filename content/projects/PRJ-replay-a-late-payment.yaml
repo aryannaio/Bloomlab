@@ -1,0 +1,23 @@
+id: PRJ-replay-a-late-payment
+title: Replay a late payment
+tier: advanced
+brief: >-
+  An enrollment event arrives before its receipt, then arrives again. The owner wants the welcome sent immediately.
+  Use the exercises as practice. Apply their checks to this fictional client and keep your own evidence for the two deliverables.
+client: CL-paperplane-course
+skills:
+  - SK-CONNECT-webhook-payloads
+stages:
+  - id: s1
+    name: Map the decision
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-connect-json
+    deliverable: Draw two arrival orders and mark the first point where payment is verified.
+  - id: s2
+    name: Test the handoff
+    exercises:
+      - EX-WHAT_WOULD_YOU_BUILD-connect-webhooks
+    deliverable: Replay the duplicate. Show one seat, one welcome and a trace for the held event.
+fieldwork_required: false
+portfolio: null
+capstone: false
