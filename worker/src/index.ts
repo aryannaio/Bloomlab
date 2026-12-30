@@ -1,4 +1,8 @@
 import { handleEvidence } from './evidence/handlers';
+import { career } from './career';
+import { careerAccess } from './careerAccess';
+import { handleAttachments } from './attachments/handlers';
+import { handleRecovery } from './recovery/handlers';
 import { handleCall } from './call/handlers';
 import { handleAi } from './ai/handlers';
 import { handleVoice } from './voice/handlers';
@@ -76,6 +80,11 @@ async function handleSync(request: Request, env: Env, path: string): Promise<Res
 
 /** Only /api/* reaches this handler (see wrangler.jsonc `run_worker_first`). */
 async function handleApi(request: Request, url: URL, env: Env): Promise<Response> {
+  if (url.pathname === '/api/career/access')
+    return careerAccess(request, env.DB, env.SYNC_KEY_PEPPER);
+  if (url.pathname === '/api/career') return career(request, env.DB);
+  if (url.pathname.startsWith('/api/attachments')) return handleAttachments(request, env);
+  if (url.pathname.startsWith('/api/recovery/')) return handleRecovery(request, env);
   if (url.pathname.startsWith('/api/evidence/')) return handleEvidence(request, env);
   if (url.pathname.startsWith('/api/call/')) return handleCall(request, env);
   if (url.pathname.startsWith('/api/media/')) return handleMedia(request, env);

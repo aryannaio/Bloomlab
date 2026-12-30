@@ -1,0 +1,186 @@
+import { describe, it, expect } from 'vitest';
+import { env } from 'cloudflare:test';
+import { generateSyncKey } from '@bloomlab/shared';
+import { link } from './sync/handlers';
+import { career } from './career';
+import { careerAccess } from './careerAccess';
+import { hashToken } from './sync/crypto';
+
+async function learner(secret = generateSyncKey()) {
+  return link(
+    { secret, device: { device_id: crypto.randomUUID(), label: 'Course device' } },
+    env.DB,
+    env.SYNC_KEY_PEPPER,
+  );
+}
+type Answer = {
+  seat: string | null;
+  invite?: string;
+  entries: { field: string; value: unknown }[];
+  members: { name: string; units: string[]; attempts: string[] }[];
+};
+async function post(
+  token: string,
+  action: string,
+  fields: Record<string, unknown> = {},
+  status = 200,
+) {
+  const r = await career(
+    new Request('https://test.invalid/api/career', {
+      method: 'POST',
+      body: JSON.stringify({ action, ...fields }),
+      headers: { authorization: 'Bearer ' + token },
+    }),
+    env.DB,
+  );
+  expect(r.status).toBe(status);
+  expect(r.headers.get('Cache-Control')).toContain('no-store');
+  return r.json<Answer>();
+}
+const start = '2027-01-04';
+async function invite(team: string, seat: string, expired = false) {
+  const setup = await hashToken(crypto.randomUUID());
+  const address = await hashToken(crypto.randomUUID());
+  await env.DB.prepare('INSERT OR IGNORE INTO career_teams(id,start_date) VALUES (?,?)')
+    .bind(team, start)
+    .run();
+  await env.DB.prepare(
+    'INSERT INTO career_accounts(address_hash,team_id,seat,display_name,setup_hash,expires_at) VALUES (?,?,?,?,?,?)',
+  )
+    .bind(
+      address,
+      team,
+      seat,
+      'Test ' + seat,
+      await hashToken(setup),
+      expired ? 0 : Date.now() + 60000,
+    )
+    .run();
+  return { address, setup, proof: await hashToken(crypto.randomUUID()), wrapped: 'b'.repeat(160) };
+}
+async function access(token: string, action: string, body: Record<string, string>, status = 200) {
+  const r = await careerAccess(
+    new Request('https://test.invalid/api/career/access', {
+      method: 'POST',
+      headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+      body: JSON.stringify({ action, ...body }),
+    }),
+    env.DB,
+    env.SYNC_KEY_PEPPER,
+  );
+  expect(r.status).toBe(status);
+  return r.json<{ wrapped?: string }>();
+}
+describe('Paired Career Studio', () => {
+  it('requires a reserved email, correct proof and a fresh one-time setup link', async () => {
+    const a = (await learner()).session_token,
+      b = (await learner()).session_token,
+      c = (await learner()).session_token;
+    const team = crypto.randomUUID(),
+      one = await invite(team, 'A'),
+      two = await invite(team, 'B');
+    await post('', 'read', {}, 401);
+    await access('', 'check', { ...one, address: two.address }, 401);
+    await access('', 'check', one);
+    await access('', 'activate', one, 401);
+    await access(a, 'activate', one);
+    await access(b, 'activate', one, 401);
+    await access(a, 'activate', two, 401);
+    await access(b, 'activate', two);
+    await access('', 'login', { ...one, proof: two.proof }, 401);
+    expect((await access('', 'login', { address: one.address, proof: one.proof })).wrapped).toBe(
+      one.wrapped,
+    );
+    expect((await post(a, 'read')).seat).toBe('A');
+    expect((await post(b, 'read')).seat).toBe('B');
+    await post(b, 'calendar', { start: '2027-01-11', value: start }, 403);
+    await post(a, 'calendar', { start: '2027-01-12', value: start }, 400);
+    await post(a, 'calendar', { start: '2027-01-11', value: start });
+    expect((await post(c, 'read')).seat).toBeNull();
+    await post(c, 'set', { field: 'task-0', value: true, revision: 0 }, 403);
+  });
+  it('syncs across devices, hides private data, checks revisions and ignores owner spoofing', async () => {
+    const secret = generateSyncKey();
+    const first = await learner(secret),
+      a = first.session_token,
+      b = (await learner()).session_token,
+      other = (await learner(secret)).session_token;
+    const team = crypto.randomUUID();
+    await access(a, 'activate', await invite(team, 'A'));
+    await access(b, 'activate', await invite(team, 'B'));
+    for (const [field, value] of Object.entries({
+      'income-0-0': 350,
+      'task-0': true,
+      'joint-0': true,
+      'note-0': 'private entry',
+      'activity-0-0': 3,
+    })) {
+      await post(a, 'set', { field, value, revision: 0, owner: 'B' });
+    }
+    expect((await post(other, 'read')).entries).toHaveLength(5);
+    expect((await post(b, 'read')).entries.map((e) => e.field).sort()).toEqual([
+      'activity-0-0',
+      'joint-0',
+      'task-0',
+    ]);
+    await post(b, 'set', { field: 'task-0', value: true, revision: 0 });
+    await post(b, 'set', { field: 'joint-0', value: false, revision: 0 }, 409);
+    await post(b, 'set', { field: 'joint-0', value: false, revision: 1 });
+    await post(a, 'set', { field: 'note-0', value: 'overwrite', revision: 0 }, 409);
+    await post(a, 'set', { field: 'task-187', value: true, revision: 0 }, 400);
+    await post(a, 'set', { field: 'joint-0', value: 'false', revision: 2 }, 400);
+    const saved = await post(a, 'read');
+    expect(saved.entries.filter((e) => e.field === 'task-0')).toHaveLength(2);
+    expect(saved.entries.find((e) => e.field === 'joint-0')?.value).toBe(false);
+    expect(saved.entries.find((e) => e.field === 'note-0')?.value).toBe('private entry');
+    await env.DB.prepare("UPDATE devices SET revoked_at='revoked' WHERE device_id=?")
+      .bind(first.device_id)
+      .run();
+    await post(a, 'read', {}, 401);
+  });
+  it('keeps scored work private, rejects early retests and protects first attempts', async () => {
+    const key = generateSyncKey(),
+      a = (await learner(key)).session_token,
+      other = (await learner(key)).session_token,
+      b = (await learner()).session_token;
+    const team = crypto.randomUUID();
+    await access(a, 'activate', await invite(team, 'A'));
+    await access(b, 'activate', await invite(team, 'B'));
+    const save = (field: string, value: unknown, status = 200, revision = 0) =>
+      post(a, 'set', { field, value, revision, owner: 'B' }, status);
+    const record = { picks: [0, 1, 2, 1, 1], date: '2001-01-01' };
+    const review = { marks: [2, 1, 1, 1, 0], blocked: false, feedback: 'Personal correction' };
+    await save('diagnostic-1', record, 400);
+    await save('diagnostic-0', { picks: [2, 2, 2, 2, 3] }, 400);
+    await save('diagnostic-0', record);
+    await save('diagnostic-0', record, 409, 1);
+    await save('diagnostic-1', record, 400);
+    await save('diagnostic-2', record, 400);
+    await save('review-0', review, 400);
+    await save('practice-20', { answer: 'A private answer', pick: 1 }, 400);
+    await save('practice-0', { answer: 'A private answer', pick: 1 });
+    await save('practice-0', { answer: 'A replacement', pick: 1 }, 409, 1);
+    await save('review-0', review);
+    await save('review-0', review, 409);
+    expect((await post(other, 'read')).entries).toHaveLength(3);
+    const partner = await post(b, 'read');
+    expect(partner.entries).toEqual([]);
+    expect(partner.members[0]).toMatchObject({ assessed: true, practices: 1 });
+    expect(partner.members[1]).toMatchObject({ assessed: false, practices: 0 });
+    await env.DB.prepare(
+      "UPDATE career_entries SET value=json_set(value,'$.date','2020-01-01') WHERE team_id=? AND field='diagnostic-0'",
+    )
+      .bind(team)
+      .run();
+    await save('diagnostic-1', record);
+    await save('diagnostic-2', record);
+  });
+  it('rejects expired setup links and throttles repeated password failures', async () => {
+    const a = (await learner()).session_token;
+    await access(a, 'activate', await invite(crypto.randomUUID(), 'A', true), 401);
+    const one = await invite(crypto.randomUUID(), 'A');
+    await access(a, 'activate', one);
+    for (let i = 0; i < 10; i++) await access('', 'login', { ...one, proof: 'f'.repeat(64) }, 401);
+    await access('', 'login', one, 401);
+  });
+});

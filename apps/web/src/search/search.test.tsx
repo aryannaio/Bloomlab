@@ -117,6 +117,14 @@ describe('INF-017 / CNT-010 one private local search', () => {
     expect(screen.getByRole('searchbox')).toHaveValue(term.term);
     expect(screen.getByRole('searchbox')).toHaveFocus();
   });
+  it('directs learners to the current workflow action list for the retired help link', () => {
+    mount('/search#entry=GHL-WF-CREATE-UPDATE-OPPORTUNITY');
+    expect(screen.getByRole('link', { name: /Official documentation/ })).toHaveAttribute(
+      'href',
+      'https://help.gohighlevel.com/support/solutions/articles/155000002294',
+    );
+    expect(screen.getByText(/separate create and update actions/)).toBeInTheDocument();
+  });
   it('shows exact current registry status, date, fidelity, source and ALL recorded limitations', () => {
     const feature = content.ghl_features.find((f) => f.id === 'GHL-API-WEBHOOKS')!;
     mount(`/search#entry=${feature.id}`);

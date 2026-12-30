@@ -12,6 +12,7 @@ export interface AppRoute {
 }
 
 export const APP_ROUTES: readonly AppRoute[] = [
+  { id: 'career', path: '/career', Component: lazy(() => import('../career/CareerStudio')) },
   { id: 'search', path: '/search', Component: lazy(() => import('../search/SearchScreen')) },
   {
     id: 'field-ready',
