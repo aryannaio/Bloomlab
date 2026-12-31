@@ -72,6 +72,33 @@ async function access(token: string, action: string, body: Record<string, string
   return r.json<{ wrapped?: string }>();
 }
 describe('Paired Career Studio', () => {
+  it('keeps gap practice private and rejects invalid case numbers and stale changes', async () => {
+    const a = (await learner()).session_token,
+      b = (await learner()).session_token;
+    const team = crypto.randomUUID();
+    await access(a, 'activate', await invite(team, 'A'));
+    await access(b, 'activate', await invite(team, 'B'));
+    const answer = { stage: 2, affected: 6, fix: 1, brief: 'Check the order log.' };
+    const submit = (value: unknown, status: number, field = 'gap-access') =>
+      post(a, 'set', { field, value, revision: 0, owner: 'team' }, status);
+    await submit(answer, 400, 'gap-unknown');
+    for (const bad of [
+      { stage: -1 },
+      { stage: 4 },
+      { affected: 1.4 },
+      { affected: 201 },
+      { fix: 3 },
+      { brief: '  ' },
+      { brief: 'x'.repeat(641) },
+    ])
+      await submit({ ...answer, ...bad }, 400);
+    await submit({ ...answer, extra: 1 }, 200);
+    await submit(answer, 409);
+    expect((await post(b, 'read')).entries).toEqual([]);
+    expect((await post(a, 'read')).entries).toEqual([
+      { field: 'gap-access', owner: 'A', value: answer, revision: 1 },
+    ]);
+  });
   it('keeps capacity and follow-ups private per account and rejects invalid or stale plans', async () => {
     const a = (await learner()).session_token,
       b = (await learner()).session_token;

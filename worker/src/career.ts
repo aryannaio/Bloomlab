@@ -1,5 +1,5 @@
 import { HttpError, readJson } from './sync/handlers';
-import { capacity, followUp, validSheet } from '@bloomlab/shared';
+import { capacity, followUp, gapAnswer, validSheet } from '@bloomlab/shared';
 import { authenticate } from './sync/auth';
 import schedule from '../../packages/shared/src/career-schedule.json';
 
@@ -106,6 +106,11 @@ function entry(body: Input, member: Member) {
     if (typeof value !== 'string' || value.length > 1200 || !value.trim())
       return fail('Write a short buyer reply.');
     return { field, owner: member.seat, revision, value: JSON.stringify(value.trim()) };
+  }
+  if (/^gap-(access|mobile|followup)$/.test(field)) {
+    const answer = gapAnswer(value);
+    if (!answer) return fail('Check the case decisions and write a short explanation.');
+    return { field, owner: member.seat, revision, value: JSON.stringify(answer) };
   }
   if (field === 'next-followup' || /^capacity-[0-5]$/.test(field)) {
     const plan = field === 'next-followup' ? followUp(value) : capacity(value);

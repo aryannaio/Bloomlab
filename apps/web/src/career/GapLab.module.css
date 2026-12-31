@@ -1,0 +1,132 @@
+.top,
+.cases {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.top {
+  justify-content: space-between;
+}
+.top small {
+  margin: 0;
+}
+.cases button {
+  flex: 1 1 auto;
+}
+.banner {
+  padding: clamp(18px, 3vw, 30px);
+  border-radius: 17px;
+  background:
+    radial-gradient(ellipse at 82% 110%, #f7ccfa, transparent 46%),
+    linear-gradient(115deg, #efebff, #c4d7ff);
+  margin-bottom: 25px;
+}
+.banner p,
+.record p {
+  margin-bottom: 0;
+}
+.lab .grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: clamp(18px, 3vw, 42px);
+}
+.grid h3 {
+  margin-top: 6px;
+  font-size: 23px;
+}
+.grid p,
+.grid label {
+  font-size: 15px;
+}
+.map {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+}
+.lab .map button {
+  display: grid;
+  align-items: center;
+  text-align: left;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  padding: 12px 16px;
+}
+.map strong {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.bar {
+  display: block;
+  grid-column: 1 / -1;
+  height: 7px;
+  background: #ece9fb;
+  border-radius: 8px;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #5530ad, #9072fc);
+}
+.map button[aria-pressed='true'] .bar {
+  background: #605383;
+}
+.map button[aria-pressed='true'] i {
+  background: linear-gradient(90deg, #88d9ff, #eba4f9);
+}
+.record,
+.brief {
+  padding: 16px;
+  background: #f1effe;
+  border-radius: 14px;
+  color: #302361;
+}
+.brief {
+  white-space: pre-line;
+}
+.choices {
+  border: none;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+}
+.choices legend {
+  font-size: 15px;
+  font-weight: 700;
+  padding: 0;
+  margin-bottom: 6px;
+}
+.grid form > .choices > legend {
+  font-size: 14px;
+  color: #513999;
+}
+.choices label:has(input[type='radio']) {
+  padding: 12px 0;
+  cursor: pointer;
+  font-weight: 450;
+}
+.choices label:has(input:checked) {
+  color: #42238f;
+  font-weight: 650;
+}
+@container career (max-width:760px) {
+  .lab .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .top button {
+    width: 100%;
+  }
+  .cases {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .lab .cases button {
+    padding: 8px 4px;
+    font-size: 13px;
+    height: 100%;
+    overflow-wrap: anywhere;
+  }
+}
