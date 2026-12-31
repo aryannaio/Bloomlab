@@ -15,7 +15,7 @@ export function UpdateNotice() {
             <p>
               {state.blocked
                 ? 'Finish the current call step first. The update will be available after your reply is safely saved and confirmed.'
-                : 'Reload to use the latest Bloomlab. Your saved work stays on this device.'}
+                : 'Reload to use the latest Bloomdeck. Your saved work stays on this device.'}
             </p>
             {(state.error ?? state.checkError) && <p>{state.error ?? state.checkError}</p>}
           </>

@@ -154,7 +154,8 @@ export function AppRail({
     <nav id={sidebarId} ref={nav} className={styles.rail} aria-label="Primary">
       <div className={styles.header}>
         <span className={styles.brand} aria-hidden="true">
-          {collapsed ? 'B' : 'Bloomlab'}
+          <img src="/favicon.svg" width="24" height="24" alt="" />
+          {!collapsed && 'Bloomdeck'}
         </span>
         <NavigationHint
           label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
@@ -173,7 +174,7 @@ export function AppRail({
           </button>
         </NavigationHint>
       </div>
-      <VisuallyHidden>Bloomlab</VisuallyHidden>
+      <VisuallyHidden>Bloomdeck</VisuallyHidden>
       <div id={destinationsId} className={styles.destinations} data-testid="rail-destinations">
         <ul className={styles.list}>
           {AREAS.map((area) => (

@@ -161,7 +161,7 @@ describe('DATA-008 versioned local export', () => {
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     const fetch = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
     render(<ExportData />);
-    fireEvent.click(screen.getByRole('button', { name: 'Export Bloomlab Data' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Export Bloomdeck Data' }));
     expect(await screen.findByText(/Export prepared/)).toBeInTheDocument();
     expect(create).toHaveBeenCalledOnce();
     expect(click).toHaveBeenCalledOnce();
@@ -177,12 +177,12 @@ describe('DATA-008 versioned local export', () => {
       throw new Error('download denied');
     });
     render(<ExportData />);
-    fireEvent.click(screen.getByRole('button', { name: 'Export Bloomlab Data' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Export Bloomdeck Data' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('could not be prepared');
     expect(await db.notes.count()).toBe(1);
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:retry');
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
-    fireEvent.click(screen.getByRole('button', { name: 'Export Bloomlab Data' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Export Bloomdeck Data' }));
     expect(await screen.findByText(/Export prepared/)).toBeInTheDocument();
   });
 });

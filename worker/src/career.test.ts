@@ -99,6 +99,40 @@ describe('Paired Career Studio', () => {
     expect((await post(c, 'read')).seat).toBeNull();
     await post(c, 'set', { field: 'task-0', value: true, revision: 0 }, 403);
   });
+  it('keeps office drafts private by seat, shares only team sheets and rejects stale writes', async () => {
+    const a = (await learner()).session_token,
+      b = (await learner()).session_token;
+    const team = crypto.randomUUID();
+    await access(a, 'activate', await invite(team, 'A'));
+    await access(b, 'activate', await invite(team, 'B'));
+    const value = { fields: ['one', 'two', 'three', 'four', 'five'] };
+    await post(a, 'set', { field: 'office-mine-Offer', value, revision: 0, owner: 'team' });
+    expect((await post(b, 'read')).entries).toEqual([]);
+    await post(a, 'set', { field: 'office-team-Offer', value, revision: 0 });
+    expect((await post(b, 'read')).entries).toEqual([
+      { field: 'office-team-Offer', owner: 'team', revision: 1, value },
+    ]);
+    await post(b, 'set', { field: 'office-team-Offer', value, revision: 0 }, 409);
+    await post(b, 'set', { field: 'office-team-Offer', value, revision: 1 });
+    await post(b, 'set', { field: 'office-mine-Pricing', value, revision: 0 }, 400);
+    await post(
+      b,
+      'set',
+      {
+        field: 'office-mine-Offer',
+        value: { fields: ['a'.repeat(1501), '', '', '', ''] },
+        revision: 0,
+      },
+      400,
+    );
+    await post(
+      b,
+      'set',
+      { field: 'office-day-mine', value: { date: '2000-01-01', mask: 32 }, revision: 0 },
+      400,
+    );
+    await post(b, 'set', { field: 'office-A-Offer', value, revision: 0 }, 400);
+  });
   it('syncs across devices, hides private data, checks revisions and ignores owner spoofing', async () => {
     const secret = generateSyncKey();
     const first = await learner(secret),

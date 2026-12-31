@@ -78,7 +78,7 @@ try {
         assert(text.includes('X-GHL-Signature with Ed25519 only'));
         assert(text.includes('was deprecated on 1 September 2026'));
         assert(text.includes('reject a missing signature or failed verification'));
-        assert(text.includes('Bloomlab does not perform cryptographic verification here'));
+        assert(text.includes('Bloomdeck does not perform cryptographic verification here'));
         await page.evaluate(
           `void [...document.querySelectorAll('main p')].find(el => el.textContent.startsWith('From 1 September 2026'))?.scrollIntoView({ block: 'center' })`,
         );

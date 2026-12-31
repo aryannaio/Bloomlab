@@ -235,7 +235,7 @@ describe('DATA-009 staged, owned, non-destructive backup restore', () => {
     const file = new File([text], 'backup.json', { type: 'application/json' });
     Object.defineProperty(file, 'text', { value: async () => text });
     render(<RestoreData />);
-    fireEvent.change(screen.getByLabelText('Choose Bloomlab backup'), {
+    fireEvent.change(screen.getByLabelText('Choose Bloomdeck backup'), {
       target: { files: [file] },
     });
     expect(await screen.findByRole('button', { name: 'Confirm restore' })).toBeEnabled();
@@ -245,7 +245,7 @@ describe('DATA-009 staged, owned, non-destructive backup restore', () => {
     expect(await db.notes.count()).toBe(0);
     fireEvent.click(screen.getByRole('button', { name: 'Cancel restore' }));
     expect(screen.getByRole('status')).toHaveTextContent('cancelled');
-    fireEvent.change(screen.getByLabelText('Choose Bloomlab backup'), {
+    fireEvent.change(screen.getByLabelText('Choose Bloomdeck backup'), {
       target: { files: [file] },
     });
     const confirm = await screen.findByRole('button', { name: 'Confirm restore' });
@@ -262,8 +262,8 @@ describe('DATA-009 staged, owned, non-destructive backup restore', () => {
       await waitFor(() =>
         expect(screen.getByRole('status')).toHaveTextContent('Restored 1 missing records'),
       );
-      await waitFor(() => expect(screen.getByLabelText('Choose Bloomlab backup')).toHaveFocus());
-      expect(screen.getByLabelText('Choose Bloomlab backup')).toBeEnabled();
+      await waitFor(() => expect(screen.getByLabelText('Choose Bloomdeck backup')).toHaveFocus());
+      expect(screen.getByLabelText('Choose Bloomdeck backup')).toBeEnabled();
       expect(await db.evidence_assets.count()).toBe(0);
     } finally {
       frame.mockRestore();

@@ -70,7 +70,7 @@ async function form(operation, values, { refused = false } = {}) {
     await waitFor(
       page,
       refused
-        ? has('Bloomlab refused that change')
+        ? has('Bloomdeck refused that change')
         : `document.querySelector(${JSON.stringify(prefix)})?.textContent.includes('Saved in this training account.')`,
     ),
     `${operation} ${refused ? 'refusal' : 'save'} missing`,

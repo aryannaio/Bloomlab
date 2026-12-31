@@ -289,7 +289,7 @@ export function downloadBackup(backup: BloomlabBackup) {
   try {
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = `bloomlab-data-${valid.exported_at.slice(0, 10)}.json`;
+    anchor.download = `bloomdeck-data-${valid.exported_at.slice(0, 10)}.json`;
     document.body.append(anchor);
     anchor.click();
     anchor.remove();

@@ -84,9 +84,9 @@ export function RestoreData() {
     <section aria-labelledby="restore-title">
       <h2 id="restore-title">Restore Backup</h2>
       <p>
-        Restore missing records from a private Bloomlab JSON export. Existing records and deleted
-        records are kept, never overwritten. On another device, link with the original Bloomlab Sync
-        Key first.
+        Restore missing records from a private Bloomdeck JSON export. Existing records and deleted
+        records are kept, never overwritten. On another device, link with the original Bloomdeck
+        Sync Key first.
       </p>
       <p>
         Progress is recalculated from evidence. This JSON restore does not include private media,
@@ -94,7 +94,7 @@ export function RestoreData() {
         simulator saves must still match the available simulator and content.
       </p>
       <Field
-        label="Choose Bloomlab backup"
+        label="Choose Bloomdeck backup"
         hint="JSON, up to 25 MB. Choosing a file does not change saved data."
       >
         <Input

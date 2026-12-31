@@ -39,7 +39,7 @@ export async function exportPrivateMedia(): Promise<void> {
   if (!response.ok) throw await responseError(response);
   const blob = await response.blob();
   const disposition = response.headers.get('content-disposition') ?? '';
-  const name = /filename="([^"]+)"/.exec(disposition)?.[1] ?? 'bloomlab-private-media.blb';
+  const name = /filename="([^"]+)"/.exec(disposition)?.[1] ?? 'bloomdeck-private-media.blb';
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;

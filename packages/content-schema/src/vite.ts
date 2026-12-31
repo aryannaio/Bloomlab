@@ -32,6 +32,12 @@ export interface BloomlabContentOptions {
   enforceLock?: boolean;
 }
 
+// Apply the public name to compiled display copy only. The validated curriculum
+// version and graded project identities must remain stable for existing learners.
+function displayName(text: string) {
+  return text.replace(/\bBloomlab\b/g, 'Bloomdeck');
+}
+
 export function bloomlabContent(options: BloomlabContentOptions): Plugin {
   const rootDir = resolve(options.rootDir);
   let bundle: ContentBundle | null = null;
@@ -83,7 +89,7 @@ export function bloomlabContent(options: BloomlabContentOptions): Plugin {
         const unitId = id.slice(RESOLVED_UNIT_PREFIX.length);
         const unit = current.learning_units.find((candidate) => candidate.id === unitId);
         if (!unit) throw new Error(`Unknown learning unit ${unitId}`);
-        const compiled = await compileMdx(unit.body_mdx, {
+        const compiled = await compileMdx(displayName(unit.body_mdx), {
           jsxImportSource: 'react',
           development: false,
         });
@@ -92,7 +98,10 @@ export function bloomlabContent(options: BloomlabContentOptions): Plugin {
       if (id !== RESOLVED_CONTENT && id !== RESOLVED_VERSION) return null;
       const current = bundle ?? (await build());
       const value = id === RESOLVED_CONTENT ? current : versionInfoOf(current);
-      return `export default ${JSON.stringify(value)};`;
+      const json = JSON.stringify(value, (_key, field: unknown) =>
+        typeof field === 'string' ? displayName(field) : field,
+      );
+      return `export default ${json};`;
     },
     configureServer(server) {
       server.watcher.add(rootDir);

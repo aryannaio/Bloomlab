@@ -230,7 +230,7 @@ describe('a refusal is shown, and nothing changes (CRM-001)', () => {
     fireEvent.change(stages, { target: { value: 'New Lead\nContacted\nWon\nLost' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save stages' }));
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('Bloomlab refused that change.');
+    expect(alert).toHaveTextContent('Bloomdeck refused that change.');
     expect(alert).toHaveTextContent(/Consult Booked/);
   });
 });

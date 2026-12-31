@@ -98,7 +98,7 @@ export default function SearchScreen() {
               ? (exercise?.title ?? 'Saved attempt')
               : entry
                 ? 'Entry unavailable'
-                : 'Search Bloomlab')
+                : 'Search Bloomdeck')
           }
         />
       </h1>
@@ -108,8 +108,8 @@ export default function SearchScreen() {
             Find a capability, GHL feature, lesson, glossary term, client or saved exercise. Search
             stays on this device.
           </p>
-          <div className={styles.tools} role="search" aria-label="Bloomlab">
-            <Field label="Search Bloomlab">
+          <div className={styles.tools} role="search" aria-label="Bloomdeck">
+            <Field label="Search Bloomdeck">
               <Input
                 ref={input}
                 type="search"

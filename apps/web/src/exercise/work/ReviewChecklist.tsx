@@ -16,7 +16,7 @@ export function ReviewChecklist({
     <fieldset disabled={disabled} className={styles.options}>
       <legend className={styles.optionsLegend}>QA test record</legend>
       <p>
-        Record what you tested and observed. A blocked test is still unresolved; Bloomlab does not
+        Record what you tested and observed. A blocked test is still unresolved; Bloomdeck does not
         inspect GHL for you.
       </p>
       {checks.map((check) => {

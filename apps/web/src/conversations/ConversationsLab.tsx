@@ -129,7 +129,7 @@ export default function ConversationsLab() {
 
       {refusal && (
         <Surface tone="snow" padding="md" className={styles.refusal} role="alert">
-          <p className={styles.refusalTitle}>Bloomlab refused that.</p>
+          <p className={styles.refusalTitle}>Bloomdeck refused that.</p>
           <p className={styles.refusalBody}>{refusal.message}</p>
           <div className={styles.actions}>
             <Button size="sm" variant="ghost" onClick={dismissRefusal}>

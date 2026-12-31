@@ -31,7 +31,7 @@ export function Access({ setup = '', linked = false }: { setup?: string; linked?
   return (
     <section className="career">
       <div className="cs-banner">
-        <small>Bloomlab / Career Studio</small>
+        <small>Bloomdeck / Career Studio</small>
         <h1>Six months of working together</h1>
         <p>
           Build a portfolio, practise selling and work toward a paid project in 130 weekday
@@ -44,7 +44,7 @@ export function Access({ setup = '', linked = false }: { setup?: string; linked?
           <p>
             {setup
               ? 'Use the email reserved for you. This link works once. Save your password somewhere private.'
-              : 'First visit? Open your private setup link first. Use this form on your other devices.'}
+              : 'Already set up? Use your existing email and password. For a new account, open your private setup link first.'}
           </p>
           <form onSubmit={submit} data-review-private>
             <label>
@@ -79,7 +79,7 @@ export function Access({ setup = '', linked = false }: { setup?: string; linked?
                 <label className="cs-check">
                   <input type="checkbox" required />
                   <span>
-                    This is my own browser profile. Attach its Bloomlab progress to my email and
+                    This is my own browser profile. Attach its Bloomdeck progress to my email and
                     share my course progress with my partner.
                   </span>
                 </label>
@@ -95,18 +95,24 @@ export function Access({ setup = '', linked = false }: { setup?: string; linked?
           <h2>One profile per person</h2>
           <p>
             {linked
-              ? 'This profile already has Bloomlab progress. Activate here only if that progress is yours.'
-              : 'Use separate browser profiles or devices. Bloomlab keeps local work available on this device.'}
+              ? 'This profile already has Bloomdeck progress. Activate here only if that progress is yours.'
+              : 'Use separate browser profiles or devices. Bloomdeck keeps local work available on this device.'}
           </p>
           <p>
             Both partners see tasks, lesson progress, practice participation and team sales
             activity. Your notes, answers and personal income stay private.
           </p>
-          <p>
-            Already use Bloomlab on another device? Before activating, link your own key in{' '}
-            <Link to="/sync">Open Sync</Link> and reopen your setup link. Keep that key for
-            recovery.
-          </p>
+          {setup ? (
+            <p>
+              Already have a sync key? <Link to="/sync">Link your key</Link> before activating, then
+              reopen your setup link. Keep the key for recovery.
+            </p>
+          ) : (
+            <p>
+              Moving to a new address? <Link to="/sync">Open Sync</Link> on the original site and
+              device first. Work saved only in that browser stays there until you sync it.
+            </p>
+          )}
         </article>
       </div>
     </section>

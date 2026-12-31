@@ -76,13 +76,13 @@ function KeyPanel({ canonical }: { canonical: string }) {
       version: 1,
       sync_key: display,
       created_at: new Date().toISOString(),
-      note: 'Keep this file private. Anyone with the key can read and change your Bloomlab progress.',
+      note: 'Keep this file private. Anyone with the key can read and change your Bloomdeck progress.',
     };
     const blob = new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = 'bloomlab-sync-key.json';
+    anchor.download = 'bloomdeck-sync-key.json';
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
@@ -97,7 +97,7 @@ function KeyPanel({ canonical }: { canonical: string }) {
 
   return (
     <div className={styles.keyPanel}>
-      <p className={styles.keyLabel}>Bloomlab Sync Key</p>
+      <p className={styles.keyLabel}>Bloomdeck Sync Key</p>
       <p className={styles.key} data-testid="sync-key" data-review-private>
         {display}
       </p>
@@ -117,7 +117,7 @@ function KeyPanel({ canonical }: { canonical: string }) {
           data-review-private
           className={styles.qr}
           src={qr}
-          alt="QR code of your Bloomlab Sync Key"
+          alt="QR code of your Bloomdeck Sync Key"
         />
       )}
     </div>
@@ -226,8 +226,8 @@ function NotLinked({ onLinked }: { onLinked: () => void }) {
   return (
     <Stack gap={4}>
       <p className={styles.lede}>
-        Bloomlab has no login. A Bloomlab Sync Key links your devices: everything stays saved on
-        each device first and syncs quietly whenever there is a connection.
+        If you use a sync key instead of email, enter your existing key here. Create a key only for
+        a new learner.
       </p>
       <Cluster gap={2}>
         <Button variant="primary" onClick={() => setMode('create')}>
@@ -407,7 +407,7 @@ export default function SyncScreen() {
     <Stack as="section" gap={4} className={styles.screen} aria-labelledby="sync-title">
       <p className={styles.back}>
         <Link to="/" className={styles.link}>
-          ← Bloomlab
+          ← Bloomdeck
         </Link>
       </p>
       <h1 id="sync-title" className={styles.title}>

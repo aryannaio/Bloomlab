@@ -35,7 +35,7 @@ const CASES: Case[] = [
     key: 'current',
     letter: 'A',
     title: 'The card as it ships',
-    what: 'Nothing is changed. This is the card everywhere else in Bloomlab.',
+    what: 'Nothing is changed. This is the card everywhere else in Bloomdeck.',
     why: 'The control. If this one does not flash on your tablet either, the fault is somewhere the other cards here do not reach, and we look at the screen it happens on instead.',
   },
   {
@@ -112,7 +112,7 @@ export default function HoloDiagnostic() {
       <Stack gap={2}>
         <h1 id="holo-diagnostic-title">Holographic corners</h1>
         <p className={styles.lede}>
-          Nine cards, each the same as a real Bloomlab card with one thing changed. Tap and hold
+          Nine cards, each the same as a real Bloomdeck card with one thing changed. Tap and hold
           each one on the tablet where the sharp corner appears, then tell us which letters flash
           and which do not. A tap does nothing but count itself, so what you see is the card
           responding to your finger and nothing else.

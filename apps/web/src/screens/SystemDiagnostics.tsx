@@ -61,7 +61,7 @@ export default function SystemDiagnostics() {
   return (
     <Stack as="section" gap={3} className={styles.screen} aria-labelledby="system-title">
       <p className={styles.back}>
-        <Link to="/">← Bloomlab</Link>
+        <Link to="/">← Bloomdeck</Link>
       </p>
       <h1 id="system-title" className={styles.title}>
         System diagnostics

@@ -424,7 +424,7 @@ function SystemState({ state }: { state: SimulatorState }) {
         <>
           <h3 className={styles.subHeading}>Outside services</h3>
           <p className={styles.muted}>
-            Simulated. Bloomlab sends no request — this is what the scenario says each address
+            Simulated. Bloomdeck sends no request — this is what the scenario says each address
             answers with, so a refused credential and a failing service can be told apart. It is not
             a HighLevel setting.
           </p>

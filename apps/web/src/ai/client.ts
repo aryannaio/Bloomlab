@@ -57,7 +57,7 @@ export async function aiRequest<T>(
   const device = await database.device.toCollection().first();
   if (!device?.session_token)
     throw new Error(
-      'Link this device with a Bloomlab Sync Key to use AI. Your work is saved; retry after linking.',
+      'Link this device with a Bloomdeck Sync Key to use AI. Your work is saved; retry after linking.',
     );
   const response = await fetch(`/api/ai/${path}`, {
     method: body === undefined ? 'GET' : method,

@@ -24,8 +24,15 @@ async function request(body: Record<string, string>, token?: string | null) {
   return (await result.json()) as { wrapped?: string; ok?: boolean };
 }
 
-// Each origin and normalized address uses a distinct salt. The login proof and
-// AES key use different halves of the derived bytes. Only the proof leaves the browser.
+// Both production URLs serve the same learner accounts. Keep the original salt
+// namespace for existing passwords. Preview and local accounts stay separate.
+export function accountOrigin(origin: string) {
+  return origin === 'https://bloomdeck.co'
+    ? 'https://bloomlab.cool-sunset-2169.workers.dev'
+    : origin;
+}
+
+// The login proof and AES key use separate halves. Only the proof leaves the browser.
 async function derive(address: string, password: string) {
   const master = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, [
     'deriveBits',
@@ -35,7 +42,7 @@ async function derive(address: string, password: string) {
       name: 'PBKDF2',
       hash: 'SHA-256',
       iterations,
-      salt: enc.encode('bloomlab-v1/' + location.origin + '/' + address),
+      salt: enc.encode('bloomlab-v1/' + accountOrigin(location.origin) + '/' + address),
     },
     master,
     512,

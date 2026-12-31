@@ -60,7 +60,7 @@ export default function FieldReadyScreen() {
           </ol>
           {complete && (
             <p>
-              Real-GHL evidence is learner-supplied manual proof. Bloomlab does not inspect the
+              Real-GHL evidence is learner-supplied manual proof. Bloomdeck does not inspect the
               account. No real client outcome is certified.
             </p>
           )}

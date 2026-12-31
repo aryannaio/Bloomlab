@@ -156,14 +156,14 @@ try {
       `document.querySelector('#portfolio-reflection')?.value.includes('saved at ${width}')`,
     );
     await go('/sync');
-    await wait(has('Export Bloomlab Data'));
+    await wait(has('Export Bloomdeck Data'));
     await page.evaluate(
       `(()=>{const original=URL.createObjectURL;URL.createObjectURL=function(blob){URL.createObjectURL=original;throw new Error('Controlled download failure')}})()`,
     );
-    await activate('Export Bloomlab Data', width);
+    await activate('Export Bloomdeck Data', width);
     await wait(has('The export could not be prepared.'));
     await capture('export-error', width);
-    await activate('Export Bloomlab Data', width);
+    await activate('Export Bloomdeck Data', width);
     await wait(has('Export prepared.'));
     await capture('export-success', width);
     report.widths.push({
@@ -205,7 +205,7 @@ try {
       `document.querySelector('#portfolio-reflection')?.value==='Saved while fully offline'`,
     );
     await go('/sync');
-    await activate('Export Bloomlab Data', 320);
+    await activate('Export Bloomdeck Data', 320);
     await wait(has('Export prepared.'));
     await capture('offline-export', 320);
     await page.send('Network.emulateNetworkConditions', {

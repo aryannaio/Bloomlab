@@ -182,7 +182,7 @@ export default function VoiceReview() {
     <section className={styles.screen} aria-labelledby="voice-title">
       <Link to="/system">← System diagnostics</Link>
       <h1 id="voice-title">Voice library</h1>
-      <p>Review the saved voices and authored lines for Bloomlab’s fictional clients.</p>
+      <p>Review the saved voices and authored lines for Bloomdeck’s fictional clients.</p>
       <label>
         Fictional client
         <select

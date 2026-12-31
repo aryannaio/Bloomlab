@@ -275,8 +275,8 @@ function Artifact({ kind, view }: { kind: ArtifactKind; view: PortfolioView }) {
           {view.realGhl.length ? (
             <>
               <p>
-                Manual real-GHL proof recorded at submission. Bloomlab did not independently inspect
-                GHL.
+                Manual real-GHL proof recorded at submission. Bloomdeck did not independently
+                inspect GHL.
               </p>
               <ul>
                 {[...new Set(view.realGhl.map((e) => e.exercise_id))].map((id) => (

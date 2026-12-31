@@ -220,9 +220,9 @@ export async function screenshot(page, file, clip, beyondViewport = true) {
       const style = document.createElement('style');
       style.id = ${JSON.stringify(maskId)};
       // Reduced motion can still leave visibility mid-transition on the capture frame.
-      style.textContent = '[data-review-private], [data-review-private] *, [data-testid="sync-key"], input[type="password"], img[alt="QR code of your Bloomlab Sync Key"] { transition: none !important; animation: none !important; visibility: hidden !important; }';
+      style.textContent = '[data-review-private], [data-review-private] *, [data-testid="sync-key"], input[type="password"], img[alt="QR code of your Bloomlab Sync Key"], img[alt="QR code of your Bloomdeck Sync Key"] { transition: none !important; animation: none !important; visibility: hidden !important; }';
       document.head.append(style);
-      return !!style.sheet && [...document.querySelectorAll('[data-review-private], [data-review-private] *, [data-testid="sync-key"], input[type="password"], img[alt="QR code of your Bloomlab Sync Key"]')]
+      return !!style.sheet && [...document.querySelectorAll('[data-review-private], [data-review-private] *, [data-testid="sync-key"], input[type="password"], img[alt="QR code of your Bloomlab Sync Key"], img[alt="QR code of your Bloomdeck Sync Key"]')]
         .every(element => getComputedStyle(element).visibility === 'hidden');
     })()`);
     if (!masked) throw new Error('Screenshot privacy masking failed');

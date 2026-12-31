@@ -63,8 +63,8 @@ export const LOCATION_LABELS: Record<LocationKind, string> = {
 export const LOCATION_HELP: Record<LocationKind, string> = {
   address: 'Where they come to.',
   phone: 'The number that gets called.',
-  zoom: 'A Zoom link. Bloomlab stores the link; it does not create Zoom meetings.',
-  google_meet: 'A Meet link. Bloomlab stores the link; it does not create Meet calls.',
+  zoom: 'A Zoom link. Bloomdeck stores the link; it does not create Zoom meetings.',
+  google_meet: 'A Meet link. Bloomdeck stores the link; it does not create Meet calls.',
   custom: 'Anything else the booker should read.',
   ask_booker: 'The booker says where. Nothing is stored on the calendar.',
 };

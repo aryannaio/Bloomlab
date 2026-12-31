@@ -214,8 +214,8 @@ try {
     uploadThroughput: -1,
   });
   await go('/sync');
-  await wait(has('Export Bloomlab Data'));
-  await click('Export Bloomlab Data');
+  await wait(has('Export Bloomdeck Data'));
+  await click('Export Bloomdeck Data');
   await wait(has('Export prepared.'));
   let saved;
   for (let n = 0; n < 100; n++) {

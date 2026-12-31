@@ -1,4 +1,5 @@
 import { HttpError, readJson } from './sync/handlers';
+import { validSheet } from '@bloomlab/shared';
 import { authenticate } from './sync/auth';
 import schedule from '../../packages/shared/src/career-schedule.json';
 
@@ -105,6 +106,33 @@ function entry(body: Input, member: Member) {
     if (typeof value !== 'string' || value.length > 1200 || !value.trim())
       return fail('Write a short buyer reply.');
     return { field, owner: member.seat, revision, value: JSON.stringify(value.trim()) };
+  }
+  if (field === 'office-day-team' || field === 'office-day-mine') {
+    const { date, mask } = (value ?? {}) as Record<string, unknown>;
+    if (
+      date !== manilaDate() ||
+      typeof mask !== 'number' ||
+      !Number.isInteger(mask) ||
+      mask < 0 ||
+      mask > 31
+    )
+      return fail('Refresh today’s checklist and try again.');
+    return {
+      field,
+      owner: field === 'office-day-team' ? 'team' : member.seat,
+      revision,
+      value: JSON.stringify({ date, mask }),
+    };
+  }
+  const sheet = /^office-(team|mine)-([A-Za-z]+)$/.exec(field);
+  if (sheet) {
+    if (!validSheet(sheet[2]!, value)) return fail('Check the office fields before saving.');
+    return {
+      field,
+      owner: sheet[1] === 'team' ? 'team' : member.seat,
+      revision,
+      value: JSON.stringify({ fields: value.fields }),
+    };
   }
   const [type, day, col] = field.split('-');
   const index = Number(day);

@@ -56,7 +56,7 @@ export function PrivateScreenshot({ asset }: { asset: PortfolioView['screenshots
       setStatus(
         error instanceof EvidenceRequestError && error.status === 410
           ? 'Screenshot deleted. Historical proof remains recorded.'
-          : 'Screenshot unavailable. Connect this Bloomlab device and retry; your project is saved.',
+          : 'Screenshot unavailable. Connect this Bloomdeck device and retry; your project is saved.',
       );
     } finally {
       if (turn === request.current) setBusy(false);

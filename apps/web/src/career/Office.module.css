@@ -1,0 +1,148 @@
+.office {
+  container-type: inline-size;
+}
+.hero {
+  background:
+    radial-gradient(ellipse 30% 145% at 96% 105%, #ffb0df, transparent),
+    linear-gradient(110deg, #f1edff, #dedfff 45%, #a2d5ff 74%, #c2b2ff);
+  margin: 16px 0;
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  border-radius: 22px;
+  padding: 22px clamp(16px, 3vw, 32px);
+  border: 1px solid #cbc6f6;
+}
+.hero img {
+  width: 100%;
+}
+.office .hero h2 {
+  font-size: clamp(30px, 4cqi, 46px);
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+.hero p {
+  margin: 0;
+  color: #403a61;
+}
+.hero :global(.cs-row) {
+  margin-bottom: 0;
+}
+.desks {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.office .desks button {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  align-items: center;
+  padding: 6px 2px;
+  min-width: 0;
+}
+.office .desks button svg {
+  flex-shrink: 0;
+}
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px;
+}
+.office .sheet label {
+  font-size: 14px;
+}
+.office .sheet label:first-child {
+  margin-top: 0;
+}
+.office .sheet textarea {
+  font-size: 16px;
+  resize: vertical;
+  line-height: 1.5;
+}
+.result {
+  background:
+    radial-gradient(ellipse at 98% 0%, #d9edff, transparent 40%),
+    linear-gradient(152deg, #ece8ff, #fbf9ff);
+  border-radius: 16px;
+  border: 1px solid #dcd6ff;
+  padding: 20px;
+  min-width: 0;
+}
+.office .result h3,
+.office .plan h3 {
+  margin-top: 0;
+}
+.result p,
+.plan label {
+  font-size: 14px;
+}
+.copy {
+  white-space: pre-wrap;
+  line-height: 1.55;
+  font-size: 16px;
+}
+.plan progress {
+  accent-color: #6436c4;
+  width: 100%;
+  height: 8px;
+  margin-bottom: 10px;
+}
+.plan label:has(:checked) {
+  text-decoration: line-through;
+  color: var(--bl-color-text-soft);
+}
+@container (max-width:780px) {
+  .desks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .columns {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .hero {
+    grid-template-columns: 1.8fr 1fr;
+  }
+}
+@container (max-width:550px) {
+  .hero {
+    display: block;
+    position: relative;
+    padding: 18px 14px;
+  }
+  .hero img {
+    position: absolute;
+    right: 0;
+    top: 37px;
+    width: 34%;
+  }
+  .office .hero h2 {
+    max-width: 70%;
+    font-size: 26px;
+  }
+  .hero p {
+    font-size: 14px;
+    margin-top: 16px;
+  }
+  .office .hero button,
+  .office .desks button {
+    font-size: 13px;
+    padding: 6px;
+  }
+  .result {
+    padding: 15px;
+  }
+}
+@container (max-width:320px) {
+  .office .desks button {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .hero img {
+    display: none;
+  }
+  .office .hero h2 {
+    max-width: none;
+  }
+}

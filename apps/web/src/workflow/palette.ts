@@ -102,7 +102,7 @@ export function savedNodeEntry(node: WorkflowNode): PaletteEntry | null {
     id: node.ghl_feature_id,
     name: 'Saved webhook (legacy simulation)',
     approximation:
-      'This saved step keeps the earlier Bloomlab simulation, including PATCH. New workflows use Custom Webhook.',
+      'This saved step keeps the earlier Bloomdeck simulation, including PATCH. New workflows use Custom Webhook.',
     feature: {
       ...current.feature,
       supported_configs: {

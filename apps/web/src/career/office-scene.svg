@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 510 230" class="scene" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<linearGradient id="case" x2=".75" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#e8e2ff"/><stop offset=".8" stop-color="#b1adff"/><stop offset="1" stop-color="#8196fb"/></linearGradient>
+<linearGradient id="glass" x2="1" y2=".8"><stop stop-color="#6d59fd"/><stop offset=".65" stop-color="#9472ff"/><stop offset="1" stop-color="#ec8eff"/></linearGradient>
+<linearGradient id="side" x2="0" y2="1"><stop stop-color="#ded6ff"/><stop offset=".54" stop-color="#9784e5"/><stop offset="1" stop-color="#6058bb"/></linearGradient>
+<radialGradient id="ball" cx=".3" cy=".2" r=".8"><stop stop-color="#fff2e5"/><stop offset=".55" stop-color="#ff9fd2"/><stop offset="1" stop-color="#dc5aa6"/></radialGradient>
+<radialGradient id="gold" cx=".3" cy=".2" r=".85"><stop stop-color="#fffbd4"/><stop offset=".55" stop-color="#ffdf63"/><stop offset="1" stop-color="#ff914f"/></radialGradient>
+<path id="spark" d="M0 -15 Q2 -2 14 0 Q2 2 0 15 Q-2 2 -14 0 Q-2 -2 0 -15" fill="white"/>
+</defs>
+<g stroke="white" opacity=".85"><ellipse cx="260" cy="117" rx="242" ry="67" transform="rotate(-16 260 117)"/><ellipse cx="270" cy="116" rx="205" ry="84" transform="rotate(14 270 116)" stroke-dasharray="4 6"/></g>
+<ellipse cx="272" cy="202" rx="165" ry="13" fill="#625bd3" opacity=".15"/>
+<use href="#spark" x="428" y="48"/><use href="#spark" transform="translate(65 159) scale(.7)"/><use href="#spark" transform="translate(179 30) scale(.7)"/>
+<circle cx="97" cy="46" r="9" fill="url(#ball)"/><circle cx="426" cy="156" r="11" fill="url(#gold)"/>
+<g transform="translate(165 41) rotate(-6 90 68)" stroke="#453980" stroke-width="2">
+<path d="M68 120 L64 152 Q60 155 42 157 V162 L131 164 L138 158 L114 153 L110 120Z" fill="url(#side)"/>
+<path d="M69 120 L62 151 L42 157 L126 160 L106 151 L101 120Z" fill="url(#case)"/>
+<rect x="10" y="4" width="185" height="132" rx="18" fill="url(#side)"/>
+<rect width="183" height="133" rx="18" fill="url(#case)"/>
+<rect x="10" y="10" width="163" height="99" rx="11" fill="url(#glass)"/>
+<path d="M21 12H123L60 107H21Q12 107 12 97V22Q12 12 21 12Z" fill="#fff" opacity=".1" stroke="none"/>
+<path d="M66 51V61 M114 51V61" stroke="#251945" stroke-width="8"/>
+<path d="M80 68Q90 82 101 68" stroke="#251945" stroke-width="4"/>
+<path d="M46 70h10m69 0h10" stroke="#ffbddc" stroke-width="7"/>
+<path d="M24 120h27" stroke-width="4"/><circle cx="159" cy="120" r="4" fill="#fff386"/>
+</g>
+<g class="float" stroke="#514396" stroke-width="2" transform="translate(80 69) rotate(-12)">
+<rect width="95" height="74" rx="12" x="3" y="4" fill="#9073ff"/><rect width="95" height="74" rx="12" fill="white"/>
+<path d="M1 18H94"/><path d="M12 10h1m7 0h1m7 0h1" stroke-width="4"/>
+<path d="M14 58 L34 41 L47 49 L76 29 M63 29H76V42" stroke="#7043e4" stroke-width="5"/>
+</g>
+<g stroke="#514396" stroke-width="2" transform="translate(350 78) rotate(11)">
+<rect width="60" height="59" rx="17" x="3" y="4" fill="#d75690"/><rect width="60" height="59" rx="17" fill="url(#ball)"/>
+<path d="M15 31 L26 41 45 19" stroke="#fff" stroke-width="7"/>
+</g>
+<g transform="translate(130 169) rotate(-8)" stroke="#744082" stroke-width="1.6">
+<ellipse transform="rotate(0)" cy="-16" rx="10" ry="16" fill="url(#gold)"/><ellipse transform="rotate(45)" cy="-16" rx="10" ry="16" fill="url(#gold)"/><ellipse transform="rotate(90)" cy="-16" rx="10" ry="16" fill="url(#gold)"/><ellipse transform="rotate(135)" cy="-16" rx="10" ry="16" fill="url(#gold)"/><ellipse transform="rotate(180)" cy="-16" rx="10" ry="16" fill="url(#gold)"/><ellipse transform="rotate(225)" cy="-16" rx="10" ry="16" fill="url(#gold)"/><ellipse transform="rotate(270)" cy="-16" rx="10" ry="16" fill="url(#gold)"/><ellipse transform="rotate(315)" cy="-16" rx="10" ry="16" fill="url(#gold)"/>
+<circle r="13" fill="#fffcde"/><path d="M-4 -3v3m8 -3v3m-7 4q3 3 6 0" stroke="#291c47" stroke-width="2"/>
+</g><use href="#spark" transform="translate(344 177) scale(.8)"/></svg>

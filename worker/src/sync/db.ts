@@ -1,4 +1,4 @@
-import { ENVELOPE_FIELDS, type SyncEntity, type SyncRecord } from '@bloomlab/shared';
+import { ENVELOPE_FIELDS, isSyncEntity, type SyncEntity, type SyncRecord } from '@bloomlab/shared';
 
 export const nowIso = (): string => new Date().toISOString();
 
@@ -129,17 +129,22 @@ export async function operationsSince(
 
 export async function recordsById(
   db: D1Database,
-  entity: SyncEntity,
   learnerId: string,
-  ids: string[],
-): Promise<Map<string, RecordRow>> {
-  const map = new Map<string, RecordRow>();
-  if (ids.length === 0) return map;
-  const placeholders = ids.map((_, i) => `?${i + 2}`).join(', ');
-  const { results } = await db
-    .prepare(`SELECT * FROM ${entity} WHERE learner_id = ?1 AND id IN (${placeholders})`)
-    .bind(learnerId, ...ids)
-    .all<RecordRow>();
-  for (const row of results) map.set(row.id, row);
-  return map;
+  byEntity: ReadonlyMap<SyncEntity, readonly string[]>,
+): Promise<Map<SyncEntity, Map<string, RecordRow>>> {
+  const groups = [...byEntity].filter(([entity, ids]) => isSyncEntity(entity) && ids.length);
+  if (!groups.length) return new Map();
+  // Fetch a page in one D1 round trip. Bind the ID list as JSON so even a full
+  // single-entity page stays within the per-statement parameter limit.
+  const queries = groups.map(([entity, ids]) =>
+    db
+      .prepare(
+        `SELECT * FROM ${entity} WHERE learner_id = ?1 AND id IN (SELECT value FROM json_each(?2))`,
+      )
+      .bind(learnerId, JSON.stringify(ids)),
+  );
+  const results = await db.batch<RecordRow>(queries);
+  return new Map(
+    groups.map(([entity], i) => [entity, new Map(results[i]!.results.map((row) => [row.id, row]))]),
+  );
 }
