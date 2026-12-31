@@ -1,4 +1,5 @@
 import { Office } from './Office';
+import { Pipeline } from './Pipeline';
 import { SkillsWorkspace } from './SkillsLab';
 import { ProjectShelf, Trail } from './Trail';
 import { FieldLab } from './FieldLab';
@@ -385,6 +386,7 @@ const destinations = { sales: 2, results: 3, diagnostic: 5, portfolio: 6, rolepl
 export function Board(ctx: Context) {
   const { course } = ctx;
   const [tab, choose] = useState(dashboard);
+  const [due, setDue] = useState(false);
   const [reportWeek, setReportWeek] = useState<number>();
   const [sampleWeek, setSampleWeek] = useState<number>();
   useEffect(() => {
@@ -399,8 +401,9 @@ export function Board(ctx: Context) {
   const canLeave = () =>
     !document.querySelector('.career [data-draft]') ||
     confirm('Discard unsaved edits? Choose Cancel to save them first.');
-  function openTab(i: number, sampleDay?: number) {
+  function openTab(i: number, sampleDay?: number, openDue = false) {
     if (i !== tab && canLeave()) {
+      setDue(openDue);
       setReportWeek(
         i === destinations.results && tab === dashboard
           ? Math.floor(currentDay(course.start) / 7)
@@ -411,7 +414,8 @@ export function Board(ctx: Context) {
       window.scrollTo(0, 0);
     }
   }
-  function navigate(to: Move['to'], day?: number) {
+  function navigate(to: Move['to'] | 'due', day?: number) {
+    if (to === 'due') return openTab(destinations.sales, undefined, true);
     if (to === 'session') return go(day ?? index);
     openTab(destinations[to], to === 'portfolio' ? day : undefined);
   }
@@ -487,7 +491,12 @@ export function Board(ctx: Context) {
           ))}
         </>
       )}
-      {tab === 2 && <Sales ctx={ctx} />}
+      {tab === 2 && (
+        <>
+          <Pipeline ctx={ctx} openDue={due} />
+          <Sales ctx={ctx} />
+        </>
+      )}
       {tab === 3 && (
         <Review
           ctx={ctx}

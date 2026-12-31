@@ -21,11 +21,12 @@ import {
 import { measures, personalTarget, results } from './businessResults';
 import { checklist, dailyPlan, type Move } from './dailyPlan';
 import { CapacityTool, NextContact } from './PlanTools';
+import { dueForMe } from './pipelineModel';
 import { useState } from 'react';
 import { EntryField } from './Review';
 import styles from './Dashboard.module.css';
 
-type Navigate = (to: Move['to'], day?: number) => void;
+type Navigate = (to: Move['to'] | 'due', day?: number) => void;
 type Report = ReturnType<typeof results>;
 const icons = [IconBolt, IconChat, IconSearch, IconBook, IconReport];
 const finished = [
@@ -230,6 +231,8 @@ export function Dashboard({ ctx, navigate }: { ctx: Context; navigate: Navigate 
   const plan = dailyPlan(course);
   const report = results(course, plan.week);
   const { date } = checklist(course, false);
+  const pending = dueForMe(course, date);
+  const first = pending[0];
   const period =
     date < course.start
       ? 'Upcoming'
@@ -274,6 +277,18 @@ export function Dashboard({ ctx, navigate }: { ctx: Context; navigate: Navigate 
             />
           </div>
           <NextContact ctx={ctx} />
+          {first && (
+            <div className={styles.contact}>
+              <h3>Pipeline actions due · {pending.length}</h3>
+              <strong>
+                {first.entry.owner === 'team' ? 'Bloomwired' : 'My pipeline'} · {first.deal.label}
+              </strong>
+              <p>
+                {first.deal.date} · {first.deal.action}
+              </p>
+              <button onClick={() => navigate('due')}>Open due actions</button>
+            </div>
+          )}
           <Pair ctx={ctx} shared={plan.shared} navigate={navigate} />
         </div>
       </div>
