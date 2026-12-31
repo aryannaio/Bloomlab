@@ -1,5 +1,5 @@
 import { HttpError, readJson } from './sync/handlers';
-import { validSheet } from '@bloomlab/shared';
+import { capacity, followUp, validSheet } from '@bloomlab/shared';
 import { authenticate } from './sync/auth';
 import schedule from '../../packages/shared/src/career-schedule.json';
 
@@ -106,6 +106,11 @@ function entry(body: Input, member: Member) {
     if (typeof value !== 'string' || value.length > 1200 || !value.trim())
       return fail('Write a short buyer reply.');
     return { field, owner: member.seat, revision, value: JSON.stringify(value.trim()) };
+  }
+  if (field === 'next-followup' || /^capacity-[0-5]$/.test(field)) {
+    const plan = field === 'next-followup' ? followUp(value) : capacity(value);
+    if (!plan) return fail('Check your planning details before saving.');
+    return { field, owner: member.seat, revision, value: JSON.stringify(plan) };
   }
   if (field === 'office-day-team' || field === 'office-day-mine') {
     const { date, mask } = (value ?? {}) as Record<string, unknown>;

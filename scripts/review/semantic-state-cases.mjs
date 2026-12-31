@@ -447,6 +447,8 @@ export async function runSemanticStates({
   );
   const career = screens.find((row) => row.name === 'career');
   await go(career);
+  await wait(has('Start diagnostic'), 'Dashboard recommends the first diagnostic');
+  await activate('Start diagnostic');
   await wait(has('0 of 5 answered'), 'Empty diagnostic for a linked learner');
   for (const [i, pick] of [0, 2, 1, 1, 2].entries())
     await activate(`.cs-options label:nth-of-type(${pick + 1}) input[name="item${i}"]`);

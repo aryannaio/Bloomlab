@@ -11,7 +11,8 @@ import { Diagnostic } from './Diagnostic';
 import { Practice } from './Practice';
 import { WeekBrief } from './WeekBrief';
 import { readings } from './workSamples';
-import { attempt, nextRound } from './assessment';
+import { Dashboard } from './Dashboard';
+import type { Move } from './dailyPlan';
 import { Link } from 'react-router';
 import { content } from '../content/bundle';
 import {
@@ -376,10 +377,16 @@ const tabs = [
   'Role-play',
   'Skills lab',
   'Office',
+  'Dashboard',
 ];
+const dashboard = tabs.indexOf('Dashboard');
+const sections = [dashboard, ...tabs.slice(0, dashboard).map((_, i) => i)];
+const destinations = { sales: 2, results: 3, diagnostic: 5, portfolio: 6, roleplay: 7 };
 export function Board(ctx: Context) {
   const { course } = ctx;
-  const [tab, choose] = useState(() => (attempt(course, nextRound(course)) ? 0 : 5));
+  const [tab, choose] = useState(dashboard);
+  const [reportWeek, setReportWeek] = useState<number>();
+  const [sampleWeek, setSampleWeek] = useState<number>();
   useEffect(() => {
     const protect = (event: BeforeUnloadEvent) => {
       if (document.querySelector('.career [data-draft]')) event.preventDefault();
@@ -392,11 +399,21 @@ export function Board(ctx: Context) {
   const canLeave = () =>
     !document.querySelector('.career [data-draft]') ||
     confirm('Discard unsaved edits? Choose Cancel to save them first.');
-  function openTab(i: number) {
+  function openTab(i: number, sampleDay?: number) {
     if (i !== tab && canLeave()) {
+      setReportWeek(
+        i === destinations.results && tab === dashboard
+          ? Math.floor(currentDay(course.start) / 7)
+          : undefined,
+      );
+      setSampleWeek(sampleDay === undefined ? undefined : Math.floor(sampleDay / 7));
       choose(i);
       window.scrollTo(0, 0);
     }
+  }
+  function navigate(to: Move['to'], day?: number) {
+    if (to === 'session') return go(day ?? index);
+    openTab(destinations[to], to === 'portfolio' ? day : undefined);
   }
   function go(i: number) {
     if (tab === 0 && i === index) {
@@ -413,23 +430,24 @@ export function Board(ctx: Context) {
       <label className="cs-section-select">
         Section
         <select value={tab} onChange={(e) => openTab(Number(e.target.value))}>
-          {tabs.map((name, i) => (
-            <option key={name} value={i}>
-              {name}
+          {sections.map((i) => (
+            <option key={i} value={i}>
+              {tabs[i]}
             </option>
           ))}
         </select>
       </label>
       <div className="cs-row cs-tabs">
-        {tabs.map((name, i) => (
-          <button key={name} aria-pressed={tab === i} onClick={() => openTab(i)}>
-            {name}
+        {sections.map((i) => (
+          <button key={i} aria-pressed={tab === i} onClick={() => openTab(i)}>
+            {tabs[i]}
           </button>
         ))}
       </div>
       {course.members.length === 1 && (
         <p>Your partner will appear here after activating their account.</p>
       )}
+      {tab === dashboard && <Dashboard ctx={ctx} navigate={navigate} />}
       {tab === 5 && <Diagnostic ctx={ctx} go={go} />}
       {tab === 0 && <Day key={index} ctx={ctx} index={index} go={go} />}
       {tab === 1 && (
@@ -473,14 +491,14 @@ export function Board(ctx: Context) {
       {tab === 3 && (
         <Review
           ctx={ctx}
-          week={w}
+          week={reportWeek ?? w}
           pick={(v) => {
-            if (canLeave()) select(v * 7);
+            if (canLeave()) setReportWeek(v);
           }}
         />
       )}
       {tab === 4 && <Team ctx={ctx} />}
-      {tab === 6 && <Portfolio ctx={ctx} initial={w} />}
+      {tab === 6 && <Portfolio ctx={ctx} initial={sampleWeek ?? w} />}
       {tab === 7 && <Rehearsal ctx={ctx} />}
       {tab === 8 && <SkillsLab />}
       {tab === 9 && <Office {...ctx} />}

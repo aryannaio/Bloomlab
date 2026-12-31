@@ -59,6 +59,7 @@ describe('personal session navigation', () => {
       </MemoryRouter>
     );
     const view = render(page(input));
+    fireEvent.click(screen.getByRole('button', { name: 'Day plan' }));
     expect(screen.getByRole('heading', { name: weeks[0]!.days[1]![0] })).toBeInTheDocument();
     expect(screen.getByText('Shared steps left · 1')).toBeInTheDocument();
     expect(document.querySelectorAll('#cs-study')).toHaveLength(1);
@@ -90,6 +91,8 @@ describe('personal session navigation', () => {
         <Board {...ctx} course={current} />
       </MemoryRouter>,
     );
+    expect(screen.getByText(/Your review flagged a safety issue/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Day plan' }));
     expect(screen.getByText(/Correct the safety issue/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Diagnostic' }));
     expect(screen.getByRole('button', { name: 'Continue to Session 2' })).toBeInTheDocument();
