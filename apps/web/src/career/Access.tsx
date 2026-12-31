@@ -109,8 +109,8 @@ export function Access({ setup = '', linked = false }: { setup?: string; linked?
             </p>
           ) : (
             <p>
-              Moving to a new address? Finish syncing on your original device first. Work saved only
-              in that browser stays there until you sync it.
+              Moving to a new address? <Link to="/sync">Open Sync</Link> on the original site and
+              device first. Work saved only in that browser stays there until you sync it.
             </p>
           )}
         </article>
