@@ -16,6 +16,7 @@ import {
   type PushOutcome,
   type PushRequest,
   type PushResponse,
+  type SyncEntity,
   type SyncRecord,
 } from '@bloomlab/shared';
 
@@ -239,19 +240,16 @@ export async function pull(
   // One change per record: the latest op_seq wins, the record itself is always current.
   const latest = new Map<string, (typeof page)[number]>();
   for (const row of page) latest.set(`${row.entity}:${row.entity_id}`, row);
-  const byEntity = new Map<string, string[]>();
+  const byEntity = new Map<SyncEntity, string[]>();
   for (const row of latest.values()) {
     byEntity.set(row.entity, [...(byEntity.get(row.entity) ?? []), row.entity_id]);
   }
+  const records = await recordsById(db, session.learnerId, byEntity);
   const changes: PullChange[] = [];
-  for (const [entity, ids] of byEntity) {
-    if (!isSyncEntity(entity)) continue;
-    const records = await recordsById(db, entity, session.learnerId, ids);
-    for (const row of latest.values()) {
-      if (row.entity !== entity) continue;
-      const record = records.get(row.entity_id);
-      if (record) changes.push({ op_seq: row.op_seq, entity, record: rowToRecord(record) });
-    }
+  for (const row of latest.values()) {
+    const record = records.get(row.entity)?.get(row.entity_id);
+    if (record)
+      changes.push({ op_seq: row.op_seq, entity: row.entity, record: rowToRecord(record) });
   }
   changes.sort((a, b) => a.op_seq - b.op_seq);
   return { changes, cursor: page.at(-1)?.op_seq ?? cursor, more };

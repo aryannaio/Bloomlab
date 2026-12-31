@@ -5,9 +5,10 @@ import {
   type SyncRecord,
 } from '@bloomlab/shared';
 import { env } from 'cloudflare:test';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import worker from '../index';
 import { applyRecord, getRecord, operationsSince, recordsById } from './db';
+import { pull } from './handlers';
 
 const at = '2026-09-10T10:00:00.000Z';
 const record = (body: string): SyncRecord => ({
@@ -49,15 +50,53 @@ describe('learner-local primary keys (R5 DATA-001 / SYNC-007)', () => {
         deleted_at: at,
       });
       expect(await getRecord(env.DB, entity, 'forged-owner', first.id)).toBeNull();
-      expect((await recordsById(env.DB, entity, ownerB, [first.id])).get(first.id)).toEqual(
+      const ids = new Map([[entity, [first.id]]]);
+      expect((await recordsById(env.DB, ownerB, ids)).get(entity)?.get(first.id)).toEqual(
         originalB,
       );
-      expect((await recordsById(env.DB, entity, 'third-owner', [first.id])).size).toBe(0);
+      expect((await recordsById(env.DB, 'third-owner', ids)).get(entity)?.size).toBe(0);
       expect(await operationsSince(env.DB, ownerA, 0, 100)).toHaveLength(3);
       expect(await operationsSince(env.DB, ownerB, 0, 100)).toHaveLength(1);
       expect(await operationsSince(env.DB, 'third-owner', 0, 100)).toHaveLength(0);
     },
   );
+
+  it('pulls mixed records in one batch without crossing learners or reordering updates', async () => {
+    const db = env.DB;
+    const session = { learnerId: 'batch-owner', deviceId: 'device-a' };
+    await applyRecord(db, 'notes', session.learnerId, record('previous'), 1);
+    await applyRecord(db, 'skill_progress', session.learnerId, record('skill'), 1);
+    await applyRecord(db, 'notes', 'another-owner', record('private'), 1);
+    const last = await applyRecord(db, 'notes', session.learnerId, record('latest'), 2);
+    const batch = vi.spyOn(db, 'batch');
+    try {
+      const page = await pull({ cursor: 0 }, session, db);
+      expect(batch).toHaveBeenCalledTimes(1);
+      expect(page.changes.map(({ entity, record }) => [entity, record.body])).toEqual([
+        ['skill_progress', 'skill'],
+        ['notes', 'latest'],
+      ]);
+      expect(page.cursor).toBe(last);
+      expect(await pull({ cursor: last }, session, db)).toEqual({
+        changes: [],
+        cursor: last,
+        more: false,
+      });
+      expect(batch).toHaveBeenCalledTimes(1);
+    } finally {
+      batch.mockRestore();
+    }
+  });
+
+  it('reads a full 500-ID page with quoted IDs and excludes unrequested rows', async () => {
+    const owner = 'large-page';
+    const ids = Array.from({ length: 500 }, (_, i) => `note-"${i}'`);
+    const last = { ...record('last'), id: ids[499]! };
+    await applyRecord(env.DB, 'notes', owner, last, 1);
+    await applyRecord(env.DB, 'notes', owner, record('outside page'), 1);
+    const rows = await recordsById(env.DB, owner, new Map([['notes', ids]]));
+    expect([...rows.get('notes')!.keys()]).toEqual([last.id]);
+  });
 
   it('0007 preserves legacy rows, payload bytes, tombstones, indexes and cursor log in D1', async () => {
     const legacy = env.TEST_MIGRATIONS.find((migration) => migration.name.startsWith('0001_'))!;
