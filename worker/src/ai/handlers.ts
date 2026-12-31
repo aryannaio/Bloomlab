@@ -7,6 +7,7 @@ import {
   validateLearnerQuotations,
 } from '../call/grading';
 import { classify } from './classify';
+import { coachReview } from './office';
 import content from 'virtual:bloomlab-content';
 import { z } from 'zod';
 import type { AiEvaluationResponse, AiSettings } from '@bloomlab/shared';
@@ -371,15 +372,25 @@ export async function handleAi(
       } else if (request.method !== 'GET') throw new AiError('method_not_allowed', 405);
       return json(await settings(env.DB, session.learnerId));
     }
-    if (path !== '/api/ai/evaluate' && path !== '/api/ai/classify')
+    if (path !== '/api/ai/evaluate' && path !== '/api/ai/classify' && path !== '/api/ai/office')
       throw new AiError('not_found', 404);
     if (request.method !== 'POST') throw new AiError('method_not_allowed', 405);
-    if ((await settings(env.DB, session.learnerId)).mode === 'Off')
-      throw new AiError('ai_off', 403);
+    const policy = await settings(env.DB, session.learnerId);
+    if (policy.mode === 'Off') throw new AiError('ai_off', 403);
     if (!provider && !env.ANTHROPIC_API_KEY) throw new AiError('ai_not_configured');
     const raw = JSON.stringify(await boundedJson(request));
     if (new TextEncoder().encode(raw).length > 32000)
       throw new AiError('submission_too_large', 413);
+    if (path === '/api/ai/office')
+      return json(
+        await coachReview(
+          JSON.parse(raw),
+          session.learnerId,
+          env.DB,
+          policy,
+          provider ?? anthropic(env.ANTHROPIC_API_KEY!),
+        ),
+      );
     if (path === '/api/ai/classify')
       return json(
         await classify(

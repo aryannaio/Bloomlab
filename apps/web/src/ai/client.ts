@@ -4,6 +4,8 @@ import type {
   AiEvaluationResponse,
   AiMode,
   AiSettings,
+  Desk,
+  CoachReview,
 } from '@bloomlab/shared';
 import { db, type BloomlabDatabase } from '../data/db';
 import { loadWorkspace, saveWorkspace } from '../data/workspace';
@@ -81,6 +83,31 @@ export async function aiRequest<T>(
     );
   }
   return response.json() as Promise<T>;
+}
+export async function officeCoachMode() {
+  if (await isOff(db)) return 'Off';
+  const settings = await getAiSettings();
+  if (
+    settings.mode === 'Full' &&
+    settings.spent_usd + settings.reserved_usd >= 0.6 * settings.monthly_limit_usd
+  )
+    return 'Paused';
+  return settings.mode;
+}
+
+export async function reviewOfficeDraft(desk: Desk, text: string) {
+  if ((await isOff(db)) || (await loadWorkspace<AiMode>('ai.mode')) !== 'Full')
+    throw new Error('Full coaching is not enabled.');
+  const data = await aiRequest<CoachReview>('office', {
+    request_id: crypto.randomUUID(),
+    desk,
+    text,
+    consent: true,
+  });
+  const keys: (keyof CoachReview)[] = ['observation', 'question', 'revision', 'test'];
+  if (!keys.every((key) => typeof data?.[key] === 'string' && data[key].trim()))
+    throw new Error('The review was incomplete.');
+  return data;
 }
 export async function evaluateSubmission(
   request: AiEvaluationRequest,

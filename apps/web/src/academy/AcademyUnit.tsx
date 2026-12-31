@@ -254,7 +254,7 @@ export default function AcademyUnit() {
         <h1 id="unit-title" className={styles.title}>
           {unit.title}
         </h1>
-        <p className={styles.lede}>{unit.summary}</p>
+        {!unit.body_mdx.includes(unit.summary) && <p className={styles.lede}>{unit.summary}</p>}
         <Meta
           className={styles.meta}
           items={[

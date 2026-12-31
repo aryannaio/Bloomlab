@@ -12,6 +12,7 @@ import { command, lookup, nameOf, type Context, type Entry } from './course';
 import { checklist, dailyPlan } from './dailyPlan';
 import { example, formFor, draft, hints, prompts } from './officeModel';
 import styles from './Office.module.css';
+import { OfficeCoach } from './OfficeCoach';
 import scene from './office-scene.svg';
 
 const icons = [IconCampaign, IconChat, IconReceipt, IconBolt, IconRecords, IconMap];
@@ -231,6 +232,7 @@ function Sheet({ ctx, desk, shared }: SheetProps) {
         </div>
         <Output key={id} text={text} title={titles[index]!} desk={desk} brief={brief} />
       </div>
+      <OfficeCoach desk={desk} labels={form.map(([label]) => label)} fields={fields} />
     </article>
   );
 }

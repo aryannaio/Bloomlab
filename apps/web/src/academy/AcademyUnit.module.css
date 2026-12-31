@@ -1,14 +1,13 @@
 .unit {
   --bl-density: var(--bl-density-content);
-  max-width: 64rem;
+  container: academy / inline-size;
 }
 
 .masthead {
   display: grid;
-  gap: var(--bl-space-3);
-  max-width: 44rem;
-  padding-bottom: var(--bl-space-8);
-  margin-bottom: var(--bl-space-8);
+  gap: var(--bl-space-2);
+  padding-bottom: var(--bl-space-5);
+  margin-bottom: var(--bl-space-6);
   border-bottom: 1px solid var(--bl-color-border);
 }
 
@@ -30,6 +29,7 @@
 
 .lede {
   margin: 0;
+  max-width: 68ch;
   font-size: 1.1875rem;
   line-height: 1.55;
   color: var(--bl-color-text-soft);
@@ -68,12 +68,13 @@
 /* Reading layout: contents beside the measure on wide screens, above it on narrow ones. */
 .layout {
   display: grid;
-  gap: var(--bl-space-8);
+  gap: var(--bl-space-5);
   align-items: start;
 }
 
 .contents {
   display: grid;
+  min-width: 0;
   gap: var(--bl-space-2);
 }
 
@@ -96,6 +97,8 @@
 
 .contentsLink {
   display: inline-flex;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   align-items: center;
   gap: var(--bl-space-2);
   min-height: 44px;
@@ -220,10 +223,10 @@
   gap: var(--bl-space-3);
 }
 
-@media (min-width: 1024px) {
+@container academy (min-width: 48rem) {
   .layout {
-    grid-template-columns: 12rem minmax(0, 44rem);
-    gap: var(--bl-space-12);
+    grid-template-columns: clamp(18rem, 33%, 22rem) minmax(0, 44rem);
+    gap: var(--bl-space-8);
   }
 
   .contents {
@@ -237,7 +240,13 @@
   }
 
   .contentsLink {
-    min-height: 40px;
-    padding: 0 var(--bl-space-3);
+    min-height: 34px;
+    padding: 0 var(--bl-space-2);
+  }
+}
+
+@media (pointer: coarse) {
+  .contentsLink {
+    min-height: 44px;
   }
 }
