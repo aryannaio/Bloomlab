@@ -1,5 +1,12 @@
 import { HttpError, readJson } from './sync/handlers';
-import { capacity, followUp, gapAnswer, validSheet } from '@bloomlab/shared';
+import {
+  capacity,
+  followUp,
+  gapAnswer,
+  opportunity,
+  opportunityKey,
+  validSheet,
+} from '@bloomlab/shared';
 import { authenticate } from './sync/auth';
 import schedule from '../../packages/shared/src/career-schedule.json';
 
@@ -133,6 +140,14 @@ function entry(body: Input, member: Member) {
       revision,
       value: JSON.stringify({ date, mask }),
     };
+  }
+  const dealKey = opportunityKey.exec(field);
+  if (dealKey) {
+    const deal = opportunity(value);
+    const owner = dealKey[1] === 'team' ? 'team' : member.seat;
+    if (!deal || (owner !== 'team' && deal.lead !== member.seat))
+      return fail('Check the opportunity, owner and next step before saving.');
+    return { field, owner, revision, value: JSON.stringify(deal) };
   }
   const sheet = /^office-(team|mine)-([A-Za-z]+)$/.exec(field);
   if (sheet) {

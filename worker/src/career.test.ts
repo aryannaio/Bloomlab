@@ -72,6 +72,59 @@ async function access(token: string, action: string, body: Record<string, string
   return r.json<{ wrapped?: string }>();
 }
 describe('Paired Career Studio', () => {
+  it('isolates private opportunities and catches conflicting partner updates and invalid deals', async () => {
+    const a = (await learner()).session_token,
+      b = (await learner()).session_token;
+    const team = crypto.randomUUID();
+    await access(a, 'activate', await invite(team, 'A'));
+    await access(b, 'activate', await invite(team, 'B'));
+    const mine = 'opportunity-mine-' + crypto.randomUUID();
+    const shared = 'opportunity-team-' + crypto.randomUUID();
+    const value = {
+      label: 'Example',
+      problem: 'Broken link',
+      date: start,
+      lead: 'A',
+      stage: 'Discovery',
+      amount: 450.75,
+      offer: 'Booking check',
+      action: 'Confirm test window',
+      response: 'Interested',
+      note: '',
+    };
+    for (const invalid of [
+      { stage: 'not a stage' },
+      { date: '2027-02-29' },
+      { amount: -2 },
+      { amount: 3.123 },
+      { response: 'Accepted' },
+      { offer: '' },
+      { lead: 'B' },
+      { action: '  ' },
+      { label: 'a'.repeat(71) },
+    ])
+      await post(a, 'set', { field: mine, value: { ...value, ...invalid }, revision: 0 }, 400);
+    await post(a, 'set', { field: 'opportunity-team-123', value, revision: 0 }, 400);
+    await post(a, 'set', {
+      field: mine,
+      owner: 'team',
+      value: { ...value, secret: 'discard' },
+      revision: 0,
+    });
+    await post(a, 'set', { field: shared, value, revision: 0 });
+    expect((await post(b, 'read')).entries).toEqual([
+      { field: shared, owner: 'team', value, revision: 1 },
+    ]);
+    const updated = { ...value, lead: 'B', stage: 'Won', response: 'Accepted' };
+    await post(b, 'set', { field: shared, value: updated, revision: 1 });
+    await post(a, 'set', { field: shared, value, revision: 1 }, 409);
+    expect((await post(a, 'read')).entries).toEqual(
+      expect.arrayContaining([
+        { field: mine, owner: 'A', value, revision: 1 },
+        { field: shared, owner: 'team', value: updated, revision: 2 },
+      ]),
+    );
+  });
   it('keeps gap practice private and rejects invalid case numbers and stale changes', async () => {
     const a = (await learner()).session_token,
       b = (await learner()).session_token;
