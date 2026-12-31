@@ -1,5 +1,5 @@
 import { Office } from './Office';
-import { SkillsLab } from './SkillsLab';
+import { SkillsWorkspace } from './SkillsLab';
 import { ProjectShelf, Trail } from './Trail';
 import { FieldLab } from './FieldLab';
 import { Portfolio } from './Portfolio';
@@ -500,7 +500,7 @@ export function Board(ctx: Context) {
       {tab === 4 && <Team ctx={ctx} />}
       {tab === 6 && <Portfolio ctx={ctx} initial={sampleWeek ?? w} />}
       {tab === 7 && <Rehearsal ctx={ctx} />}
-      {tab === 8 && <SkillsLab />}
+      {tab === 8 && <SkillsWorkspace ctx={ctx} />}
       {tab === 9 && <Office {...ctx} />}
     </>
   );

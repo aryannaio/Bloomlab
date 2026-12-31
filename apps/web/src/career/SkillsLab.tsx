@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { content, featureGuide } from '../content/bundle';
+import type { Context } from './course';
+import { GapLab } from './GapLab';
 import styles from './SkillsLab.module.css';
 
 const cases = content.exercises.filter((e) => e.case_file);
@@ -209,6 +211,26 @@ function CaseList() {
     </article>
   );
 }
+export function SkillsWorkspace({ ctx }: { ctx: Context }) {
+  const [practising, open] = useState(false);
+  return (
+    <>
+      {practising && <GapLab ctx={ctx} close={() => open(false)} />}
+      <div hidden={practising}>
+        <section className="cs-banner">
+          <small>Gap analysis · Three practice cases</small>
+          <h2>Find where the customer gets stuck</h2>
+          <p>Inspect a fictional client’s records, count who needs help and explain a safe fix.</p>
+          <button className="cs-main" onClick={() => open(true)}>
+            Open gap analysis
+          </button>
+        </section>
+        <SkillsLab />
+      </div>
+    </>
+  );
+}
+
 export function SkillsLab() {
   return (
     <div className="cs-pair">
