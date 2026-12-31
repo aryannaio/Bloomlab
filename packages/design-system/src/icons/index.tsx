@@ -168,6 +168,19 @@ export const IconRecords = (p: IconProps) => (
   </Icon>
 );
 
+export const IconBriefcase = (p: IconProps) => (
+  <Icon {...p}>
+    <rect x="3" y="7" width="18" height="13" rx="2" />
+    <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12a28 28 0 0 0 18 0M12 13v2" />
+  </Icon>
+);
+export const IconClients = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="9" cy="8" r="3.5" />
+    <path d="M2.5 20v-1a6.5 5 0 0 1 13 0v1M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5q3.5 1 3.5 5" />
+  </Icon>
+);
+
 export const IconMap = (p: IconProps) => (
   <Icon {...p}>
     <path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z" />

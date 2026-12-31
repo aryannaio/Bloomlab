@@ -369,7 +369,7 @@ describe('two sidebar sizes share one active offset (DES-009, D-202)', () => {
     const tokens = read(join(ROOT, 'packages', 'design-system', 'src', 'tokens.css'));
     for (const [state, min, max] of [
       ['expanded', 200, 200],
-      ['collapsed', 76, 76],
+      ['collapsed', 64, 64],
     ] as const) {
       const match = tokens.match(new RegExp(`--bl-size-sidebar-${state}:\\s*(\\d+)px`));
       expect(match).not.toBeNull();

@@ -195,7 +195,7 @@ try {
             await page.evaluate(
               `document.querySelectorAll('[data-testid="rail-destinations"] a').forEach(a=>a.style.flexDirection='column')`,
             );
-          if (process.env.NAV_COMPOSITION_NEGATIVE === 'hidden-label' && mode === 'collapsed')
+          if (process.env.NAV_COMPOSITION_NEGATIVE === 'hidden-label' && mode === 'expanded')
             await page.evaluate(
               `document.querySelectorAll('[data-testid="rail-destinations"] a [class*="label"]').forEach(l=>l.style.display='none')`,
             );
@@ -205,7 +205,7 @@ try {
           if (HEAD) check('browserHead', initial.build === HEAD);
           check(
             'widthAndOffset',
-            initial.railWidth === (mode === 'expanded' ? 200 : 76) &&
+            initial.railWidth === (mode === 'expanded' ? 200 : 64) &&
               initial.token === initial.railWidth &&
               initial.offset === initial.railWidth &&
               initial.mainLeft >= initial.railWidth,
@@ -225,7 +225,7 @@ try {
               check(`${composition.name}: ${criterion}`, passed);
           check(
             'labelComposition',
-            initial.labels.every((l) => l.fits && l.visible),
+            initial.labels.every((l) => l.fits && l.visible === (mode === 'expanded')),
           );
           check(
             'noHorizontalOverflow',
@@ -385,6 +385,12 @@ try {
               forward.every((f) => f.visible && f.focus),
           );
           if (mode === 'collapsed') {
+            check(
+              'eachIconHasItsOwnShape',
+              (await page.evaluate(
+                `new Set([...document.querySelectorAll('[data-testid="rail-destinations"] a svg')].map(icon => icon.innerHTML)).size`,
+              )) === initial.hrefs.length,
+            );
             await sleep(150);
             check(
               'bottomFocusTooltip',

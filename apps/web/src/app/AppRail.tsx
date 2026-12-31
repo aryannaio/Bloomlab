@@ -3,11 +3,14 @@ import { NavLink, useLocation } from 'react-router';
 
 import {
   IconBolt,
+  IconBook,
+  IconBriefcase,
   IconChevronLeft,
   IconChevronRight,
   IconCalendar,
   IconCampaign,
   IconChat,
+  IconClients,
   IconIncident,
   IconFunnel,
   IconHome,
@@ -31,7 +34,6 @@ import styles from './AppRail.module.css';
 interface Area {
   to: string;
   label: string;
-  compactLabel?: string;
   icon: (props: IconProps) => React.JSX.Element;
   end?: boolean;
 }
@@ -41,7 +43,7 @@ interface Area {
 const AREAS: Area[] = [
   { to: '/', label: 'Home', icon: IconHome, end: true },
   { to: '/campaign', label: 'Campaign', icon: IconCampaign },
-  { to: '/career', label: 'Career Studio', compactLabel: 'Career', icon: IconCalendar },
+  { to: '/career', label: 'Career Studio', icon: IconBriefcase },
   { to: '/skills', label: 'Skill Map', icon: IconMap },
   { to: '/search', label: 'Search', icon: IconSearch },
   { to: '/workflow', label: 'Workflow', icon: IconBolt },
@@ -52,8 +54,8 @@ const AREAS: Area[] = [
   { to: '/reporting', label: 'Reporting', icon: IconReport },
   { to: '/payments', label: 'Payments', icon: IconReceipt },
   { to: '/incident', label: 'Incidents', icon: IconIncident },
-  { to: '/clients', label: 'Clients', icon: IconRecords },
-  { to: '/portfolio', label: 'Portfolio', icon: IconRecords },
+  { to: '/clients', label: 'Clients', icon: IconClients },
+  { to: '/portfolio', label: 'Portfolio', icon: IconBook },
   { to: '/playground', label: 'Playground', icon: IconSandbox },
 ];
 
@@ -91,9 +93,7 @@ function Item({
           <span className={styles.glyph} aria-hidden="true">
             <Icon size={20} />
           </span>
-          <span className={styles.label}>
-            {collapsed ? (area.compactLabel ?? area.label) : area.label}
-          </span>
+          <span className={styles.label}>{area.label}</span>
         </NavLink>
       </NavigationHint>
     </li>

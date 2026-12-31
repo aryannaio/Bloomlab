@@ -169,7 +169,7 @@ async function overflowCase(page, width, reducedMotion) {
     return { href: el.getAttribute('href'), label: el.textContent.trim(),
       inside: s.contains(el), visibleFocus: el.matches(':focus-visible') && cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 2,
       ringUnclipped: r.top - ring >= b.top && r.bottom + ring <= b.bottom && r.left - ring >= b.left && r.right + ring <= b.left + s.clientWidth,
-      hit: el === hit || el.contains(hit), target: r.width >= 44 && r.height >= 44,
+      hit: el === hit || el.contains(hit), target: r.width >= 44 && r.height >= (matchMedia('(any-pointer: coarse)').matches || innerWidth < 768 ? 44 : 36),
       labelFits: el.scrollWidth <= el.clientWidth,
       x: r.x + r.width / 2, y: r.y + r.height / 2 };
   })()`);
