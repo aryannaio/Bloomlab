@@ -1,6 +1,12 @@
 export const deskNames = ['Offer', 'Sales', 'Pricing', 'Delivery', 'Portfolio', 'Mentor'] as const;
 export type Desk = (typeof deskNames)[number];
 export type OfficeSheet = { fields: string[] };
+export interface CoachReview {
+  observation: string;
+  question: string;
+  revision: string;
+  test: string;
+}
 const counts: Record<Desk, number> = {
   Offer: 5,
   Sales: 4,

@@ -96,8 +96,16 @@ beforeEach(async () => {
 });
 
 describe('Academy unit rendering (CUR-036, DES-020)', () => {
+  it('shows the full opening once when the summary is a clipped excerpt', async () => {
+    renderAt('/academy/LU-customer-path');
+    await screen.findByRole('heading', { level: 2, name: 'A path is a sequence of decisions' });
+    expect(screen.getAllByText(/A funnel earns its place/)).toHaveLength(1);
+    expect(screen.getByText(/A funnel earns its place/)).toHaveTextContent('a reachable number');
+  });
+
   it('renders the compiled MDX as typography-led sections with a contents list', async () => {
     await openUnit();
+    expect(screen.getByText(unit.summary)).toBeVisible();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     const sections = screen
       .getAllByRole('heading', { level: 2 })
