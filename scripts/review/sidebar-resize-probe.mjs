@@ -60,7 +60,7 @@ const state = () =>
   page.evaluate(
     `(()=>{const f=document.querySelector('[data-sidebar]'),n=document.querySelector('nav[aria-label="Primary"]'),h=document.querySelector('[data-testid="sidebar-resizer"]'),main=document.querySelector('main');const rect=e=>{const b=e.getBoundingClientRect(),cs=getComputedStyle(e);return{left:b.left,right:b.right,top:b.top,bottom:b.bottom,width:b.width,height:b.height,cx:b.x+b.width/2,cy:b.y+b.height/2,boxes:e.getClientRects().length,visible:cs.visibility==='visible'&&Number(cs.opacity)>0&&b.width>0&&b.height>0}};return{build:f.dataset.buildId,mode:f.dataset.sidebar,width:n.getBoundingClientRect().width,offset:parseFloat(getComputedStyle(f).paddingLeft),mainLeft:main.getBoundingClientRect().left,overflow:document.documentElement.scrollWidth>innerWidth,stored:localStorage.getItem('bloomlab.sidebar.width.v1'),handle:h?{...rect(h),min:+h.getAttribute('aria-valuemin'),max:+h.getAttribute('aria-valuemax'),now:+h.getAttribute('aria-valuenow'),orientation:h.getAttribute('aria-orientation'),name:h.getAttribute('aria-label'),controls:document.getElementById(h.getAttribute('aria-controls'))===n}:null,links:[...document.querySelectorAll('[data-testid="rail-destinations"] a')].map(a=>{const label=a.querySelector('[class*="label"]');return{name:a.getAttribute('aria-label'),row:rect(a),icon:rect(a.querySelector('svg')),glyph:rect(a.querySelector('[class*="glyph"]')),label:rect(label),gap:parseFloat(getComputedStyle(a).gap),labelFontSize:parseFloat(getComputedStyle(label).fontSize),fullLabelFits:label.scrollWidth<=label.clientWidth+1}})}})()`,
   );
-const layout = async (name, width) => {
+const layout = async (name, width, touch = false) => {
   const s = await state();
   report.layouts.push({ name, ...s });
   check(
@@ -80,7 +80,8 @@ const layout = async (name, width) => {
     s.links.length >= (HEAD ? 17 : 15) &&
       s.links.every(
         (l) =>
-          Object.values(sidebarCompositionChecks(l, 'expanded')).every(Boolean) && l.fullLabelFits,
+          Object.values(sidebarCompositionChecks(l, 'expanded', touch)).every(Boolean) &&
+          l.fullLabelFits,
       ),
   );
   if (HEAD) check(name + ': exact browser head', s.build === HEAD);
@@ -182,13 +183,13 @@ try {
   let s = await state();
   check(
     'collapsed fixed and cannot resize',
-    s.width === 76 &&
-      s.offset === 76 &&
+    s.width === 64 &&
+      s.offset === 64 &&
       !s.handle &&
       s.links.every((l) => Object.values(sidebarCompositionChecks(l, 'collapsed')).every(Boolean)),
   );
   await reset();
-  check('collapsed reload', (await state()).width === 76);
+  check('collapsed reload', (await state()).width === 64);
   await click('[data-testid="rail-toggle"]');
   await layout('expand restores chosen width', 240);
   // Deliberate corrupted preference fixtures only; no learner progress is touched.
@@ -292,6 +293,12 @@ try {
     clickCount: 1,
   });
   await setViewport(page, 768, 600, { mobile: true });
+  check(
+    'tablet keeps full tap targets',
+    (await state()).links.every((link) =>
+      Object.values(sidebarCompositionChecks(link, 'expanded', true)).every(Boolean),
+    ),
+  );
   const touch = await box('[data-testid="sidebar-resizer"]');
   for (const cancel of [true, false]) {
     await page.send('Input.dispatchTouchEvent', {
@@ -312,6 +319,7 @@ try {
     await layout(
       cancel ? 'touch cancellation restores saved width' : 'touch release commits width',
       cancel ? 200 : 216,
+      true,
     );
     check(
       'touch preference commits only on completion',
