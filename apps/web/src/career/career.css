@@ -1,4 +1,5 @@
 .career {
+  container: career / inline-size;
   color: var(--bl-color-text);
   max-width: 1120px;
   margin: 28px auto 0;
@@ -481,13 +482,12 @@
   clear: both;
 }
 .career .cs-tabs {
-  display: grid;
+  display: flex;
   gap: 5px;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
 }
 .career .cs-tabs button {
-  padding: 8px 3px;
-  height: 100%;
+  flex: 1 0 auto;
+  padding: 8px;
 }
 .career .cs-prompt,
 .career .cs-dialog {
@@ -633,9 +633,6 @@
   max-width: 760px;
 }
 @media (max-width: 1100px) {
-  .career .cs-tabs {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
   .career .cs-map-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -677,7 +674,7 @@
 .career .cs-section-select {
   display: none;
 }
-@media (max-width: 700px) {
+@container career (max-width: 1020px) {
   .career .cs-tabs {
     display: none;
   }

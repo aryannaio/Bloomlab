@@ -8,7 +8,8 @@ import {
   IconRecords,
   IconMap,
 } from '@bloomlab/design-system';
-import { command, lookup, nameOf, today, type Context, type Entry } from './course';
+import { command, lookup, nameOf, type Context, type Entry } from './course';
+import { checklist, dailyPlan } from './dailyPlan';
 import { example, formFor, draft, hints, prompts } from './officeModel';
 import styles from './Office.module.css';
 import scene from './office-scene.svg';
@@ -33,35 +34,33 @@ const titles = [
 
 function Today({ ctx, shared }: { ctx: Context; shared: boolean }) {
   const s = example(shared, ctx.course.seat);
-  const tasks = [
-    s.first,
-    'Prepare a question for a potential buyer or employer.',
-    s.demo,
-    s.proof,
-    'Review the evidence and pick your next action.',
-  ];
-  const field = 'office-day-' + (shared ? 'team' : 'mine');
-  const entry = lookup(ctx.course, field, shared ? 'team' : ctx.course.seat);
-  const day = today();
-  const mask =
-    typeof entry?.value === 'object' && entry.value.date === day ? Number(entry.value.mask) : 0;
-  const count = tasks.filter((_, i) => mask & (1 << i)).length;
+  const tasks = shared
+    ? [
+        s.first,
+        'Prepare a question for a potential buyer or employer.',
+        s.demo,
+        s.proof,
+        'Review the evidence and pick your next action.',
+      ].map((text, slot) => ({ text, slot }))
+    : dailyPlan(ctx.course).moves;
+  const { field, entry, date, mask } = checklist(ctx.course, shared);
+  const count = tasks.filter(({ slot }) => mask & (1 << slot)).length;
   return (
     <article className={styles.plan} data-review-private>
       <small>{shared ? 'Shared checklist' : 'Private checklist'} · Philippine time</small>
       <h3>Today’s plan · {count} of 5</h3>
       <progress aria-label="Today’s progress" max={5} value={count} />
-      {tasks.map((task, i) => (
-        <label className="cs-check" key={task}>
+      {tasks.map(({ text, slot }) => (
+        <label className="cs-check" key={slot}>
           <input
             type="checkbox"
             disabled={ctx.busy}
-            checked={!!(mask & (1 << i))}
+            checked={!!(mask & (1 << slot))}
             onChange={() =>
-              void ctx.update(command(field, { date: today(), mask: mask ^ (1 << i) }, entry))
+              void ctx.update(command(field, { date, mask: mask ^ (1 << slot) }, entry))
             }
           />
-          {task}
+          {text}
         </label>
       ))}
     </article>

@@ -1,0 +1,308 @@
+.dashboard {
+  container-type: inline-size;
+  --accent: #5136ad;
+  --edge: #dedfec;
+  --pad: clamp(16px, 2.3cqi, 26px);
+  --muted: #554f6b;
+}
+.dashboard header,
+.row,
+.amount {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+}
+.dashboard header {
+  margin: 18px 0;
+  padding: var(--pad);
+  border: 1px solid #d0ccf9;
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 64% 145%, #ffb5e7, transparent 42%),
+    radial-gradient(ellipse at 76% -20%, #98d5ff, transparent 58%),
+    linear-gradient(117deg, #f3f0ff, #cdc6ff 65%, #e5e8ff);
+}
+.dashboard header > div:last-child {
+  display: grid;
+  gap: 5px;
+  font-size: 14px;
+}
+.dashboard header h2 {
+  font-size: clamp(28px, 4cqi, 44px);
+  margin: 0;
+}
+.dashboard header small {
+  margin-bottom: 6px;
+  color: #45317b;
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  margin-bottom: 18px;
+}
+.card,
+.moneyCard,
+.contact,
+.pair {
+  border-radius: 22px;
+  border: 1px solid var(--edge);
+  background: var(--bl-color-snow);
+  min-width: 0;
+  padding: var(--pad);
+}
+.side {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.moneyCard {
+  padding: 0;
+  overflow: hidden;
+}
+.dashboard .row h2,
+.dashboard h3 {
+  margin: 0;
+  font-size: clamp(20px, 2.3cqi, 25px);
+}
+.dashboard p {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 8px 0 12px;
+}
+.dashboard p:last-child,
+.dashboard :global(.cs-row):last-child {
+  margin-bottom: 0;
+}
+.dashboard .row b {
+  color: var(--accent);
+}
+.steps {
+  display: flex;
+  gap: 5px;
+  margin: 14px 0;
+}
+.steps i {
+  height: 6px;
+  border-radius: 6px;
+  flex: 1;
+  background: #e6e6f2;
+}
+.steps i[data-done='true'] {
+  background: var(--accent);
+}
+.move {
+  border-top: 1px solid var(--edge);
+  padding: 8px 0;
+}
+.move[data-first='true'] {
+  border: 1px solid #cdc3ff;
+  border-radius: 15px;
+  background: #f5f3ff;
+  padding: 9px 12px;
+  margin: 10px -12px;
+}
+.move[data-first='true'] + .move {
+  border-top: 0;
+}
+.dashboard .move label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 0;
+  min-height: 44px;
+  cursor: pointer;
+}
+.move label span {
+  flex: 1;
+  font-weight: 700;
+}
+.dashboard .move input {
+  margin: 0;
+  flex: none;
+  width: 21px;
+  height: 21px;
+  min-height: 0;
+  accent-color: var(--accent);
+}
+.move input:checked + span {
+  color: var(--muted);
+  font-weight: 500;
+}
+.move label svg {
+  flex: none;
+  color: var(--accent);
+}
+.move > div {
+  margin-left: 33px;
+}
+.dashboard .move p {
+  margin: 0 0 5px;
+}
+.dashboard .move button,
+.dashboard .income button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.dashboard .move button {
+  color: var(--accent);
+  border-color: transparent;
+  background: transparent;
+  padding: 6px 0;
+}
+.dashboard .move button:hover {
+  text-decoration: underline;
+  box-shadow: none;
+}
+.dashboard .move[data-first='true'] button {
+  background: var(--bl-color-ink);
+  color: white;
+  padding: 8px 14px;
+  margin: 5px 0;
+}
+.dashboard .move[data-first='true'] button:hover {
+  background: #412f80;
+}
+.income {
+  padding: var(--pad);
+  color: white;
+  background: radial-gradient(ellipse at top right, #533e9a, transparent 75%), #1d183a;
+}
+.income .row span,
+.amount span {
+  font-size: 14px;
+  color: #e1dafa;
+}
+.amount {
+  margin: 16px 0 5px;
+}
+.amount b {
+  display: block;
+  font: 700 clamp(25px, 3.2cqi, 39px)/1.2 var(--bl-font-display);
+  letter-spacing: -0.04em;
+  margin-bottom: 4px;
+}
+.ring {
+  display: grid;
+  place-items: center;
+  width: clamp(72px, 9cqi, 100px);
+}
+.ring > * {
+  grid-area: 1/1;
+}
+.ring svg {
+  width: 100%;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke: #ffffff30;
+  stroke-width: 10;
+}
+.ring circle + circle {
+  stroke: #9bddff;
+}
+.dashboard .income p {
+  color: #f3efff;
+}
+.dashboard .income button {
+  color: var(--bl-color-ink);
+  background: var(--bl-color-snow);
+}
+.dashboard .income button:hover {
+  background: #e5e1ff;
+}
+.receipts {
+  padding: var(--pad);
+  border-bottom: 1px solid var(--edge);
+}
+.capacity {
+  padding: var(--pad);
+}
+.dashboard form label {
+  font-size: 14px;
+}
+.forecast {
+  padding: 14px;
+  border-radius: 12px;
+  background: #f0edff;
+  margin: 12px 0;
+}
+.contact strong {
+  display: block;
+  color: var(--accent);
+  margin-top: 12px;
+}
+.pair .row {
+  margin-top: 12px;
+  font-size: 14px;
+}
+.dashboard .pair progress {
+  width: 100%;
+  accent-color: var(--accent);
+  height: 10px;
+  margin: 4px 0;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 7px;
+  margin: 14px 0;
+}
+.metrics > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  background: var(--bl-color-mist);
+  padding: 12px;
+  border-radius: 12px;
+}
+.metrics > div:nth-child(5) {
+  background: #dff3ff;
+}
+.metrics dt {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 14px;
+}
+.metrics dd {
+  font: 700 24px/1.2 var(--bl-font-display);
+  margin: 0;
+}
+@container (max-width:850px) {
+  .metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container (max-width:720px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dashboard header {
+    gap: 14px;
+  }
+  .move > div {
+    margin-left: 0;
+  }
+}
+@container (max-width:430px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dashboard .move label {
+    gap: 8px;
+  }
+  .move label svg {
+    display: none;
+  }
+  .move[data-first='true'] {
+    margin-inline: -6px;
+    padding-inline: 8px;
+  }
+}

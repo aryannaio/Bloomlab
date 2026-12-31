@@ -1,17 +1,7 @@
 import { QuotePractice } from './QuotePractice';
 import { useState } from 'react';
-import {
-  command,
-  lookup,
-  money,
-  monthOf,
-  monthStarts,
-  months,
-  weeks,
-  stamp,
-  type Context,
-  type Entry,
-} from './course';
+import { command, lookup, money, months, weeks, stamp, type Context, type Entry } from './course';
+import { measures, personalTarget, results } from './businessResults';
 
 export function EntryField({
   ctx,
@@ -84,16 +74,7 @@ export function EntryField({
   );
 }
 
-const personalTarget = 2500;
 const sampleFees = { review: 350, checkout: 997, course: 2500, group: 4000 };
-const measures = [
-  'Approaches',
-  'Useful replies',
-  'Calls held',
-  'Proposals',
-  'Paid starts',
-  'Sales hours',
-];
 export function Review({
   ctx,
   week,
@@ -103,32 +84,7 @@ export function Review({
   week: number;
   pick: (w: number) => void;
 }) {
-  const m = monthOf(week),
-    first = monthStarts[m]!,
-    end = monthStarts[m + 1]!;
-  const pay = (i: number) => Number(lookup(ctx.course, 'income-' + m + '-' + i)?.value ?? 0);
-  const sum = pay(0) + pay(1);
-  const totals = measures.map((_, i) =>
-    weeks
-      .slice(first, end)
-      .reduce(
-        (n, __, j) =>
-          n + Number(lookup(ctx.course, 'activity-' + (first + j) + '-' + i, 'team')?.value ?? 0),
-        0,
-      ),
-  );
-  const [reach, replies, calls, quotes, wins] = totals;
-  const tip = wins
-    ? 'Compare delivery hours with your estimate and ask what recurs next month.'
-    : quotes
-      ? 'Check the decision date. Ask what is holding up the decision.'
-      : calls
-        ? 'Check budget, authority and timing before proposing a scope.'
-        : replies
-          ? 'Ask for a recent example. Offer a short call or an email exchange.'
-          : Number(reach) >= 10
-            ? 'Review your target buyers before sending more messages. Change one question and test again.'
-            : 'Ask past buyers about their next round and approach complementary partners.';
+  const { m, first, end, sum, totals, tip } = results(ctx.course, week);
   return (
     <div className="cs-columns">
       <article>

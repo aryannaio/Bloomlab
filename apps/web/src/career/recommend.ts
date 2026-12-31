@@ -11,7 +11,7 @@ const goals = [
   'Give your partner a decision and one next step.',
 ];
 const scores = ['Diagnosis', 'Evidence', 'Safe testing', 'Scope', 'Communication'];
-type Suggestion = { day: number; why: string; task: string };
+type Suggestion = { day: number; why: string; task: string; correction?: boolean };
 export function recommend(course: Course): Suggestion {
   const checks = Array.from({ length: 20 }, (_, i) => ({
     day: Math.floor(i / 5) * 7 + (i % 5),
@@ -22,6 +22,7 @@ export function recommend(course: Course): Suggestion {
   if (unsafe)
     return {
       day: unsafe.day,
+      correction: true,
       why: 'Your review flagged a safety issue.',
       task: 'Correct the risk with fictional data. Repeat the check and revise your self-review.',
     };
@@ -35,6 +36,7 @@ export function recommend(course: Course): Suggestion {
   if (critical !== undefined && critical >= 0)
     return {
       day: reviewSession[critical]!,
+      correction: true,
       why: 'Safety flag in ' + tracks[critical]?.toLowerCase() + '.',
       task: 'Explain why the risky choice fails, then run the practice case and record a safe correction.',
     };
@@ -45,6 +47,7 @@ export function recommend(course: Course): Suggestion {
   if (failed >= 0)
     return {
       day: (failed + 4) * 7,
+      correction: true,
       why: 'Your saved case needs another look.',
       task: labs[failed]!.title + ' Trace the first mismatch and save a corrected decision.',
     };
@@ -56,6 +59,7 @@ export function recommend(course: Course): Suggestion {
     const i = marks.indexOf(Math.min(...marks));
     return {
       day: weak.day,
+      correction: true,
       why: scores[i] + ' was a low score in your self-review.',
       task: goals[i] + ' Retest and update your rating.',
     };
@@ -68,6 +72,7 @@ export function recommend(course: Course): Suggestion {
     if (focus)
       return {
         day: reviewSession[focus.i]!,
+        correction: true,
         why: tracks[focus.i] + ' needs practice based on your latest diagnostic.',
         task: result.items[focus.i]!.why,
       };

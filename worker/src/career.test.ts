@@ -72,6 +72,37 @@ async function access(token: string, action: string, body: Record<string, string
   return r.json<{ wrapped?: string }>();
 }
 describe('Paired Career Studio', () => {
+  it('keeps capacity and follow-ups private per account and rejects invalid or stale plans', async () => {
+    const a = (await learner()).session_token,
+      b = (await learner()).session_token;
+    const team = crypto.randomUUID();
+    await access(a, 'activate', await invite(team, 'A'));
+    await access(b, 'activate', await invite(team, 'B'));
+    const budget = { available: 40, effort: 8, share: 600 };
+    const follow = { date: '2027-01-04', action: 'Check in with buyer A' };
+    const set = (field: string, value: unknown, status = 200) =>
+      post(a, 'set', { field, value, revision: 0, owner: 'team' }, status);
+    await set('capacity-0', { ...budget, effort: 0 }, 400);
+    await set('capacity-0', { ...budget, share: -10 }, 400);
+    await set('capacity-0', { ...budget, available: 999 }, 400);
+    await set('capacity-6', budget, 400);
+    await set('next-followup', { ...follow, date: '2027-02-29' }, 400);
+    await set('next-followup', { ...follow, action: ' ' }, 400);
+    await set('capacity-0', { ...budget, extra: 'ignored' });
+    await set('next-followup', follow);
+    await set('capacity-0', budget, 409);
+    await set('next-followup', follow, 409);
+    expect((await post(b, 'read')).entries).toEqual([]);
+    await post(b, 'set', { field: 'capacity-0', revision: 0, value: { ...budget, available: 0 } });
+    expect((await post(a, 'read')).entries).toEqual(
+      expect.arrayContaining([
+        { owner: 'A', field: 'capacity-0', revision: 1, value: budget },
+        { owner: 'A', field: 'next-followup', revision: 1, value: follow },
+      ]),
+    );
+    await post(a, 'set', { field: 'next-followup', revision: 1, value: { date: '', action: '' } });
+    expect(JSON.stringify(await post(a, 'read'))).not.toContain(follow.action);
+  });
   it('requires a reserved email, correct proof and a fresh one-time setup link', async () => {
     const a = (await learner()).session_token,
       b = (await learner()).session_token,
