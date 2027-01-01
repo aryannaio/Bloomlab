@@ -1,4 +1,10 @@
-import { coachingPlan, finishedDeal, type CoachingPlan, type Desk } from '@bloomlab/shared';
+import {
+  coachingPlan,
+  finishedDeal,
+  type CoachingPlan,
+  type Measurement,
+  type Desk,
+} from '@bloomlab/shared';
 import { lookup, today, type Course } from './course';
 import { dailyPlan, type Move } from './dailyPlan';
 import { due, pipelineRows, offerTests } from './pipelineModel';
@@ -207,4 +213,18 @@ export function coaching(course: Course, team: boolean, plan: CoachingPlan) {
     Pricing: pricing,
     'Weekly review': review,
   };
+}
+
+export function resultLine({ measure, before, after }: Measurement) {
+  const delta = after - before;
+  return (
+    measure +
+    ' · ' +
+    before +
+    ' → ' +
+    after +
+    ' (' +
+    (delta === 0 ? 'no change' : Math.abs(delta) + (delta > 0 ? ' more' : ' fewer')) +
+    ')'
+  );
 }

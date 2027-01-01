@@ -203,12 +203,32 @@ describe('Paired Career Studio', () => {
       { decisions: 'd'.repeat(301) },
       { action: 'x'.repeat(451) },
       { history: [null] },
+      ...[
+        { measure: 'Invalid', before: 0, after: 1 },
+        { measure: 'Useful replies', before: 0, after: -1 },
+        { measure: 'Useful replies', before: 0.5, after: 1 },
+        { measure: 'Paid starts', before: 1, after: 0, extra: true },
+      ].map((measurement) => ({
+        history: [
+          { action: 'Test', date: value.date, lead: 'A', outcome: 'Measured', measurement },
+        ],
+      })),
       { history: [{ action: 'x', date: value.date, lead: 'B', outcome: 'x' }] },
       { privateData: 'no' },
     ]) {
       await post(a, 'set', { field, revision: 0, value: { ...value, ...patch } }, 400);
     }
     await post(a, 'set', { field, revision: 0, owner: 'team', value });
+    const measurement = { measure: 'Minutes per task', before: 14, after: 0 };
+    const reflection = {
+      action: value.action,
+      date: value.date,
+      lead: 'A',
+      outcome: 'Timed',
+      measurement,
+    };
+    await post(a, 'set', { field, revision: 1, value: { ...value, history: [reflection] } });
+    expect((await post(a, 'read')).entries[0]).toMatchObject({ value: { history: [reflection] } });
     expect((await post(b, 'read')).entries).toEqual([]);
     await post(a, 'set', {
       field: 'bloomi-team',

@@ -11,14 +11,74 @@ const goals = [
   'Give your partner a decision and one next step.',
 ];
 const scores = ['Diagnosis', 'Evidence', 'Safe testing', 'Scope', 'Communication'];
+const drills = [
+  [
+    'Trace a missing receipt. Did checkout fail, or did the email fail?',
+    'Watch one mobile booking. Did the person miss the button or get stuck after tapping it?',
+  ],
+  [
+    'Match one test order to its access record by ID.',
+    'Show which step changed in two phone screenshots. Leave sales claims out.',
+  ],
+  [
+    'Repeat a test order. Stop if access or a receipt is sent twice.',
+    'Try a failed payment on a test page. Stop if it shows success.',
+  ],
+  [
+    'Separate checkout testing from ongoing support. Name who approves launch.',
+    'Separate page edits from new copy. Name who approves another round.',
+  ],
+  [
+    'Write a two-line handoff with the failed step and who checks it next.',
+    'Give your partner one mobile change to make and a way to check it.',
+  ],
+] as const;
+
+export function practiceRecord(course: Course) {
+  const rows = Array.from({ length: 20 }, (_, i) => {
+    const review = lookup(course, 'review-' + i)?.value as
+      { marks: number[]; blocked: boolean } | undefined;
+    if (!review) return;
+    return {
+      session: i + 1,
+      day: Math.floor(i / 5) * 7 + (i % 5),
+      ...review,
+      total: review.marks.reduce((a, b) => a + b, 0),
+    };
+  }).filter((row) => row !== undefined);
+  const last = rows.at(-1);
+  const previous = rows.at(-2);
+  if (!last || !previous) return { rows };
+  const gap = scores
+    .map((label, i) => ({ label, i, now: last.marks[i]!, prior: previous.marks[i]! }))
+    .filter(({ now, prior }) => now < 2 && prior < 2)
+    .sort((a, b) => a.now - b.now || a.prior - b.prior)[0];
+  if (!gap) return { rows };
+  return {
+    rows,
+    repeat: {
+      day: last.day,
+      correction: true,
+      why:
+        gap.label +
+        ' needs practice in sessions ' +
+        previous.session +
+        ' and ' +
+        last.session +
+        '.',
+      task:
+        drills[gap.i]![course.seat === 'A' ? 0 : 1] +
+        ' ' +
+        goals[gap.i] +
+        ' Retest your session and update your rating.',
+    },
+  };
+}
+
 type Suggestion = { day: number; why: string; task: string; correction?: boolean };
 export function recommend(course: Course): Suggestion {
-  const checks = Array.from({ length: 20 }, (_, i) => ({
-    day: Math.floor(i / 5) * 7 + (i % 5),
-    review: lookup(course, 'review-' + i)?.value as
-      { marks: number[]; blocked: boolean } | undefined,
-  }));
-  const unsafe = checks.find((c) => c.review?.blocked);
+  const { rows, repeat } = practiceRecord(course);
+  const unsafe = rows.find((row) => row.blocked);
   if (unsafe)
     return {
       day: unsafe.day,
@@ -51,11 +111,10 @@ export function recommend(course: Course): Suggestion {
       why: 'Your saved case needs another look.',
       task: labs[failed]!.title + ' Trace the first mismatch and save a corrected decision.',
     };
-  const weak = checks
-    .filter((c) => c.review && c.review.marks.reduce((a, b) => a + b, 0) < 8)
-    .at(-1);
-  if (weak?.review) {
-    const marks = weak.review.marks;
+  if (repeat) return repeat;
+  const weak = rows.filter((row) => row.total < 8).at(-1);
+  if (weak) {
+    const marks = weak.marks;
     const i = marks.indexOf(Math.min(...marks));
     return {
       day: weak.day,

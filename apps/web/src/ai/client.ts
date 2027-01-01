@@ -6,6 +6,7 @@ import type {
   AiSettings,
   Desk,
   CoachReview,
+  CoachingMode,
 } from '@bloomlab/shared';
 import { db, type BloomlabDatabase } from '../data/db';
 import { loadWorkspace, saveWorkspace } from '../data/workspace';
@@ -95,11 +96,16 @@ export async function officeCoachMode() {
   return settings.mode;
 }
 
-export async function reviewOfficeDraft(desk: Desk, text: string, coaching = false) {
+export async function reviewOfficeDraft(
+  desk: Desk,
+  text: string,
+  coaching: boolean | CoachingMode = false,
+) {
   if ((await isOff(db)) || (await loadWorkspace<AiMode>('ai.mode')) !== 'Full')
     throw new Error('Full coaching is not enabled.');
   const data = await aiRequest<CoachReview>('office', {
     ...(coaching ? { coaching: true } : {}),
+    ...(typeof coaching === 'string' ? { mode: coaching } : {}),
     request_id: crypto.randomUUID(),
     desk,
     text,

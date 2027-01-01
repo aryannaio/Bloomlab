@@ -1,5 +1,8 @@
 import { useState } from 'react';
-import type { CoachingPlan, CoachReview, Desk } from '@bloomlab/shared';
+import type { CoachingPlan, CoachingMode, CoachReview, Desk } from '@bloomlab/shared';
+import { CoachPractice } from './CoachPractice';
+import { practiceRecord } from './recommend';
+import { resultLine } from './bloomiModel';
 import { Explain } from '../content/Explain';
 import { attempt, grade, tracks } from './assessment';
 import type { Course } from './course';
@@ -9,15 +12,16 @@ import type { Focus } from './bloomiModel';
 import s from './Bloomi.module.css';
 
 type Turn = { sent: string; reply: CoachReview };
-function Advice({ reply }: { reply: CoachReview }) {
+function Advice({ reply, mode }: { reply: CoachReview; mode?: CoachingMode }) {
+  const buyer = mode === 'buyer';
   const lines = reply.observation.split('\n');
   const math = lines.filter((line) => /^(?:\$.* costs = |(?:You|Partner) \(\d+%\) · )/.test(line));
   const answer = lines.filter((line) => !math.includes(line)).join('\n');
   return (
     <div className={s.advice}>
       <p className={s.lines}>
-        <b>Short answer</b>
-        <Explain>{answer}</Explain>
+        <b>{buyer ? 'Client replies' : mode === 'review' ? 'Work review' : 'Short answer'}</b>
+        <Explain>{buyer ? reply.question : answer}</Explain>
       </p>
       {math.length > 0 && (
         <details>
@@ -25,18 +29,27 @@ function Advice({ reply }: { reply: CoachReview }) {
           <p className={s.lines}>{math.join('\n')}</p>
         </details>
       )}
-      <p className={s.lines}>
-        <b>Think about this</b>
-        <Explain>{reply.question}</Explain>
-      </p>
+      {buyer ? (
+        <details>
+          <summary>Coach’s feedback</summary>
+          <p>
+            <Explain>{answer}</Explain>
+          </p>
+        </details>
+      ) : (
+        <p className={s.lines}>
+          <b>Think about this</b>
+          <Explain>{reply.question}</Explain>
+        </p>
+      )}
       <details>
-        <summary>See an example</summary>
+        <summary>{mode === 'review' ? 'Suggested edit' : 'See an example'}</summary>
         <p className={s.example}>
           <Explain>{reply.revision}</Explain>
         </p>
       </details>
       <details>
-        <summary>Try it yourself</summary>
+        <summary>{mode === 'review' ? 'How to verify' : 'Try it yourself'}</summary>
         <p className={s.lines}>
           <Explain>{reply.test}</Explain>
         </p>
@@ -47,12 +60,14 @@ function Advice({ reply }: { reply: CoachReview }) {
 
 function Composer({
   desk,
+  mode,
   initial,
   done,
   close,
   schedule,
 }: {
   desk: Desk;
+  mode?: CoachingMode;
   initial: string;
   done: (turn: Turn) => void;
   close: () => void;
@@ -60,7 +75,7 @@ function Composer({
 }) {
   const [text, write] = useState(initial);
   const [consent, approve] = useState(false);
-  const { phase, prepare, send, notice, review } = useReview(desk, true);
+  const { phase, prepare, send, notice, review } = useReview(desk, mode ?? true);
   const busy = phase === 'checking' || phase === 'sending';
   const ready = phase === 'ready' || phase === 'sending';
   const valid = !!text.trim() && text.length <= 4500;
@@ -71,11 +86,11 @@ function Composer({
           <summary>What I sent</summary>
           <p className={s.lines}>{text}</p>
         </details>
-        <Advice reply={review} />
+        <Advice reply={review} mode={mode} />
         {desk === 'Pricing' && <p>Check the hours, costs and agreed work before quoting.</p>}
         <div className="cs-row">
           <button className="cs-main" onClick={() => done({ sent: text, reply: review })}>
-            Ask a follow-up
+            {mode === 'buyer' ? 'Reply to client' : 'Ask a follow-up'}
           </button>
           {schedule && <button onClick={() => schedule(review.test)}>Plan this assignment</button>}
           <button onClick={close}>End conversation</button>
@@ -88,7 +103,7 @@ function Composer({
       </div>
     );
   return (
-    <div data-draft={busy || text !== initial ? 'pending' : undefined}>
+    <div data-draft={busy || mode || text !== initial ? 'pending' : undefined}>
       <label>
         Message to Bloomi
         <textarea
@@ -115,7 +130,9 @@ function Composer({
             disabled={busy}
             onChange={(e) => approve(e.target.checked)}
           />
-          Send only this message and the {desk} topic to Anthropic for one AI reply using my budget.
+          Send only this message and the {desk} topic
+          {mode === 'buyer' ? ' (client practice)' : mode === 'review' ? ' (work review)' : ''} to
+          Anthropic for one AI reply using my budget.
         </label>
       )}
       <div className="cs-row">
@@ -168,7 +185,13 @@ function suggestedText(focus: Focus, plan: CoachingPlan, team: boolean, course: 
       : 'I work on websites, design and content.';
   const recent = plan.history
     .slice(0, 3)
-    .map((row) => row.action + ' → ' + row.outcome)
+    .map(
+      (row) =>
+        row.action +
+        ' → ' +
+        row.outcome +
+        (row.measurement ? ' · ' + resultLine(row.measurement) : ''),
+    )
     .join(' | ');
   return reviewCopy(
     'Mentor',
@@ -186,7 +209,13 @@ function suggestedText(focus: Focus, plan: CoachingPlan, team: boolean, course: 
       role,
       plan.skills || 'Not specified',
       plan.decisions || 'None recorded',
-      ...(team ? [] : [practiceSummary(course)]),
+      ...(team
+        ? []
+        : [
+            [practiceSummary(course), practiceRecord(course).repeat?.why]
+              .filter(Boolean)
+              .join(' · '),
+          ]),
       plan.goal || 'Still deciding',
       focus.to === 'results' && focus.desk === 'Mentor' && !plan.action
         ? focus.why + ' ' + focus.action
@@ -211,9 +240,15 @@ export function BloomiChat({
   course: Course;
   schedule: ((text: string) => void) | undefined;
 }) {
-  const [session, set] = useState<{ desk: Desk; title: string; initial: string; turns: Turn[] }>();
-  function start(initial: string) {
-    set({ desk: focus.desk, title: focus.title, initial, turns: [] });
+  const [session, set] = useState<{
+    mode?: CoachingMode;
+    desk: Desk;
+    title: string;
+    initial: string;
+    turns: Turn[];
+  }>();
+  function start(initial: string, desk = focus.desk, mode?: CoachingMode) {
+    set({ desk, mode, title: focus.title, initial, turns: [] });
   }
   function close() {
     if (confirm('Clear this conversation? Save any takeaway separately first.')) set(undefined);
@@ -221,14 +256,19 @@ export function BloomiChat({
   function follow(turn: Turn) {
     if (!session) return;
     const { sent, reply } = turn;
+    const previous = sent
+      .replace(/^Previous message\n/, '')
+      .split('\nBloomi’s feedback\n')
+      .map((part, i) => (i ? part.split('My answer or next question\n').at(-1) : part))
+      .join('\n')
+      .trim();
+    const history =
+      session.mode && previous.length > 1700
+        ? previous.slice(0, 220) + '\n[…]\n' + previous.slice(-1450)
+        : previous.slice(-1700);
     const initial = [
       'Previous message',
-      sent
-        .replace(/^Previous message\n/, '')
-        .split('\nBloomi’s feedback\n')
-        .map((part, i) => (i ? part.split('My answer or next question\n').at(-1) : part))
-        .join('\n')
-        .slice(-1700),
+      history,
       'Bloomi’s feedback',
       reply.observation,
       reply.revision,
@@ -242,27 +282,32 @@ export function BloomiChat({
   return (
     <section className={s.chat} aria-label="Optional AI conversation">
       <small>Private · Optional Claude API{session ? ' · ' + session.desk : ''}</small>
-      <h3>Talk it through with Bloomi</h3>
-      {!session && (
-        <p>
-          Each reply uses credits. You can review your message first. Chats clear when you leave.
-          <br />
-          {team
-            ? 'Preview uses shared notes only.'
-            : 'Preview adds your plan, practice scores and up to three check-ins.'}{' '}
-          Start blank skips these.
-        </p>
-      )}
+      <h3>
+        {session?.mode === 'buyer'
+          ? 'Client practice'
+          : session?.mode === 'review'
+            ? 'Review my work'
+            : 'Talk it through with Bloomi'}
+      </h3>
+      {!session && <p>Each reply uses credits. Chats clear when you leave.</p>}
       {!session ? (
-        <div className="cs-row">
-          <button onClick={() => start(suggestedText(focus, plan, team, course))}>
-            Preview with context
-          </button>
-          <button onClick={() => start('')}>Start blank</button>
-        </div>
+        <CoachPractice start={start}>
+          <p>
+            {team
+              ? 'Context includes shared notes only.'
+              : 'Context includes your plan, scores and up to three check-ins.'}{' '}
+            Review before sending.
+          </p>
+          <div className="cs-row">
+            <button onClick={() => start(suggestedText(focus, plan, team, course))}>
+              Preview with context
+            </button>
+            <button onClick={() => start('')}>Start blank</button>
+          </div>
+        </CoachPractice>
       ) : (
         <>
-          {session.title !== focus.title && (
+          {!session.mode && session.title !== focus.title && (
             <p role="status">
               You’re still discussing “{session.title}”. Finish this conversation before starting a
               new topic.
@@ -272,7 +317,7 @@ export function BloomiChat({
             <details key={i}>
               <summary>Exchange {i + 1}</summary>
               <p className={s.lines}>{sent}</p>
-              <Advice reply={reply} />
+              <Advice reply={reply} mode={session.mode} />
             </details>
           ))}
           <Composer

@@ -127,6 +127,7 @@
   max-width: 100%;
   min-width: 0;
 }
+.chat select,
 .notes select {
   font: inherit;
   padding: 8px;
@@ -135,6 +136,65 @@
   border-radius: 10px;
   background: white;
   color: inherit;
+}
+.chat select {
+  width: 100%;
+  min-width: 0;
+}
+.starters {
+  border-top: 1px solid #d9d8ef;
+  margin-top: 14px;
+  padding-top: 14px;
+}
+.starters .action {
+  margin: 12px 0;
+}
+.starters [data-draft],
+.starters > div + div {
+  margin-top: 14px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.pair input {
+  width: 100%;
+}
+.grid .progress {
+  margin: 16px 0 0;
+  padding: 0 14px;
+  background: #eeeaff;
+  border-radius: 12px;
+}
+.grid .progress summary {
+  padding: 13px 0;
+  color: #422d7d;
+}
+.grid .progress[open] {
+  padding-bottom: 14px;
+}
+.result {
+  padding: 10px 12px;
+  background: white;
+  border-radius: 10px;
+  margin-top: 8px;
+  line-height: 1.5;
+}
+.result b {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.score {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  line-height: 1.8;
+}
+.score meter {
+  width: 100%;
+  min-width: 0;
 }
 .history {
   margin-top: 18px;
@@ -227,4 +287,18 @@
 }
 .advice b {
   margin-bottom: 4px;
+}
+
+.score meter::-webkit-meter-optimum-value {
+  background: #7355ce;
+}
+.score meter::-moz-meter-bar {
+  background: #7355ce;
+}
+.starters button[aria-expanded='true'] {
+  background: #33205c;
+  color: white;
+}
+.starters .cs-row {
+  margin-block: 0;
 }

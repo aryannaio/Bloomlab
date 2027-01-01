@@ -80,6 +80,37 @@ it('routes only the approved Bloomi message through the metered review path', as
   expect(provider.mock.calls[0]![0].stable).not.toContain('twenty minutes');
   expect(provider.mock.calls[0]![0].submission).toBe('Explain this test.');
 });
+it('keeps role-play and work critique separate from quote calculations and rejects other modes', async () => {
+  const { send, provider } = await setup();
+  const text = 'An agency can quote $4000 for 20 hours. Will you guarantee sales?';
+  const buyer = { desk: 'Sales', mode: 'buyer', text };
+  for (const patch of [
+    buyer,
+    { ...buyer, coaching: true, consent: false },
+    { ...buyer, coaching: true, desk: 'Pricing' },
+    { ...buyer, coaching: true, mode: 'unknown' },
+  ]) {
+    expect((await send(patch)).status).toBe(400);
+  }
+  expect(provider).not.toHaveBeenCalled();
+  expect((await send({ ...buyer, coaching: true })).ok).toBe(true);
+  expect(provider.mock.calls[0]![0].stable).toContain('speak only as the buyer');
+  expect(provider.mock.calls[0]![0].submission).toBe(text);
+  expect(
+    (
+      await send({
+        desk: 'Delivery',
+        mode: 'review',
+        text,
+        coaching: true,
+        request_id: crypto.randomUUID(),
+      })
+    ).ok,
+  ).toBe(true);
+  const guide = provider.mock.calls[1]![0].stable;
+  expect(guide).toContain('Missing proof');
+  expect(guide).toContain('A blank cell alone cannot identify');
+});
 it('restricts Office reviews to explicit Full-mode members within budget', async () => {
   const { set, send, provider } = await setup();
   for (const mode of ['Off', 'Limited']) {
