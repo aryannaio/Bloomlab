@@ -1,3 +1,4 @@
+import { withinSharedBudget, monthOfUsage } from './budget';
 import { z } from 'zod';
 import { NEGOTIATION_STRATEGIES } from '@bloomlab/content-schema';
 import content from 'virtual:bloomlab-content';
@@ -49,7 +50,7 @@ export async function classify(
     .prepare(
       `INSERT OR IGNORE INTO ai_usage(usage_id,learner_id,created_at,purpose,model,exercise_id,reserved_usd,status)
     SELECT ?,?,?,'negotiation',?,?,?,'reserved' FROM learners WHERE learner_id=? AND ai_mode!='Off'
-    AND ?+COALESCE((SELECT SUM(cost_usd+reserved_usd) FROM ai_usage WHERE learner_id=? AND created_at>=?),0)<=ai_monthly_limit_usd`,
+    AND ?+COALESCE((SELECT SUM(cost_usd+reserved_usd) FROM ai_usage WHERE learner_id=? AND created_at>=?),0)<=ai_monthly_limit_usd ${withinSharedBudget}`,
     )
     .bind(
       id,
@@ -62,6 +63,8 @@ export async function classify(
       bound,
       session.learnerId,
       at.slice(0, 7) + '-01T00:00:00.000Z',
+      bound,
+      monthOfUsage(at),
     )
     .run();
   if (!reservation.meta.changes) throw new AiError('budget_or_duplicate_refused', 409);

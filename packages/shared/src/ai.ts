@@ -25,6 +25,7 @@ export interface AiEvaluationResponse {
 export interface AiSettings {
   mode: AiMode;
   monthly_limit_usd: number;
+  shared_limit_usd?: number;
   spent_usd: number;
   reserved_usd: number;
   categories: { category: string; cost_usd: number }[];

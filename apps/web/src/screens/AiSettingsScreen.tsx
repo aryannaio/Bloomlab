@@ -72,7 +72,7 @@ export default function AiSettingsScreen() {
         optional coaching when available.
       </p>
       <label>
-        Monthly limit in dollars
+        Personal monthly limit in dollars
         <input
           type="number"
           min="0"
@@ -101,6 +101,13 @@ export default function AiSettingsScreen() {
             AI this month: ${settings.spent_usd.toFixed(2)} / $
             {settings.monthly_limit_usd.toFixed(2)}
           </h2>
+          {settings.shared_limit_usd && (
+            <p>
+              Bloomdeck also limits all learners together to ${settings.shared_limit_usd} per month
+              for Claude, resetting on the first day of each month in UTC. Either limit can pause
+              requests. Optional coaching pauses at 60% of your personal limit.
+            </p>
+          )}
           {settings.reserved_usd > 0 && (
             <p>${settings.reserved_usd.toFixed(2)} reserved for pending or unconfirmed requests.</p>
           )}

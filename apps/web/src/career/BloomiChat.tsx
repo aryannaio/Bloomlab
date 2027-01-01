@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import type { CoachingPlan, CoachReview, Desk } from '@bloomlab/shared';
+import { attempt, grade, tracks } from './assessment';
+import type { Course } from './course';
 import { useReview } from './useReview';
 import { reviewCopy } from './coachModel';
 import type { Focus } from './bloomiModel';
@@ -10,14 +12,15 @@ const labels = {
   observation: 'My read',
   question: 'A question for you',
   revision: 'Try this',
-  test: 'How to check',
+  test: 'Your assignment',
 };
 function Advice({ reply }: { reply: CoachReview }) {
   return (
     <div className={s.advice}>
       {(Object.keys(labels) as (keyof CoachReview)[]).map((k) => (
-        <p key={k}>
-          <b>{labels[k]}</b> {reply[k]}
+        <p className={k === 'revision' ? s.example : s.lines} key={k}>
+          <b>{labels[k]}</b>
+          {reply[k]}
         </p>
       ))}
     </div>
@@ -29,11 +32,13 @@ function Composer({
   initial,
   done,
   close,
+  schedule,
 }: {
   desk: Desk;
   initial: string;
   done: (turn: Turn) => void;
   close: () => void;
+  schedule: ((text: string) => void) | undefined;
 }) {
   const [text, write] = useState(initial);
   const [consent, approve] = useState(false);
@@ -49,13 +54,21 @@ function Composer({
           <p className={s.lines}>{text}</p>
         </details>
         <Advice reply={review} />
+        {desk === 'Pricing' && (
+          <p>Check the hours, expenses and scope against your brief before using a quote.</p>
+        )}
         <div className="cs-row">
           <button className="cs-main" onClick={() => done({ sent: text, reply: review })}>
             Ask a follow-up
           </button>
+          {schedule && <button onClick={() => schedule(review.test)}>Plan this assignment</button>}
           <button onClick={close}>End conversation</button>
         </div>
-        <p>Save a takeaway in your check-in if you want to revisit it.</p>
+        <p>
+          {schedule
+            ? 'Review the assignment and check-in date before saving.'
+            : 'Your notebook has an open commitment or draft. Review it before planning another assignment.'}
+        </p>
       </div>
     );
   return (
@@ -121,23 +134,48 @@ function Composer({
   );
 }
 
-function suggestedText(focus: Focus, plan: CoachingPlan, team: boolean, systems: boolean) {
+function practiceSummary(course: Course) {
+  for (const round of [2, 1, 0]) {
+    const record = attempt(course, round);
+    if (!record) continue;
+    const { items } = grade(round, course.seat, record.picks);
+    return tracks.map((track, i) => track + ' ' + items[i]!.earned + '/2').join(', ');
+  }
+  return 'Not assessed';
+}
+function suggestedText(focus: Focus, plan: CoachingPlan, team: boolean, course: Course) {
+  const systems = course.seat === 'A';
   const role = team
     ? 'We run a two-person studio.'
     : systems
       ? 'I work on business systems and automation.'
       : 'I work on websites, design and content.';
-  const last = plan.history[0];
+  const recent = plan.history
+    .slice(0, 3)
+    .map((row) => row.action + ' → ' + row.outcome)
+    .join(' | ');
   return reviewCopy(
     'Mentor',
-    ['Background', 'Goal', 'Current task', 'Last check-in', 'My question'],
+    [
+      'Background',
+      'Skills',
+      'Decisions',
+      ...(team ? [] : ['Practice scores']),
+      'Goal',
+      'Current task',
+      'Recent check-ins (newest first)',
+      'My question',
+    ],
     [
       role,
+      plan.skills || 'Not specified',
+      plan.decisions || 'None recorded',
+      ...(team ? [] : [practiceSummary(course)]),
       plan.goal || 'Still deciding',
       focus.to === 'results' && focus.desk === 'Mentor' && !plan.action
         ? focus.why + ' ' + focus.action
         : focus.action,
-      last ? last.action + ' → ' + last.outcome : 'No outcome yet',
+      recent || 'No outcome yet',
       'What should I test in ' +
         plan.minutes +
         ' minutes? Challenge one assumption and explain how to tell if I am wrong.',
@@ -148,12 +186,14 @@ export function BloomiChat({
   focus,
   plan,
   team,
-  systems,
+  course,
+  schedule,
 }: {
   focus: Focus;
   plan: CoachingPlan;
   team: boolean;
-  systems: boolean;
+  course: Course;
+  schedule: ((text: string) => void) | undefined;
 }) {
   const [session, set] = useState<{ desk: Desk; title: string; initial: string; turns: Turn[] }>();
   function start(initial: string) {
@@ -167,7 +207,12 @@ export function BloomiChat({
     const { sent, reply } = turn;
     const initial = [
       'Previous message',
-      sent.slice(-1350),
+      sent
+        .replace(/^Previous message\n/, '')
+        .split('\nBloomi’s feedback\n')
+        .map((part, i) => (i ? part.split('My answer or next question\n').at(-1) : part))
+        .join('\n')
+        .slice(-1700),
       'Bloomi’s feedback',
       reply.observation,
       reply.revision,
@@ -182,13 +227,19 @@ export function BloomiChat({
     <section className={s.chat} aria-label="Optional AI conversation">
       <small>Private · Optional Claude API{session ? ' · ' + session.desk : ''}</small>
       <h3>Talk it through with Bloomi</h3>
-      <p>
-        Full mode uses API credits. Preview each message before sending. This conversation clears
-        when you leave. Only saved check-ins carry over.
-      </p>
+      {!session && (
+        <p>
+          Full mode uses API credits. Preview with context includes your plan and up to three recent
+          check-ins.
+          {team
+            ? ' Only shared notes are included.'
+            : ' It also includes your latest practice scores if available.'}{' '}
+          Start blank to leave those out. Conversations clear when you leave.
+        </p>
+      )}
       {!session ? (
         <div className="cs-row">
-          <button onClick={() => start(suggestedText(focus, plan, team, systems))}>
+          <button onClick={() => start(suggestedText(focus, plan, team, course))}>
             Preview with context
           </button>
           <button onClick={() => start('')}>Start blank</button>
@@ -208,7 +259,13 @@ export function BloomiChat({
               <Advice reply={reply} />
             </details>
           ))}
-          <Composer key={session.turns.length} {...session} done={follow} close={close} />
+          <Composer
+            key={session.turns.length}
+            {...session}
+            done={follow}
+            close={close}
+            schedule={schedule}
+          />
         </>
       )}
     </section>

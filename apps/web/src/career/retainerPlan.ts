@@ -1,3 +1,4 @@
+import { quoteSplit } from '@bloomlab/shared';
 import { personalTarget } from './businessResults';
 
 export const labels = {
@@ -57,12 +58,14 @@ export function plan(input: Inputs, pair: boolean, monthly: boolean, challenge: 
     (cents(input.fee) * (challenge ? 100 - Number(input.discount) : 100)) / 100,
   );
   const cost = cents(input.cost);
-  // Round the required payout up to a cent before dividing by the share.
-  const cover = (hours: number, percent: number) =>
-    Math.ceil((Math.ceil((hours * rate) / 100) * 100) / percent);
-  const floor = cost + Math.max(cover(mine, share), pair ? cover(partner, 100 - share) : 0);
-  const net = fee - cost;
-  const pay = Math.round((net * share) / 100);
+  const { floor, pay, otherPay, hourly, otherHourly } = quoteSplit(
+    fee,
+    cost,
+    mine,
+    partner,
+    rate,
+    share,
+  );
   const gross = Math.round((fee * share) / 100);
   const income = cents(input.income);
   const left = cents(input.available) - mine;
@@ -79,9 +82,9 @@ export function plan(input: Inputs, pair: boolean, monthly: boolean, challenge: 
     mine: mine / 100,
     partner: partner / 100,
     pay: pay / 100,
-    otherPay: (net - pay) / 100,
-    hourly: pay / mine,
-    otherHourly: partner ? (net - pay) / partner : 0,
+    otherPay: otherPay / 100,
+    hourly,
+    otherHourly,
     left: left / 100,
     otherLeft: otherLeft / 100,
     fits: left >= 0 && otherLeft >= 0,

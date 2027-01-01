@@ -1,10 +1,11 @@
-/** AI-005. First-party global standard pricing, USD/MTok. Verified 2026-09-07.
+/** AI-005. First-party global standard pricing, USD/MTok. Base catalog verified 2026-09-07, coaching model checked 2027-01-01.
  * https://platform.claude.com/docs/en/about-claude/pricing
  * https://platform.claude.com/docs/en/models/sonnet-5/migration-guide
  */
-export const MODEL_CATALOG_VERSION = '2026-09-07.1';
+export const MODEL_CATALOG_VERSION = '2027-01-01.1';
 export const MODELS = {
   cheap: { id: 'claude-haiku-4-5-20251001', input: 1, output: 5, write: 1.25, read: 0.1 },
+  coach: { id: 'claude-sonnet-5-5', input: 2, output: 10, write: 2.5, read: 0.1 },
   strong: { id: 'claude-sonnet-5', input: 2, output: 10, write: 2.5, read: 0.2 },
 } as const;
 export type Model = (typeof MODELS)[keyof typeof MODELS];

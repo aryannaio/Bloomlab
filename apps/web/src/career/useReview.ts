@@ -36,7 +36,7 @@ export function useReview(desk: Desk, coaching = false) {
       set('done');
     } catch {
       report(
-        'No feedback was returned. Check your AI settings, available budget and connection before starting a new review. Your draft is unchanged.',
+        'No feedback was returned. Your draft is unchanged. Check Full mode, the personal and shared budgets, and your connection. A new request may use credits.',
       );
       set('failed');
     }

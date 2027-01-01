@@ -1,3 +1,4 @@
+import { withinSharedBudget, monthOfUsage } from '../ai/budget';
 import { z } from 'zod';
 import { NEGOTIATION_STRATEGIES, type Exercise } from '@bloomlab/content-schema';
 import {
@@ -33,24 +34,27 @@ async function ask(
   if (!model) return null;
   const id = `call:${run}:classify`;
   const reserve = maximumCost(model) / 2;
+  const at = new Date().toISOString();
   const claim = await db
     .prepare(
       `INSERT OR IGNORE INTO ai_usage (usage_id,learner_id,created_at,purpose,model,input_tokens,output_tokens,cost_usd,reserved_usd,status,exercise_id,run_id)
     SELECT ?,?,?,'call_feedback',?,0,0,0,?,'reserved',?,? FROM learners WHERE learner_id=? AND COALESCE(ai_mode,'Limited')!='Off' AND
-    COALESCE((SELECT SUM(cost_usd+reserved_usd) FROM ai_usage WHERE learner_id=? AND substr(created_at,1,7)=?),0)+? <= COALESCE(ai_monthly_limit_usd,10)`,
+    COALESCE((SELECT SUM(cost_usd+reserved_usd) FROM ai_usage WHERE learner_id=? AND substr(created_at,1,7)=?),0)+? <= COALESCE(ai_monthly_limit_usd,10) ${withinSharedBudget}`,
     )
     .bind(
       id,
       learner,
-      new Date().toISOString(),
+      at,
       model.id,
       reserve,
       exercise.id,
       run,
       learner,
       learner,
-      new Date().toISOString().slice(0, 7),
+      at.slice(0, 7),
       reserve,
+      reserve,
+      monthOfUsage(at),
     )
     .run();
   if (!claim.meta.changes) return null;

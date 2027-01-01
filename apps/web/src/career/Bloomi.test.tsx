@@ -173,3 +173,85 @@ it('keeps local coaching available when AI is off', async () => {
   expect(screen.queryByRole('button', { name: 'Ask Bloomi' })).toBeNull();
   expect(screen.getByText('Break it down')).toBeVisible();
 });
+
+it('previews personal context, practice scores and earlier outcomes without exposing them in shared mode', () => {
+  const course: Course = {
+    ...base,
+    entries: [
+      {
+        owner: 'A',
+        field: 'diagnostic-0',
+        revision: 1,
+        value: { picks: [0, 1, 2, 0, 1], date: today() },
+      },
+      {
+        owner: 'A',
+        field: 'bloomi-mine',
+        revision: 1,
+        value: {
+          ...value,
+          skills: 'Checkout tests',
+          decisions: 'No rushed jobs',
+          history: [{ action: 'Draft', date: today(), outcome: 'Scope unclear', lead: 'A' }],
+        },
+      },
+      {
+        owner: 'team',
+        field: 'bloomi-team',
+        revision: 1,
+        value: { ...value, goal: 'Studio work', skills: 'Launch reviews' },
+      },
+    ],
+  };
+  show(course);
+  click('Preview with context');
+  const preview = () => (screen.getByLabelText('Message to Bloomi') as HTMLTextAreaElement).value;
+  for (const label of [
+    'Checkout tests',
+    'No rushed jobs',
+    'Scope unclear',
+    'Practice scores',
+    'Private goal',
+  ])
+    expect(preview()).toContain(label);
+  click('Bloomwired');
+  click('Preview with context');
+  expect(preview()).toContain('Launch reviews');
+  expect(preview()).not.toMatch(
+    /Checkout tests|No rushed jobs|Scope unclear|Practice scores|Private goal/,
+  );
+  expect(reviewOfficeDraft).not.toHaveBeenCalled();
+});
+it('copies a long assignment to an editable dated draft and saves context only after confirmation', async () => {
+  const test =
+    'Write a scope line. ' +
+    'Check the deliverables, the change limit and the owner. '.repeat(3).trim();
+  vi.mocked(officeCoachMode).mockResolvedValue('Full');
+  vi.mocked(reviewOfficeDraft).mockResolvedValue({
+    observation: 'Unbounded scope',
+    question: 'Who approves?',
+    revision: 'Clarify.',
+    test,
+  });
+  const { update } = show();
+  click('Offer');
+  click('Preview with context');
+  click('Check AI availability');
+  fireEvent.click(await screen.findByRole('checkbox'));
+  click('Ask Bloomi');
+  fireEvent.click(await screen.findByRole('button', { name: 'Plan this assignment' }));
+  expect(screen.getByLabelText('Next commitment')).toHaveValue(test);
+  expect(update).not.toHaveBeenCalled();
+  fireEvent.change(screen.getByLabelText('Skills and strengths'), {
+    target: { value: 'Page design' },
+  });
+  fireEvent.change(screen.getByLabelText('Decisions to remember'), {
+    target: { value: 'No unlimited changes' },
+  });
+  click('Save privately');
+  expect(await screen.findByText('Saved privately.')).toBeVisible();
+  expect(update.mock.calls[0]?.[0]).toMatchObject({
+    field: 'bloomi-mine',
+    value: { skills: 'Page design', decisions: 'No unlimited changes', action: test, lead: 'A' },
+  });
+});

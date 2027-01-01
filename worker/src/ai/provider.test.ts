@@ -43,6 +43,18 @@ it('disables Sonnet 5 adaptive thinking and leaves Haiku on default', async () =
   });
   const cheap = JSON.parse(transport.mock.calls[0]![1].body);
   expect(cheap).not.toHaveProperty('thinking');
+  transport.mockClear();
+  await provider({
+    model: MODELS.coach,
+    stable: 'stable',
+    submission: 'work',
+    kind: 'coaching',
+    schema: { type: 'object' },
+    repair: false,
+  });
+  const coach = JSON.parse(transport.mock.calls[0]![1].body);
+  expect(coach.thinking).toEqual({ type: 'between_tools' });
+  expect(coach.max_tokens).toBe(2048);
 });
 
 it('preserves call speaker labels and lets a bounded grading response finish after 30 seconds', async () => {

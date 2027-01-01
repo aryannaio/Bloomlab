@@ -4,7 +4,7 @@ export function route(
   mode: AiMode,
   spent: number,
   limit: number,
-  modelClass: 'none' | 'cheap' | 'strong',
+  modelClass: 'none' | keyof typeof MODELS,
   important: boolean,
   optional = false,
 ): Model | null {
@@ -19,6 +19,6 @@ export function route(
  * Public requests are bounded to 32KB; confirmed call transcripts are bounded to 80,000 characters; output is capped at 2048 tokens, thinking disabled.
  */
 export function maximumCost(model: Model): number {
-  const context = model === MODELS.strong ? 1_000_000 : 200_000;
+  const context = model.id === MODELS.cheap.id ? 200_000 : 1_000_000;
   return (2 * (context * model.write + 2048 * model.output)) / 1e6;
 }
