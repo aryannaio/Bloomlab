@@ -25,16 +25,16 @@ async function unlock(db: D1Database, address: string, proof: string) {
     SET attempts=CASE WHEN window_at<?1 THEN 1 ELSE attempts+1 END,
         window_at=CASE WHEN window_at<?1 THEN ?2 ELSE window_at END
     WHERE address_hash=?3 AND learner_id IS NOT NULL AND (window_at<?1 OR attempts<?4)
-    RETURNING CASE WHEN proof_hash=?5 THEN wrapped_key ELSE NULL END AS wrapped`,
+    RETURNING learner_id, CASE WHEN proof_hash=?5 THEN wrapped_key ELSE NULL END AS wrapped`,
     )
     .bind(limit, now, address, MAX_TRIES, proof)
-    .first<{ wrapped: string | null }>();
+    .first<{ learner_id: string; wrapped: string | null }>();
   if (!r?.wrapped) return denied();
   await db
     .prepare('UPDATE career_accounts SET attempts=0 WHERE address_hash=?')
     .bind(address)
     .run();
-  return reply({ wrapped: r.wrapped });
+  return reply({ wrapped: r.wrapped, learnerId: r.learner_id });
 }
 
 export async function careerAccess(req: Request, db: D1Database, pepper?: string) {

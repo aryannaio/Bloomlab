@@ -1,6 +1,7 @@
 import { handleEvidence } from './evidence/handlers';
 import { career } from './career';
 import { careerAccess } from './careerAccess';
+import { passwordReset } from './passwordReset';
 import { handleAttachments } from './attachments/handlers';
 import { handleRecovery } from './recovery/handlers';
 import { handleCall } from './call/handlers';
@@ -24,7 +25,7 @@ import {
   revokeDevice,
 } from './sync/handlers';
 
-export interface Env extends Omit<CloudflareBindings, 'BLOOMLAB_ENV'> {
+export interface Env extends Omit<CloudflareBindings, 'BLOOMLAB_ENV' | 'CALLS_ENABLED'> {
   BLOOMLAB_ENV: string;
   ANTHROPIC_API_KEY?: string;
   ELEVENLABS_API_KEY?: string;
@@ -79,7 +80,13 @@ async function handleSync(request: Request, env: Env, path: string): Promise<Res
 }
 
 /** Only /api/* reaches this handler (see wrangler.jsonc `run_worker_first`). */
-async function handleApi(request: Request, url: URL, env: Env): Promise<Response> {
+async function handleApi(
+  request: Request,
+  url: URL,
+  env: Env,
+  ctx?: ExecutionContext,
+): Promise<Response> {
+  if (url.pathname === '/api/career/password') return passwordReset(request, env, ctx);
   if (url.pathname === '/api/career/access')
     return careerAccess(request, env.DB, env.SYNC_KEY_PEPPER);
   if (url.pathname === '/api/career') return career(request, env.DB);
@@ -117,9 +124,9 @@ async function handleApi(request: Request, url: URL, env: Env): Promise<Response
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
-    if (url.pathname.startsWith('/api/')) return handleApi(request, url, env);
+    if (url.pathname.startsWith('/api/')) return handleApi(request, url, env, ctx);
     return env.ASSETS.fetch(request);
   },
 } satisfies ExportedHandler<Env>;

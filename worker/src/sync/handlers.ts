@@ -109,12 +109,14 @@ export async function link(
   const created = !learner;
   if (!learner) {
     learner = { learner_id: randomId(), key_hash: keyHash, created_at: at, last_seen_at: at };
-    await db
+    const inserted = await db
       .prepare(
-        'INSERT INTO learners (learner_id, key_hash, created_at, last_seen_at) VALUES (?1, ?2, ?3, ?4)',
+        'INSERT INTO learners (learner_id, key_hash, created_at, last_seen_at) SELECT ?1, ?2, ?3, ?4 WHERE NOT EXISTS (SELECT 1 FROM retired_sync_keys WHERE key_hash=?2)',
       )
       .bind(learner.learner_id, keyHash, at, at)
       .run();
+    if (!inserted.meta.changes)
+      throw new HttpError(401, 'This recovery key has been replaced. Sign in with your email.');
   } else {
     await db
       .prepare('UPDATE learners SET last_seen_at = ?1 WHERE learner_id = ?2')
@@ -132,24 +134,26 @@ export async function link(
 
   const token = randomToken();
   const tokenHash = await hashToken(token);
-  await db.batch([
+  const [linked] = await db.batch([
     db
       .prepare(
         `INSERT INTO devices (device_id, learner_id, token_hash, created_at, last_seen_at, revoked_at, device_label)
-         VALUES (?1, ?2, ?3, ?4, ?4, NULL, ?5)
+         SELECT ?1, ?2, ?3, ?4, ?4, NULL, ?5
+         WHERE EXISTS (SELECT 1 FROM learners WHERE learner_id=?2 AND key_hash=?6)
          ON CONFLICT(device_id) DO UPDATE SET
            token_hash = excluded.token_hash, last_seen_at = excluded.last_seen_at,
            revoked_at = NULL, device_label = excluded.device_label`,
       )
-      .bind(device.device_id, learner.learner_id, tokenHash, at, label),
+      .bind(device.device_id, learner.learner_id, tokenHash, at, label, keyHash),
     db
       .prepare(
         `INSERT INTO sync_sessions (session_id, device_id, learner_id, token_hash, created_at, last_seen_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?5)`,
+         SELECT ?1, ?2, ?3, ?4, ?5, ?5 WHERE EXISTS (SELECT 1 FROM devices WHERE device_id=?2 AND learner_id=?3 AND token_hash=?4)`,
       )
       .bind(randomId(), device.device_id, learner.learner_id, tokenHash, at),
   ]);
 
+  if (!linked?.meta.changes) throw new HttpError(401, 'Sign in again with your current password.');
   return {
     learner_id: learner.learner_id,
     device_id: device.device_id,

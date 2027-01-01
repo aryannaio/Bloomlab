@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { env } from 'cloudflare:test';
+import { env, createExecutionContext, waitOnExecutionContext } from 'cloudflare:test';
+import worker from './index';
 import { evidenceKeys, generateSyncKey } from '@bloomlab/shared';
 import { link } from './sync/handlers';
 import { career } from './career';
@@ -38,9 +39,9 @@ async function post(
   return r.json<Answer>();
 }
 const start = '2027-01-04';
-async function invite(team: string, seat: string, expired = false) {
+async function invite(team: string, seat: string, expired = false, email?: string) {
   const setup = await hashToken(crypto.randomUUID());
-  const address = await hashToken(crypto.randomUUID());
+  const address = await hashToken(email ?? crypto.randomUUID());
   await env.DB.prepare('INSERT OR IGNORE INTO career_teams(id,start_date) VALUES (?,?)')
     .bind(team, start)
     .run();
@@ -71,6 +72,109 @@ async function access(token: string, action: string, body: Record<string, string
   expect(r.status).toBe(status);
   return r.json<{ wrapped?: string }>();
 }
+function recovery() {
+  const emails: EmailMessageBuilder[] = [];
+  const mail = {
+    send: async (message: EmailMessageBuilder) => {
+      emails.push(message);
+      return { messageId: 'test' };
+    },
+  } as SendEmail;
+  async function submit(body: object, production = true) {
+    const ctx = createExecutionContext();
+    const result = await worker.fetch(
+      new Request('https://test.invalid/api/career/password', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      }),
+      { ...env, BLOOMLAB_ENV: production ? 'production' : 'preview', RECOVERY_MAIL: mail },
+      ctx,
+    );
+    await waitOnExecutionContext(ctx);
+    expect(result.headers.get('Cache-Control')).toContain('no-store');
+    return result.status;
+  }
+  const email = crypto.randomUUID() + '@example.invalid';
+  const request = { action: 'request', email };
+  const code = () =>
+    String(emails.at(-1)?.text).match(/https:\/\/bloomdeck\.co\/career#reset=([\w-]+)/)?.[1];
+  return { emails, submit, email, request, code };
+}
+describe('Password recovery', () => {
+  it('preserves both learners and their records, revokes only the owner and redeems once', async () => {
+    const { email, request, submit, code, emails } = recovery();
+    const old = generateSyncKey(),
+      team = crypto.randomUUID();
+    const a = await learner(old),
+      other = await learner(old),
+      b = await learner();
+    const one = await invite(team, 'A', false, email),
+      two = await invite(team, 'B');
+    await access(a.session_token, 'activate', one);
+    await access(b.session_token, 'activate', two);
+    await post(a.session_token, 'set', { field: 'task-0', value: true, revision: 0 });
+    await post(b.session_token, 'set', { field: 'task-1', value: true, revision: 0 });
+    const before = await post(a.session_token, 'read');
+    expect(await submit(request)).toBe(202);
+    expect(emails[0]?.to).toBe(email);
+    expect(code()).toHaveLength(43);
+    expect(await submit(request)).toBe(202);
+    expect(emails).toHaveLength(1);
+    const reset = {
+      action: 'reset',
+      token: code(),
+      address: one.address,
+      proof: await hashToken('fresh'),
+      secret: generateSyncKey(),
+      wrapped: 'c'.repeat(160),
+    };
+    expect(await submit({ ...reset, address: two.address })).toBe(400);
+    expect(await submit({ ...reset, secret: old })).toBe(400);
+    expect(await submit({ ...reset, wrapped: 'bad' })).toBe(400);
+    await access('', 'login', one);
+    expect((await Promise.all([submit(reset), submit(reset)])).sort()).toEqual([200, 400]);
+    expect(await submit(reset)).toBe(400);
+    await post(a.session_token, 'read', {}, 401);
+    await post(other.session_token, 'read', {}, 401);
+    await access('', 'login', one, 401);
+    expect((await access('', 'login', { address: one.address, proof: reset.proof })).wrapped).toBe(
+      reset.wrapped,
+    );
+    await expect(learner(old)).rejects.toThrow('replaced');
+    const next = await learner(reset.secret);
+    expect(next.learner_id).toBe(a.learner_id);
+    expect((await post(next.session_token, 'read')).entries).toEqual(before.entries);
+    expect((await post(b.session_token, 'read')).entries).toEqual(before.entries);
+    await access('', 'login', two);
+  });
+  it('keeps unknown and inactive accounts private, suppresses preview mail and rejects expired links', async () => {
+    const { email, request, submit, emails, code } = recovery();
+    expect(await submit(request)).toBe(202);
+    const account = await invite(crypto.randomUUID(), 'A', false, email);
+    expect(await submit(request)).toBe(202);
+    const person = await learner();
+    await access(person.session_token, 'activate', account);
+    expect(await submit(request, false)).toBe(503);
+    expect(emails).toHaveLength(0);
+    expect(await submit(request)).toBe(202);
+    await env.DB.prepare('UPDATE career_resets SET issued_at=0 WHERE address_hash=?')
+      .bind(account.address)
+      .run();
+    expect(
+      await submit({
+        action: 'reset',
+        token: code(),
+        address: account.address,
+        secret: generateSyncKey(),
+        proof: account.proof,
+        wrapped: account.wrapped,
+      }),
+    ).toBe(400);
+    await access('', 'login', account);
+    await post(person.session_token, 'read');
+  });
+});
 describe('Paired Career Studio', () => {
   it('separates Bloomi notebooks, guards partner changes and validates check-in data', async () => {
     const a = (await learner()).session_token,
