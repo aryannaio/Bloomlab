@@ -176,9 +176,17 @@ function List({
 }
 
 type Edit = { field: string; row?: Row };
-export function Pipeline({ ctx, openDue = false }: { ctx: Context; openDue?: boolean }) {
+export function Pipeline({
+  ctx,
+  openDue = false,
+  initialTeam,
+}: {
+  ctx: Context;
+  openDue?: boolean;
+  initialTeam?: boolean;
+}) {
   const { view, show, shared, share, edit, setEdit, message, report, rows, start, save } =
-    usePipeline(ctx, openDue);
+    usePipeline(ctx, openDue, initialTeam);
   return (
     <article data-review-private className={s.panel} aria-label="Client pipeline">
       <Header {...{ shared, share, edit, show, report, start }} />
@@ -213,10 +221,10 @@ export function Pipeline({ ctx, openDue = false }: { ctx: Context; openDue?: boo
     </article>
   );
 }
-function usePipeline(ctx: Context, openDue: boolean) {
+function usePipeline(ctx: Context, openDue: boolean, initialTeam?: boolean) {
   const [view, show] = useState<View>(openDue ? 'Due' : 'Open');
   const [shared, share] = useState(
-    () => openDue && dueForMe(ctx.course, today())[0]?.entry.owner === 'team',
+    () => initialTeam ?? (openDue && dueForMe(ctx.course, today())[0]?.entry.owner === 'team'),
   );
   const [edit, setEdit] = useState<Edit>();
   const [message, report] = useState('');

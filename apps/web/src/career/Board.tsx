@@ -1,4 +1,6 @@
 import { Office } from './Office';
+import { Bloomi } from './Bloomi';
+import type { Destination } from './bloomiModel';
 import { Pipeline } from './Pipeline';
 import { SkillsWorkspace } from './SkillsLab';
 import { ProjectShelf, Trail } from './Trail';
@@ -378,14 +380,18 @@ const tabs = [
   'Role-play',
   'Skills lab',
   'Office',
+  'Bloomi',
   'Dashboard',
 ];
 const dashboard = tabs.indexOf('Dashboard');
-const sections = [dashboard, ...tabs.slice(0, dashboard).map((_, i) => i)];
+const coach = tabs.indexOf('Bloomi');
+const sections = [dashboard, coach, ...tabs.slice(0, coach).map((_, i) => i)];
 const destinations = { sales: 2, results: 3, diagnostic: 5, portfolio: 6, roleplay: 7 };
 export function Board(ctx: Context) {
   const { course } = ctx;
-  const [tab, choose] = useState(dashboard);
+  const [tab, choose] = useState(() => (location.hash === '#bloomi' ? coach : dashboard));
+  const [shortcut, launch] = useState<{ to: Destination; team?: boolean }>();
+  const [coachTeam, setCoachTeam] = useState(false);
   const [due, setDue] = useState(false);
   const [reportWeek, setReportWeek] = useState<number>();
   const [sampleWeek, setSampleWeek] = useState<number>();
@@ -401,23 +407,39 @@ export function Board(ctx: Context) {
   const canLeave = () =>
     !document.querySelector('.career [data-draft]') ||
     confirm('Discard unsaved edits? Choose Cancel to save them first.');
-  function openTab(i: number, sampleDay?: number, openDue = false) {
+  function openTab(
+    i: number,
+    sampleDay?: number,
+    openDue = false,
+    target?: { to: Destination; team?: boolean },
+  ) {
     if (i !== tab && canLeave()) {
+      launch(target);
+      setCoachTeam(false);
       setDue(openDue);
       setReportWeek(
-        i === destinations.results && tab === dashboard
+        i === destinations.results && (tab === dashboard || tab === coach)
           ? Math.floor(currentDay(course.start) / 7)
           : undefined,
       );
       setSampleWeek(sampleDay === undefined ? undefined : Math.floor(sampleDay / 7));
       choose(i);
       window.scrollTo(0, 0);
+      return true;
     }
+    return false;
   }
   function navigate(to: Move['to'] | 'due', day?: number) {
     if (to === 'due') return openTab(destinations.sales, undefined, true);
     if (to === 'session') return go(day ?? index);
     openTab(destinations[to], to === 'portfolio' ? day : undefined);
+  }
+  function fromCoach(to: Destination, day?: number, team?: boolean) {
+    if (to === 'pricing') return openTab(tabs.indexOf('Office'), undefined, false, { to });
+    if (to === 'evidence') return openTab(destinations.portfolio, undefined, false, { to });
+    if (to === 'due' || to === 'sales')
+      return openTab(destinations.sales, undefined, to === 'due', { to, team });
+    navigate(to, day);
   }
   function go(i: number) {
     if (tab === 0 && i === index) {
@@ -451,7 +473,16 @@ export function Board(ctx: Context) {
       {course.members.length === 1 && (
         <p>Your partner will appear here after activating their account.</p>
       )}
-      {tab === dashboard && <Dashboard ctx={ctx} navigate={navigate} />}
+      {tab === dashboard && (
+        <Dashboard
+          ctx={ctx}
+          navigate={navigate}
+          checkIn={(team) => {
+            if (openTab(coach)) setCoachTeam(team);
+          }}
+        />
+      )}
+      {tab === coach && <Bloomi ctx={ctx} initialTeam={coachTeam} go={fromCoach} />}
       {tab === 5 && <Diagnostic ctx={ctx} go={go} />}
       {tab === 0 && <Day key={index} ctx={ctx} index={index} go={go} />}
       {tab === 1 && (
@@ -493,7 +524,7 @@ export function Board(ctx: Context) {
       )}
       {tab === 2 && (
         <>
-          <Pipeline ctx={ctx} openDue={due} />
+          <Pipeline ctx={ctx} openDue={due} initialTeam={shortcut?.team} />
           <Sales ctx={ctx} />
         </>
       )}
@@ -507,10 +538,12 @@ export function Board(ctx: Context) {
         />
       )}
       {tab === 4 && <Team ctx={ctx} />}
-      {tab === 6 && <Portfolio ctx={ctx} initial={sampleWeek ?? w} />}
+      {tab === 6 && (
+        <Portfolio ctx={ctx} initial={sampleWeek ?? w} evidence={shortcut?.to === 'evidence'} />
+      )}
       {tab === 7 && <Rehearsal ctx={ctx} />}
       {tab === 8 && <SkillsWorkspace ctx={ctx} />}
-      {tab === 9 && <Office {...ctx} />}
+      {tab === 9 && <Office {...ctx} planner={shortcut?.to === 'pricing'} />}
     </>
   );
 }
