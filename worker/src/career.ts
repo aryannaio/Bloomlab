@@ -1,6 +1,8 @@
 import { HttpError, readJson } from './sync/handlers';
 import {
   capacity,
+  evidenceKey,
+  projectEvidence,
   followUp,
   gapAnswer,
   opportunity,
@@ -140,6 +142,11 @@ function entry(body: Input, member: Member) {
       revision,
       value: JSON.stringify({ date, mask }),
     };
+  }
+  if (evidenceKey.test(field)) {
+    const record = projectEvidence(value);
+    if (!record) return fail('Add a project title and check the length of your notes.');
+    return { field, owner: member.seat, revision, value: JSON.stringify(record) };
   }
   const dealKey = opportunityKey.exec(field);
   if (dealKey) {

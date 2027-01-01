@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { env } from 'cloudflare:test';
-import { generateSyncKey } from '@bloomlab/shared';
+import { evidenceKeys, generateSyncKey } from '@bloomlab/shared';
 import { link } from './sync/handlers';
 import { career } from './career';
 import { careerAccess } from './careerAccess';
@@ -72,6 +72,41 @@ async function access(token: string, action: string, body: Record<string, string
   return r.json<{ wrapped?: string }>();
 }
 describe('Paired Career Studio', () => {
+  it('keeps evidence private, validates exact fields and rejects stale versions', async () => {
+    const a = (await learner()).session_token,
+      b = (await learner()).session_token;
+    const team = crypto.randomUUID();
+    await access(a, 'activate', await invite(team, 'A'));
+    await access(b, 'activate', await invite(team, 'B'));
+    const field = 'evidence-' + crypto.randomUUID();
+    const value = {
+      ...Object.fromEntries(evidenceKeys.map((k) => [k, ''])),
+      title: 'Draft',
+      source: 'Test notebook',
+    };
+    for (const bad of [
+      { title: ' ' },
+      { goal: 3 },
+      { result: 'x'.repeat(421) },
+      { source: null },
+      { income: 800 },
+    ])
+      await post(a, 'set', { field, revision: 0, value: { ...value, ...bad } }, 400);
+    await post(
+      a,
+      'set',
+      { field: 'evidence-team-' + crypto.randomUUID(), revision: 0, value },
+      400,
+    );
+    await post(a, 'set', { field, revision: 0, owner: 'team', value });
+    expect((await post(b, 'read')).entries).toEqual([]);
+    await post(b, 'set', { field, revision: 1, value }, 409);
+    await post(a, 'set', { field, revision: 1, value: { ...value, title: 'Record' } });
+    await post(a, 'set', { field, revision: 1, value }, 409);
+    expect((await post(a, 'read')).entries).toEqual([
+      { owner: 'A', field, revision: 2, value: { ...value, title: 'Record' } },
+    ]);
+  });
   it('isolates private opportunities and catches conflicting partner updates and invalid deals', async () => {
     const a = (await learner()).session_token,
       b = (await learner()).session_token;
