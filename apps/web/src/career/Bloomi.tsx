@@ -3,12 +3,14 @@ import {
   assignmentLimit,
   coachingHistoryLimit,
   coachingPlan,
+  validMeasurement,
   type CoachingPlan,
 } from '@bloomlab/shared';
 import { IconArrowRight, IconChat } from '@bloomlab/design-system';
 import { command, nameOf, plus, today, type Context } from './course';
 import { coaching, journal, type Destination, type Focus } from './bloomiModel';
 import { Explain } from '../content/Explain';
+import { Compare, Progress, type Comparison } from './CoachingResults';
 import { BloomiChat } from './BloomiChat';
 import { practiceSteps } from './practiceSteps';
 import s from './Bloomi.module.css';
@@ -52,17 +54,32 @@ function Editor({
   report: (v: string) => void;
 }) {
   const { value, closing, outcome, revision } = draft;
+  const [pair, compare] = useState<Comparison>({ measure: '', before: '', after: '' });
+  const measurement = {
+    measure: pair.measure,
+    before: Number(pair.before),
+    after: Number(pair.after),
+  };
+  const measuring = closing && !!pair.measure;
+  const incomplete = measuring && (!pair.before || !pair.after || !validMeasurement(measurement));
   const { field, saved } = notes;
   const stale = (saved?.revision ?? 0) !== revision;
   const change = (patch: Partial<CoachingPlan>) => set({ ...draft, value: { ...value, ...patch } });
   async function save() {
+    if (incomplete) return;
     const record = closing
       ? {
           ...value,
           action: '',
           date: '',
           history: [
-            { date: today(), action: value.action, lead: value.lead, outcome },
+            {
+              date: today(),
+              action: value.action,
+              lead: value.lead,
+              outcome,
+              ...(measuring ? { measurement } : {}),
+            },
             ...value.history,
           ].slice(0, coachingHistoryLimit),
         }
@@ -100,6 +117,7 @@ function Editor({
               onChange={(e) => set({ ...draft, outcome: e.target.value })}
             />
           </label>
+          <Compare value={pair} change={compare} />
           <p>
             Keep an observation or a blocker. Closing this action adds it to the last six check-ins.
           </p>
@@ -201,7 +219,7 @@ function Editor({
       <div className="cs-row">
         <button
           className="cs-main"
-          disabled={ctx.busy || stale || !(closing ? outcome : value.action).trim()}
+          disabled={ctx.busy || stale || incomplete || !(closing ? outcome : value.action).trim()}
         >
           {team ? 'Save for both partners' : 'Save privately'}
         </button>
@@ -295,6 +313,7 @@ function Commitments({
         </>
       )}
       <span role="status">{message}</span>
+      <Progress course={ctx.course} plan={plan} team={team} />
       <History ctx={ctx} plan={plan} />
     </aside>
   );

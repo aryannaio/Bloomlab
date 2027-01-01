@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import type { CoachReview, Desk } from '@bloomlab/shared';
+import type { CoachReview, CoachingMode, Desk } from '@bloomlab/shared';
 import { officeCoachMode, reviewOfficeDraft } from '../ai/client';
 type Phase = 'checking' | 'unavailable' | 'ready' | 'sending' | 'failed' | 'done';
-export function useReview(desk: Desk, coaching = false) {
+export function useReview(desk: Desk, coaching: boolean | CoachingMode = false) {
   const [phase, set] = useState<Phase>();
   const [review, show] = useState<CoachReview>();
   const [notice, report] = useState('');
