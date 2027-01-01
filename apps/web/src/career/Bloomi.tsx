@@ -8,6 +8,7 @@ import {
 import { IconArrowRight, IconChat } from '@bloomlab/design-system';
 import { command, nameOf, plus, today, type Context } from './course';
 import { coaching, journal, type Destination, type Focus } from './bloomiModel';
+import { Explain } from '../content/Explain';
 import { BloomiChat } from './BloomiChat';
 import { practiceSteps } from './practiceSteps';
 import s from './Bloomi.module.css';
@@ -316,8 +317,12 @@ function Exercise({
     <div className={s.exercise}>
       <small>Guided practice · {minutes} min · No API credits</small>
       <h3>{focus.title}</h3>
-      <p>{focus.why}</p>
-      <div className={s.action}>{focus.action}</div>
+      <p>
+        <Explain>{focus.why}</Explain>
+      </p>
+      <div className={s.action}>
+        <Explain>{focus.action}</Explain>
+      </div>
       <button aria-expanded={detail} onClick={() => show(!detail)}>
         {detail ? 'Hide steps' : 'Break it down'}
       </button>
@@ -335,7 +340,7 @@ function Exercise({
         </ol>
       )}
       <p>
-        <b>How to check</b> · {focus.test}
+        <b>How to check</b> · <Explain>{focus.test}</Explain>
       </p>
       {!committed && (
         <button className="cs-main" onClick={onOpen}>
