@@ -1,0 +1,377 @@
+import { useState } from 'react';
+import { coachingHistoryLimit, coachingPlan, type CoachingPlan } from '@bloomlab/shared';
+import { IconArrowRight, IconChat } from '@bloomlab/design-system';
+import { command, nameOf, plus, today, type Context } from './course';
+import { coaching, journal, type Destination, type Focus } from './bloomiModel';
+import { BloomiChat } from './BloomiChat';
+import { practiceSteps } from './practiceSteps';
+import s from './Bloomi.module.css';
+
+type Props = { ctx: Context; go: (to: Destination, day?: number, team?: boolean) => void };
+type Space = Props & { team: boolean };
+type Notes = ReturnType<typeof journal>;
+type Draft = { value: CoachingPlan; revision: number; closing: boolean; outcome: string };
+function History({ ctx, plan }: { ctx: Context; plan: CoachingPlan }) {
+  return (
+    <div className={s.history}>
+      <h3>Recent check-ins</h3>
+      {!plan.history.length && (
+        <p>Finish a commitment to keep your first takeaway here. Bloomi keeps the last six.</p>
+      )}
+      {plan.history.map((row, i) => (
+        <details key={i} open={i === 0}>
+          <summary>
+            {row.date} · {nameOf(row.lead, ctx.course)}
+          </summary>
+          <p>{row.action}</p>
+          <b>{row.outcome}</b>
+        </details>
+      ))}
+    </div>
+  );
+}
+function Editor({
+  ctx,
+  notes,
+  team,
+  draft,
+  set,
+  report,
+}: {
+  ctx: Context;
+  notes: Notes;
+  team: boolean;
+  draft: Draft;
+  set: (value?: Draft) => void;
+  report: (v: string) => void;
+}) {
+  const { value, closing, outcome, revision } = draft;
+  const { field, saved } = notes;
+  const stale = (saved?.revision ?? 0) !== revision;
+  const change = (patch: Partial<CoachingPlan>) => set({ ...draft, value: { ...value, ...patch } });
+  async function save() {
+    const record = closing
+      ? {
+          ...value,
+          action: '',
+          date: '',
+          history: [
+            { date: today(), action: value.action, lead: value.lead, outcome },
+            ...value.history,
+          ].slice(0, coachingHistoryLimit),
+        }
+      : value;
+    const clean = coachingPlan(record);
+    if (!clean || stale || ctx.busy) return;
+    const ok = await ctx.update(command(field, clean, saved));
+    if (ok) set();
+    report(
+      ok
+        ? team
+          ? 'Saved for both partners.'
+          : 'Saved privately.'
+        : 'Could not confirm the save. Your draft is still here.',
+    );
+  }
+  return (
+    <form
+      data-draft="pending"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void save();
+      }}
+    >
+      {closing ? (
+        <>
+          <p>{value.action}</p>
+          <label>
+            What happened? What will you try next?
+            <textarea
+              required
+              maxLength={300}
+              rows={4}
+              value={outcome}
+              onChange={(e) => set({ ...draft, outcome: e.target.value })}
+            />
+          </label>
+          <p>
+            Keep an observation or a blocker. Closing this action adds it to the last six check-ins.
+          </p>
+        </>
+      ) : (
+        <>
+          <label>
+            Goal
+            <input
+              maxLength={160}
+              value={value.goal}
+              placeholder="What do you want to improve?"
+              onChange={(e) => change({ goal: e.target.value })}
+            />
+          </label>
+          <label>
+            Next commitment
+            <textarea
+              rows={3}
+              required
+              maxLength={140}
+              value={value.action}
+              onChange={(e) => change({ action: e.target.value })}
+            />
+          </label>
+          <label>
+            Check-in date · Manila
+            <input
+              type="date"
+              required
+              min={today()}
+              max="2099-12-31"
+              value={value.date}
+              onChange={(e) => change({ date: e.target.value })}
+            />
+          </label>
+          {team && (
+            <label>
+              Owner
+              <select
+                value={value.lead}
+                onChange={(e) => change({ lead: e.target.value === 'A' ? 'A' : 'B' })}
+              >
+                {(['A', 'B'] as const).map((k) => (
+                  <option key={k} value={k}>
+                    {nameOf(k, ctx.course)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <label>
+            Time for a session
+            <select
+              value={value.minutes}
+              onChange={(e) =>
+                change({ minutes: Number(e.target.value) as CoachingPlan['minutes'] })
+              }
+            >
+              {[15, 30, 60].map((n) => (
+                <option key={n} value={n}>
+                  {n} minutes
+                </option>
+              ))}
+            </select>
+          </label>
+        </>
+      )}
+      <p>
+        {team ? 'Both partners can see and change this plan.' : 'Only you can see this plan.'} Leave
+        out confidential details.
+      </p>
+      {stale && (
+        <p role="alert">
+          This plan changed elsewhere. Copy your edits and cancel to see the latest version.
+        </p>
+      )}
+      <div className="cs-row">
+        <button
+          className="cs-main"
+          disabled={ctx.busy || stale || !(closing ? outcome : value.action).trim()}
+        >
+          {team ? 'Save for both partners' : 'Save privately'}
+        </button>
+        <button
+          type="button"
+          disabled={ctx.busy}
+          onClick={() => {
+            set();
+            report('');
+          }}
+        >
+          Cancel edit
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function Commitments({
+  ctx,
+  team,
+  notes,
+  focus,
+}: {
+  ctx: Context;
+  team: boolean;
+  notes: Notes;
+  focus: Focus;
+}) {
+  const { plan, saved } = notes;
+  const [draft, set] = useState<Draft>();
+  const [message, report] = useState('');
+  function begin(closing: boolean) {
+    const action = plan.action || (focus.action.length <= 140 ? focus.action : '');
+    const date = closing || plan.date >= today() ? plan.date : plus(today(), 1);
+    report('');
+    set({ revision: saved?.revision ?? 0, closing, outcome: '', value: { ...plan, action, date } });
+  }
+  return (
+    <aside className={s.notes} aria-label="Coaching notebook">
+      <small>{team ? 'Shared with both partners' : 'Your private notebook'}</small>
+      <h3>{draft?.closing ? 'Record the outcome' : 'Next commitment'}</h3>
+      {draft ? (
+        <Editor {...{ ctx, team, notes, draft, set, report }} />
+      ) : (
+        <>
+          {plan.goal && (
+            <p>
+              <b>Goal</b> · {plan.goal}
+            </p>
+          )}
+          {plan.action ? (
+            <>
+              <strong>{plan.action}</strong>
+              <p>
+                {nameOf(plan.lead, ctx.course)} · {plan.date}{' '}
+                {plan.date < today() ? '· Overdue' : plan.date === today() ? '· Due today' : ''}
+              </p>
+            </>
+          ) : (
+            <p>Choose one action and a date. Bloomi will bring it back here when you return.</p>
+          )}
+          <div className="cs-row">
+            {plan.action && (
+              <button className="cs-main" onClick={() => begin(true)}>
+                Check in
+              </button>
+            )}
+            <button onClick={() => begin(false)}>
+              {plan.action ? 'Edit plan' : 'Set a commitment'}
+            </button>
+          </div>
+        </>
+      )}
+      <span role="status">{message}</span>
+      <History ctx={ctx} plan={plan} />
+    </aside>
+  );
+}
+
+function Exercise({
+  focus,
+  minutes,
+  onOpen,
+  committed,
+}: {
+  focus: Focus;
+  minutes: number;
+  onOpen: () => void;
+  committed: boolean;
+}) {
+  const [detail, show] = useState(false);
+  const steps = practiceSteps(focus, committed);
+  return (
+    <div className={s.exercise}>
+      <small>Guided practice · {minutes} min · No API credits</small>
+      <h3>{focus.title}</h3>
+      <p>{focus.why}</p>
+      <div className={s.action}>{focus.action}</div>
+      <button aria-expanded={detail} onClick={() => show(!detail)}>
+        {detail ? 'Hide steps' : 'Break it down'}
+      </button>
+      {detail && (
+        <ol>
+          <li>
+            <b>{minutes / 5} min</b> · {steps[0]}
+          </li>
+          <li>
+            <b>{(minutes * 3) / 5} min</b> · {steps[1]}
+          </li>
+          <li>
+            <b>{minutes / 5} min</b> · {steps[2]}
+          </li>
+        </ol>
+      )}
+      <p>
+        <b>How to check</b> · {focus.test}
+      </p>
+      {!committed && (
+        <button className="cs-main" onClick={onOpen}>
+          {focus.button} <IconArrowRight size={15} />
+        </button>
+      )}
+    </div>
+  );
+}
+
+function Session({ ctx, team, go }: Space) {
+  const notes = journal(ctx.course, team);
+  const { plan } = notes;
+  const options = coaching(ctx.course, team, plan);
+  const [topic, pick] = useState('Today');
+  const focus: Focus = Object.entries(options).find(([key]) => key === topic)?.[1] ?? options.Today;
+  return (
+    <>
+      <div className={s.topics} role="group" aria-label="Coaching focus">
+        {Object.keys(options).map((key) => (
+          <button key={key} aria-pressed={topic === key} onClick={() => pick(key)}>
+            {key}
+          </button>
+        ))}
+      </div>
+      <div className={s.grid}>
+        <div>
+          <Exercise
+            key={topic}
+            focus={focus}
+            minutes={plan.minutes}
+            committed={topic === 'Today' && !!plan.action}
+            onOpen={() => go(focus.to, focus.day, team)}
+          />
+          <BloomiChat focus={focus} plan={plan} team={team} systems={ctx.course.seat === 'A'} />
+        </div>
+        <Commitments {...{ ctx, team, notes, focus }} />
+      </div>
+    </>
+  );
+}
+export function Bloomi({ ctx, go, initialTeam = false }: Props & { initialTeam?: boolean }) {
+  const [team, share] = useState(initialTeam);
+  function switchSpace(next: boolean) {
+    if (
+      next !== team &&
+      !ctx.busy &&
+      (!document.querySelector('.career [data-draft]') ||
+        confirm('Discard unsaved edits and switch coaching spaces?'))
+    )
+      share(next);
+  }
+  return (
+    <article className={s.bloomi} data-review-private aria-label="Bloomi coaching">
+      <header className={s.hero}>
+        <div className={s.mark} aria-hidden="true">
+          {[0, 1, 2, 3, 4, 5].map((n) => (
+            <i key={n} style={{ transform: 'rotate(' + n * 60 + 'deg)' }} />
+          ))}
+        </div>
+        <div>
+          <small>
+            <IconChat size={15} /> Bloomi · Business coach
+          </small>
+          <h2>
+            {team
+              ? 'Bloomwired check-in'
+              : nameOf(ctx.course.seat, ctx.course) + '’s coaching session'}
+          </h2>
+        </div>
+        <div className={s.switch} role="group" aria-label="Coaching space">
+          <button aria-pressed={!team} onClick={() => switchSpace(false)}>
+            Just me
+          </button>
+          <button aria-pressed={team} onClick={() => switchSpace(true)}>
+            Bloomwired
+          </button>
+        </div>
+      </header>
+      <Session key={String(team) + ctx.course.seat} {...{ ctx, team, go }} />
+    </article>
+  );
+}

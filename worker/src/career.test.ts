@@ -72,6 +72,56 @@ async function access(token: string, action: string, body: Record<string, string
   return r.json<{ wrapped?: string }>();
 }
 describe('Paired Career Studio', () => {
+  it('separates Bloomi notebooks, guards partner changes and validates check-in data', async () => {
+    const a = (await learner()).session_token,
+      b = (await learner()).session_token;
+    const team = crypto.randomUUID();
+    await access(a, 'activate', await invite(team, 'A'));
+    await access(b, 'activate', await invite(team, 'B'));
+    const field = 'bloomi-mine';
+    const value = {
+      action: 'Test flow',
+      date: '2027-02-01',
+      lead: 'A',
+      minutes: 30,
+      goal: 'Build proof',
+      history: [],
+    };
+    for (const patch of [
+      { lead: 'B' },
+      { date: '2027-02-31' },
+      { minutes: 99 },
+      { action: ' ' },
+      { goal: 'x'.repeat(161) },
+      { history: [null] },
+      { history: [{ action: 'x', date: value.date, lead: 'B', outcome: 'x' }] },
+      { privateData: 'no' },
+    ]) {
+      await post(a, 'set', { field, revision: 0, value: { ...value, ...patch } }, 400);
+    }
+    await post(a, 'set', { field, revision: 0, owner: 'team', value });
+    expect((await post(b, 'read')).entries).toEqual([]);
+    await post(a, 'set', {
+      field: 'bloomi-team',
+      revision: 0,
+      value: { ...value, goal: 'Joint', lead: 'B' },
+    });
+    const partner = await post(b, 'read');
+    expect(partner.entries).toHaveLength(1);
+    expect(partner.entries[0]).toMatchObject({ field: 'bloomi-team', owner: 'team' });
+    await post(b, 'set', { field: 'bloomi-team', revision: 0, value }, 409);
+    await post(b, 'set', {
+      field: 'bloomi-team',
+      revision: 1,
+      value: {
+        ...value,
+        action: '',
+        date: '',
+        history: [{ action: 'Test flow', date: value.date, lead: 'B', outcome: 'Pass' }],
+      },
+    });
+    expect((await post(a, 'read')).entries).toHaveLength(2);
+  });
   it('keeps evidence private, validates exact fields and rejects stale versions', async () => {
     const a = (await learner()).session_token,
       b = (await learner()).session_token;

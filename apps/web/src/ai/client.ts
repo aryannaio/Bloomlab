@@ -95,10 +95,11 @@ export async function officeCoachMode() {
   return settings.mode;
 }
 
-export async function reviewOfficeDraft(desk: Desk, text: string) {
+export async function reviewOfficeDraft(desk: Desk, text: string, coaching = false) {
   if ((await isOff(db)) || (await loadWorkspace<AiMode>('ai.mode')) !== 'Full')
     throw new Error('Full coaching is not enabled.');
   const data = await aiRequest<CoachReview>('office', {
+    ...(coaching ? { coaching: true } : {}),
     request_id: crypto.randomUUID(),
     desk,
     text,

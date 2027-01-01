@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { CoachReview, Desk } from '@bloomlab/shared';
-import { officeCoachMode, reviewOfficeDraft } from '../ai/client';
+import { useReview } from './useReview';
 import { localCheck, reviewCopy } from './coachModel';
 import styles from './OfficeCoach.module.css';
 
@@ -25,46 +25,6 @@ function Feedback({ review }: { review: CoachReview }) {
       <p>Verify the details yourself. Your worksheet is unchanged. Only you see this feedback.</p>
     </div>
   );
-}
-
-type Phase = 'checking' | 'unavailable' | 'ready' | 'sending' | 'failed' | 'done';
-function useReview(desk: Desk) {
-  const [phase, set] = useState<Phase>();
-  const [review, show] = useState<CoachReview>();
-  const [notice, report] = useState('');
-  async function prepare() {
-    set('checking');
-    report('');
-    show(undefined);
-    try {
-      const mode = await officeCoachMode();
-      if (mode === 'Full') return set('ready');
-      report(
-        mode === 'Paused'
-          ? 'Optional reviews pause once 60% of your monthly AI budget is used or reserved. You can keep using the local check.'
-          : 'AI Coaching is ' +
-              mode +
-              '. Optional draft reviews use Full mode. You can still use the local check and copy a brief.',
-      );
-    } catch {
-      report('Could not check AI availability. Try again when connected. No draft was sent.');
-    }
-    set('unavailable');
-  }
-  async function send(text: string) {
-    if (phase !== 'ready' || !text.trim() || text.length > 4500) return;
-    set('sending');
-    try {
-      show(await reviewOfficeDraft(desk, text.trim()));
-      set('done');
-    } catch {
-      report(
-        'No feedback was returned. Check your AI settings, available budget and connection before starting a new review. Your draft is unchanged.',
-      );
-      set('failed');
-    }
-  }
-  return { phase, prepare, review, send, notice };
 }
 
 function ReviewForm({

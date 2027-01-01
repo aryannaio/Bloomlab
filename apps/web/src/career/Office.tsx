@@ -13,6 +13,7 @@ import { checklist, dailyPlan } from './dailyPlan';
 import { example, formFor, draft, hints, prompts } from './officeModel';
 import styles from './Office.module.css';
 import { OfficeCoach } from './OfficeCoach';
+import { PricingPlanner } from './PricingPlanner';
 import scene from './office-scene.svg';
 
 const icons = [IconCampaign, IconChat, IconReceipt, IconBolt, IconRecords, IconMap];
@@ -139,9 +140,10 @@ function Output({
   );
 }
 
-type SheetProps = { ctx: Context; desk: Desk; shared: boolean };
-function Sheet({ ctx, desk, shared }: SheetProps) {
+type SheetProps = { ctx: Context; desk: Desk; shared: boolean; planner: boolean };
+function Sheet({ ctx, desk, shared, planner }: SheetProps) {
   const { seat } = ctx.course;
+  const [planning, showPlanner] = useState(planner && !shared && desk === 'Pricing');
   const name = nameOf(seat, ctx.course);
   const form = formFor(desk, shared, seat, name);
   const id = 'office-' + (shared ? 'team' : 'mine') + '-' + desk;
@@ -178,68 +180,89 @@ function Sheet({ ctx, desk, shared }: SheetProps) {
     >
       <small>
         {shared ? 'Shared with your partner' : 'Private to you'} ·{' '}
-        {saved ? 'Saved version ' + saved.revision : 'Editable example'}
+        {planning
+          ? 'Practice only'
+          : saved
+            ? 'Saved version ' + saved.revision
+            : 'Editable example'}
       </small>
-      <h2>{headings[index]}</h2>
-      <p>{hints[index]}</p>
-      <div className={styles.columns}>
-        <div>
-          {form.map(([label], i) => (
-            <label key={label}>
-              {label}
-              <textarea
-                rows={desk === 'Pricing' ? 1 : 2}
-                maxLength={1500}
-                disabled={ctx.busy}
-                value={fields[i]}
-                inputMode={desk === 'Pricing' ? 'decimal' : 'text'}
-                onChange={(e) => {
-                  const next = fields.map((v, j) => (j === i ? e.target.value : v));
-                  set({ fields: next, base: edit ? edit.base : saved });
-                  report('');
-                }}
-              />
-            </label>
-          ))}
-          {conflict && (
-            <p role="alert">
-              A newer version is available. Download your draft before loading the saved version.
-            </p>
-          )}
-          <div className="cs-row">
-            <button
-              className="cs-main"
-              disabled={ctx.busy || conflict || !valid || (!edit && !!saved)}
-              onClick={() => void save()}
-            >
-              {shared ? 'Save for both of us' : 'Save privately'}
+      <h2>{planning ? 'Project or retainer?' : headings[index]}</h2>
+      {desk === 'Pricing' && !shared && (
+        <>
+          <div className="cs-row" role="group" aria-label="Pricing tools">
+            <button aria-pressed={!planning} onClick={() => showPlanner(false)}>
+              Quick estimate
             </button>
-            {edit && (
-              <button
-                disabled={ctx.busy}
-                onClick={() => {
-                  if (confirm('Discard your unsaved edits?')) {
-                    set(undefined);
-                    report('');
-                  }
-                }}
-              >
-                {conflict ? 'Load latest' : 'Discard edits'}
-              </button>
-            )}
+            <button aria-pressed={planning} onClick={() => showPlanner(true)}>
+              Pricing planner
+            </button>
           </div>
-          <p role="status">{message || (edit ? 'Unsaved edits' : '')}</p>
+          <div hidden={!planning}>
+            <PricingPlanner sheet={valid ? fields : undefined} />
+          </div>
+        </>
+      )}
+      <div hidden={planning}>
+        <p>{hints[index]}</p>
+        <div className={styles.columns}>
+          <div>
+            {form.map(([label], i) => (
+              <label key={label}>
+                {label}
+                <textarea
+                  rows={desk === 'Pricing' ? 1 : 2}
+                  maxLength={1500}
+                  disabled={ctx.busy}
+                  value={fields[i]}
+                  inputMode={desk === 'Pricing' ? 'decimal' : 'text'}
+                  onChange={(e) => {
+                    const next = fields.map((v, j) => (j === i ? e.target.value : v));
+                    set({ fields: next, base: edit ? edit.base : saved });
+                    report('');
+                  }}
+                />
+              </label>
+            ))}
+            {conflict && (
+              <p role="alert">
+                A newer version is available. Download your draft before loading the saved version.
+              </p>
+            )}
+            <div className="cs-row">
+              <button
+                className="cs-main"
+                disabled={ctx.busy || conflict || !valid || (!edit && !!saved)}
+                onClick={() => void save()}
+              >
+                {shared ? 'Save for both of us' : 'Save privately'}
+              </button>
+              {edit && (
+                <button
+                  disabled={ctx.busy}
+                  onClick={() => {
+                    if (confirm('Discard your unsaved edits?')) {
+                      set(undefined);
+                      report('');
+                    }
+                  }}
+                >
+                  {conflict ? 'Load latest' : 'Discard edits'}
+                </button>
+              )}
+            </div>
+            <p role="status">{message || (edit ? 'Unsaved edits' : '')}</p>
+          </div>
+          <Output key={id} text={text} title={titles[index]!} desk={desk} brief={brief} />
         </div>
-        <Output key={id} text={text} title={titles[index]!} desk={desk} brief={brief} />
+        <OfficeCoach desk={desk} labels={form.map(([label]) => label)} fields={fields} />
       </div>
-      <OfficeCoach desk={desk} labels={form.map(([label]) => label)} fields={fields} />
     </article>
   );
 }
 
-export function Office(ctx: Context) {
+export function Office(ctx: Context & { planner?: boolean }) {
   const [shared, share] = useState(false);
-  const [desk, choose] = useState<Desk>('Offer');
+  const [desk, choose] = useState<Desk>(ctx.planner ? 'Pricing' : 'Offer');
   const who = nameOf(ctx.course.seat, ctx.course);
   function canSwitch() {
     return (
@@ -301,7 +324,13 @@ export function Office(ctx: Context) {
           );
         })}
       </div>
-      <Sheet key={String(shared) + desk} ctx={ctx} desk={desk} shared={shared} />
+      <Sheet
+        key={ctx.course.seat + String(shared) + desk}
+        ctx={ctx}
+        desk={desk}
+        shared={shared}
+        planner={!!ctx.planner}
+      />
       <Today ctx={ctx} shared={shared} />
     </section>
   );

@@ -168,9 +168,17 @@ function Editor({ ctx, w }: { ctx: Context; w: number }) {
     </div>
   );
 }
-export function Portfolio({ ctx, initial }: { ctx: Context; initial: number }) {
+export function Portfolio({
+  ctx,
+  initial,
+  evidence = false,
+}: {
+  ctx: Context;
+  initial: number;
+  evidence?: boolean;
+}) {
   const [w, select] = useState(initial);
-  const [real, setReal] = useState(false);
+  const [real, setReal] = useState(evidence);
   return (
     <>
       <div role="group" aria-label="Portfolio workspace" className="cs-row">

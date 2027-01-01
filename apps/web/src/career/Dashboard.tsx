@@ -22,6 +22,7 @@ import { measures, personalTarget, results } from './businessResults';
 import { checklist, dailyPlan, type Move } from './dailyPlan';
 import { CapacityTool, NextContact } from './PlanTools';
 import { dueForMe } from './pipelineModel';
+import { journal } from './bloomiModel';
 import { useState } from 'react';
 import { EntryField } from './Review';
 import styles from './Dashboard.module.css';
@@ -226,12 +227,24 @@ function Activity({ report, open }: { report: Report; open: () => void }) {
   );
 }
 
-export function Dashboard({ ctx, navigate }: { ctx: Context; navigate: Navigate }) {
+export function Dashboard({
+  ctx,
+  navigate,
+  checkIn,
+}: {
+  ctx: Context;
+  navigate: Navigate;
+  checkIn?: (team: boolean) => void;
+}) {
   const { course } = ctx;
   const plan = dailyPlan(course);
   const report = results(course, plan.week);
   const { date } = checklist(course, false);
   const pending = dueForMe(course, date);
+  const reminders = [false, true].filter((team) => {
+    const { plan } = journal(course, team);
+    return plan.action && plan.date <= date && plan.lead === course.seat;
+  });
   const first = pending[0];
   const period =
     date < course.start
@@ -263,6 +276,16 @@ export function Dashboard({ ctx, navigate }: { ctx: Context; navigate: Navigate 
           </span>
         </div>
       </header>
+      {checkIn && reminders.length > 0 && (
+        <div className="cs-row" data-review-private>
+          <b>Bloomi · Check-in due</b>
+          {reminders.map((team) => (
+            <button key={String(team)} onClick={() => checkIn(team)}>
+              {team ? 'Review Bloomwired plan' : 'Review my commitment'}
+            </button>
+          ))}
+        </div>
+      )}
       <div className={styles.columns}>
         <DailyList ctx={ctx} plan={plan} navigate={navigate} />
         <div className={styles.side}>

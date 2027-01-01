@@ -1,6 +1,7 @@
 import { HttpError, readJson } from './sync/handlers';
 import {
   capacity,
+  coachingPlan,
   evidenceKey,
   projectEvidence,
   followUp,
@@ -142,6 +143,17 @@ function entry(body: Input, member: Member) {
       revision,
       value: JSON.stringify({ date, mask }),
     };
+  }
+  if (field === 'bloomi-mine' || field === 'bloomi-team') {
+    const plan = coachingPlan(value);
+    const shared = field === 'bloomi-team';
+    if (
+      !plan ||
+      (!shared &&
+        (plan.lead !== member.seat || plan.history.some((row) => row.lead !== member.seat)))
+    )
+      return fail('Check your goal, next action and review date.');
+    return { field, owner: shared ? 'team' : member.seat, revision, value: JSON.stringify(plan) };
   }
   if (evidenceKey.test(field)) {
     const record = projectEvidence(value);

@@ -64,6 +64,18 @@ async function setup(member = true) {
   }
   return { set, id, input, send, provider };
 }
+it('routes only the approved Bloomi message through the metered review path', async () => {
+  const { send, provider } = await setup();
+  expect((await send({ coaching: true, consent: false })).status).toBe(400);
+  expect((await send({ coaching: true, desk: 'Mentor', text: 'Explain this test.' })).status).toBe(
+    200,
+  );
+  expect(provider).toHaveBeenCalledOnce();
+  expect(provider.mock.calls[0]![0].stable).toContain('Bloomi');
+  expect(provider.mock.calls[0]![0].stable).toContain('available time');
+  expect(provider.mock.calls[0]![0].stable).not.toContain('twenty minutes');
+  expect(provider.mock.calls[0]![0].submission).toBe('Explain this test.');
+});
 it('restricts Office reviews to explicit Full-mode members within budget', async () => {
   const { set, send, provider } = await setup();
   for (const mode of ['Off', 'Limited']) {
