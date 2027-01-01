@@ -24,6 +24,23 @@ button.word:focus-visible {
   outline: 2px solid #6140b4;
   outline-offset: 2px;
 }
+/* Touch targets must stay easy to tap even for short terms such as QA. */
+@media (max-width: 767px), (pointer: coarse) {
+  button.word,
+  :global(.career) button.word {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    max-width: 100%;
+    vertical-align: middle;
+    background: #eeeaff;
+    color: #36286c;
+    border-radius: 8px;
+    padding-inline: 5px;
+  }
+}
 .definition {
   position: fixed;
   z-index: 1000;
