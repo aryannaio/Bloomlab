@@ -1,7 +1,7 @@
 import { webcrypto } from 'node:crypto';
 import { afterEach, expect, it, vi } from 'vitest';
 import { generateSyncKey } from '@bloomlab/shared';
-import { accountOrigin, signIn } from './email';
+import { accountOrigin, signIn, recover } from './email';
 
 const original = 'https://bloomlab.cool-sunset-2169.workers.dev';
 const current = 'https://bloomdeck.co';
@@ -18,6 +18,23 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 
+it('wraps a new key for the original learner, sends no password and lets the same device reconnect', async () => {
+  vi.stubGlobal('crypto', webcrypto);
+  const email = 'person@example.invalid',
+    password = 'example test password only';
+  const api = vi.fn().mockResolvedValueOnce(Response.json({ ok: true }));
+  vi.stubGlobal('fetch', api);
+  expect(await recover(email, 'sample', password)).toBe(true);
+  const payload = api.mock.calls[0]![1].body;
+  expect(payload).not.toContain(password);
+  expect(payload).not.toContain(email);
+  const { wrapped, secret } = JSON.parse(payload);
+  expect(wrapped).toHaveLength(160);
+  api.mockResolvedValueOnce(Response.json({ wrapped, learnerId: 'first' }));
+  device.ensureDevice.mockResolvedValue({ learner_id: 'first', sync_key: generateSyncKey() });
+  await signIn(email, password, '');
+  expect(device.linkThisDevice).toHaveBeenCalledWith(secret);
+});
 it('keeps preview and unrecognised origins separate from the production account namespace', () => {
   expect(accountOrigin(current)).toBe(original);
   for (const origin of [

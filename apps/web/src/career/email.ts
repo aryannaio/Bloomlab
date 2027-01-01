@@ -21,7 +21,7 @@ async function request(body: Record<string, string>, token?: string | null) {
     body: JSON.stringify(body),
   });
   if (!result.ok) throw Error(denied);
-  return (await result.json()) as { wrapped?: string; ok?: boolean };
+  return (await result.json()) as { wrapped?: string; learnerId?: string; ok?: boolean };
 }
 
 // Both production URLs serve the same learner accounts. Keep the original salt
@@ -54,10 +54,46 @@ async function derive(address: string, password: string) {
   return { key, proof: hex(new Uint8Array(bits, 0, 32)) };
 }
 
-export async function signIn(email: string, password: string, setup: string) {
-  const address = hex(
+async function addressOf(email: string) {
+  return hex(
     new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(email.trim().toLowerCase()))),
   );
+}
+
+async function wrap(key: CryptoKey, secret: string) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  return (
+    hex(iv) +
+    hex(
+      new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(secret))),
+    )
+  );
+}
+
+export async function recover(email: string, token: string, password: string) {
+  const body: Record<string, string> = token
+    ? { action: 'reset', token }
+    : { action: 'request', email };
+  if (token) {
+    const address = await addressOf(email);
+    const { key, proof } = await derive(address, password);
+    const secret = generateSyncKey();
+    Object.assign(body, { address, proof, secret, wrapped: await wrap(key, secret) });
+  }
+  const result = await fetch('/api/career/password', {
+    method: 'POST',
+    cache: 'no-store',
+    signal: AbortSignal.timeout(20000),
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (token && result.status === 400) return false;
+  if (!result.ok || (await result.json()).ok !== true) throw Error('Recovery unavailable');
+  return true;
+}
+
+export async function signIn(email: string, password: string, setup: string) {
+  const address = await addressOf(email);
   const device = await ensureDevice();
   const mismatch =
     'This browser already belongs to a learner. Use your own browser profile or device.';
@@ -66,18 +102,11 @@ export async function signIn(email: string, password: string, setup: string) {
   if (setup) {
     if (!device.learner_id.startsWith('local:') && !device.sync_key) throw Error(mismatch);
     const secret = device.sync_key || generateSyncKey();
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const wrapped =
-      hex(iv) +
-      hex(
-        new Uint8Array(
-          await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(secret)),
-        ),
-      );
+    const wrapped = await wrap(key, secret);
     const linked = device.session_token ? device : (await linkThisDevice(secret)).device;
     await request({ action: 'activate', address, setup, proof, wrapped }, linked.session_token);
   } else {
-    const { wrapped } = await request({ action: 'login', address, proof });
+    const { wrapped, learnerId } = await request({ action: 'login', address, proof });
     if (!wrapped || !/^([a-f0-9]{160})$/.test(wrapped)) throw Error(denied);
     const clear = await crypto.subtle.decrypt(
       { name: 'AES-GCM', iv: bytes(wrapped.slice(0, 24)) },
@@ -86,7 +115,11 @@ export async function signIn(email: string, password: string, setup: string) {
     );
     const secret = normalizeSyncKey(new TextDecoder().decode(clear));
     if (!secret.ok) throw Error(denied);
-    if (!device.learner_id.startsWith('local:') && device.sync_key !== secret.key)
+    if (
+      !device.learner_id.startsWith('local:') &&
+      device.learner_id !== learnerId &&
+      device.sync_key !== secret.key
+    )
       throw Error(mismatch);
     await linkThisDevice(secret.key);
   }

@@ -35,7 +35,7 @@ import { DeviceIdentity } from './DeviceIdentity';
 import styles from './SyncScreen.module.css';
 
 const RECOVERY_WARNING =
-  'Keep this recovery key somewhere safe. There is no automatic password reset. Anyone with this key can access your progress.';
+  'Keep this recovery key somewhere safe. Anyone with this key can access your progress. Resetting a Career Studio password replaces the key.';
 
 const TONES: Record<SyncStatus, StatusTone> = {
   offline: 'warning',

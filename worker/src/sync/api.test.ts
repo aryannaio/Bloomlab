@@ -361,6 +361,8 @@ describe('schema (DATA-004, DATA-005)', () => {
         'scenario_attachments',
         'recovery_stages',
         'career_accounts',
+        'career_resets',
+        'retired_sync_keys',
         'career_entries',
         'career_members',
         'career_teams',

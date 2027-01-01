@@ -1,8 +1,18 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { signIn } from './email';
+import { Recovery } from './Recovery';
 
-export function Access({ setup = '', linked = false }: { setup?: string; linked?: boolean }) {
+export function Access({
+  setup = '',
+  linked = false,
+  reset,
+}: {
+  setup?: string;
+  linked?: boolean;
+  reset?: string | null;
+}) {
+  const [recovery, open] = useState<string | null>(reset ?? null);
   const [busy, wait] = useState(false);
   const [error, report] = useState('');
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -28,6 +38,7 @@ export function Access({ setup = '', linked = false }: { setup?: string; linked?
       wait(false);
     }
   }
+  if (recovery !== null) return <Recovery token={recovery} back={() => open(null)} />;
   return (
     <section className="career">
       <div className="cs-banner">
@@ -86,9 +97,16 @@ export function Access({ setup = '', linked = false }: { setup?: string; linked?
               </>
             )}
             {error && <p role="alert">{error}</p>}
-            <button disabled={busy} className="cs-main">
-              {busy ? 'Connecting…' : setup ? 'Activate my account' : 'Sign in'}
-            </button>
+            <div className="cs-row">
+              <button disabled={busy} className="cs-main">
+                {busy ? 'Connecting…' : setup ? 'Activate my account' : 'Sign in'}
+              </button>
+              {!setup && (
+                <button type="button" disabled={busy} onClick={() => open('')}>
+                  Forgot password?
+                </button>
+              )}
+            </div>
           </form>
         </article>
         <article>

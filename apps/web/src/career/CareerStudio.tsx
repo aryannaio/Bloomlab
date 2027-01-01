@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { useDevice } from '../data';
 import { type Course, type Command } from './course';
 import { Board } from './Board';
@@ -38,7 +38,7 @@ function Connected({ token }: { token: string }) {
         if (seq !== serial.current) return false;
         if (!r.ok) {
           if (r.status === 401) {
-            set(undefined);
+            set(null);
           }
           warn(payload.error ?? 'Sync failed. Refresh before editing.');
           report('');
@@ -100,10 +100,15 @@ function Connected({ token }: { token: string }) {
 }
 export default function CareerStudio() {
   const device = useDevice();
-  const [setup] = useState(() => new URLSearchParams(location.hash.slice(1)).get('activate') ?? '');
+  const route = useLocation();
+  const params = new URLSearchParams(route.hash.slice(1));
+  const setup = params.get('activate') ?? '';
+  const reset = params.get('reset');
   useEffect(() => {
-    if (setup) window.history.replaceState(window.history.state, '', location.pathname);
-  }, [setup]);
+    if (setup || reset !== null)
+      window.history.replaceState(window.history.state, '', location.pathname);
+  }, [setup, reset]);
+  if (reset !== null) return <Access key={reset} reset={reset} linked={!!device?.session_token} />;
   if (setup) return <Access setup={setup} linked={!!device?.session_token} />;
   return device?.session_token ? (
     <Connected key={device.learner_id} token={device.session_token} />

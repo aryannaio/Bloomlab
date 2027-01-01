@@ -48,6 +48,9 @@
     "production": {
       "name": "bloomlab",
       "vars": { "BLOOMLAB_ENV": "production" },
+      "send_email": [
+        { "name": "RECOVERY_MAIL", "allowed_sender_addresses": ["accounts@auth.bloomdeck.co"] },
+      ],
       "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "bloomlab-media-prod" }],
       "secrets": { "required": ["SYNC_KEY_PEPPER", "ANTHROPIC_API_KEY"] },
       "d1_databases": [
