@@ -1,3 +1,4 @@
+import { withinSharedBudget, monthOfUsage, sharedLimitUsd } from './budget';
 import { getAttempt } from '../call/store';
 import type { CallState } from '../call/engine';
 import {
@@ -76,6 +77,7 @@ export async function settings(db: D1Database, learner: string): Promise<AiSetti
     .all<{ category: string; cost_usd: number }>();
   return {
     ...policy,
+    shared_limit_usd: sharedLimitUsd,
     spent_usd: totals?.spent_usd ?? 0,
     reserved_usd: totals?.reserved_usd ?? 0,
     categories: categories.results,
@@ -205,7 +207,7 @@ export async function evaluate(
     .prepare(
       `INSERT INTO ai_usage(usage_id,learner_id,created_at,purpose,model,exercise_id,reserved_usd,status,run_id)
     SELECT ?,?,?,?,?,?,?,'reserved',? FROM learners WHERE learner_id=? AND ai_mode != 'Off'
-    AND ? + COALESCE((SELECT SUM(cost_usd+reserved_usd) FROM ai_usage WHERE learner_id=? AND created_at>=?),0) <= ai_monthly_limit_usd`,
+    AND ? + COALESCE((SELECT SUM(cost_usd+reserved_usd) FROM ai_usage WHERE learner_id=? AND created_at>=?),0) <= ai_monthly_limit_usd ${withinSharedBudget}`,
     )
     .bind(
       usageId,
@@ -219,7 +221,9 @@ export async function evaluate(
       session.learnerId,
       bound,
       session.learnerId,
-      monthStart(),
+      monthOfUsage(at),
+      bound,
+      monthOfUsage(at),
     )
     .run();
   if (!reservation.meta.changes) {

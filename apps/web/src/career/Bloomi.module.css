@@ -197,3 +197,21 @@
     font-size: 22px;
   }
 }
+
+.bloomi .notes textarea[name='assignment'] {
+  field-sizing: content;
+  min-height: 6rem;
+}
+.advice .example {
+  white-space: pre-wrap;
+  border-inline-start: 3px solid #7964dd;
+  padding: 10px 14px;
+  border-radius: 0 10px 10px 0;
+  background: white;
+}
+.advice .lines {
+  font-variant-numeric: tabular-nums;
+}
+.advice b {
+  margin-bottom: 4px;
+}

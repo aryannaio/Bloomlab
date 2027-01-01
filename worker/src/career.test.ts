@@ -189,6 +189,8 @@ describe('Paired Career Studio', () => {
       lead: 'A',
       minutes: 30,
       goal: 'Build proof',
+      skills: 'Private ability',
+      decisions: 'Private choice',
       history: [],
     };
     for (const patch of [
@@ -197,6 +199,9 @@ describe('Paired Career Studio', () => {
       { minutes: 99 },
       { action: ' ' },
       { goal: 'x'.repeat(161) },
+      { skills: 4 },
+      { decisions: 'd'.repeat(301) },
+      { action: 'x'.repeat(451) },
       { history: [null] },
       { history: [{ action: 'x', date: value.date, lead: 'B', outcome: 'x' }] },
       { privateData: 'no' },

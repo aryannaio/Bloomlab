@@ -63,3 +63,4 @@ export * from './gapAnswer';
 export * from './opportunity';
 export * from './projectEvidence';
 export * from './bloomi';
+export * from './quote';

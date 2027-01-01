@@ -193,6 +193,16 @@ export function coaching(course: Course, team: boolean, plan: CoachingPlan) {
   return {
     Today: focus,
     'Win work': next,
+    Offer: {
+      title: 'Would a buyer recognize the problem?',
+      why: 'A list of tools leaves buyers guessing what they would hire you to do.',
+      action:
+        'Draft one line for a specific buyer. Name the step that fails, the work you can deliver and how the buyer can verify it.',
+      test: 'Read the line to your partner. Can they name the buyer, problem and deliverable without hints?',
+      desk: 'Offer',
+      to: 'sales',
+      button: 'Compare offer tests',
+    } satisfies Focus,
     ...(team ? {} : { Practice: skill, Portfolio: proof(course) }),
     Pricing: pricing,
     'Weekly review': review,

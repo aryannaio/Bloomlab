@@ -1,5 +1,10 @@
 import { useState } from 'react';
-import { coachingHistoryLimit, coachingPlan, type CoachingPlan } from '@bloomlab/shared';
+import {
+  assignmentLimit,
+  coachingHistoryLimit,
+  coachingPlan,
+  type CoachingPlan,
+} from '@bloomlab/shared';
 import { IconArrowRight, IconChat } from '@bloomlab/design-system';
 import { command, nameOf, plus, today, type Context } from './course';
 import { coaching, journal, type Destination, type Focus } from './bloomiModel';
@@ -110,11 +115,32 @@ function Editor({
             />
           </label>
           <label>
+            Skills and strengths
+            <textarea
+              rows={2}
+              maxLength={300}
+              placeholder="What can you deliver independently?"
+              value={value.skills ?? ''}
+              onChange={(e) => change({ skills: e.target.value })}
+            />
+          </label>
+          <label>
+            Decisions to remember
+            <textarea
+              rows={2}
+              maxLength={300}
+              placeholder="What did you decide, and why?"
+              value={value.decisions ?? ''}
+              onChange={(e) => change({ decisions: e.target.value })}
+            />
+          </label>
+          <label>
             Next commitment
             <textarea
-              rows={3}
+              rows={Math.max(3, Math.ceil(value.action.length / 30))}
               required
-              maxLength={140}
+              maxLength={assignmentLimit}
+              name="assignment"
               value={value.action}
               onChange={(e) => change({ action: e.target.value })}
             />
@@ -198,17 +224,20 @@ function Commitments({
   team,
   notes,
   focus,
+  draft,
+  set,
 }: {
   ctx: Context;
   team: boolean;
   notes: Notes;
   focus: Focus;
+  draft: Draft | undefined;
+  set: (v?: Draft) => void;
 }) {
   const { plan, saved } = notes;
-  const [draft, set] = useState<Draft>();
   const [message, report] = useState('');
   function begin(closing: boolean) {
-    const action = plan.action || (focus.action.length <= 140 ? focus.action : '');
+    const action = plan.action || (focus.action.length <= assignmentLimit ? focus.action : '');
     const date = closing || plan.date >= today() ? plan.date : plus(today(), 1);
     report('');
     set({ revision: saved?.revision ?? 0, closing, outcome: '', value: { ...plan, action, date } });
@@ -225,6 +254,21 @@ function Commitments({
             <p>
               <b>Goal</b> · {plan.goal}
             </p>
+          )}
+          {(plan.skills || plan.decisions) && (
+            <details>
+              <summary>Coaching context</summary>
+              {plan.skills && (
+                <p>
+                  <b>Skills</b> · {plan.skills}
+                </p>
+              )}
+              {plan.decisions && (
+                <p>
+                  <b>Decisions</b> · {plan.decisions}
+                </p>
+              )}
+            </details>
           )}
           {plan.action ? (
             <>
@@ -306,6 +350,23 @@ function Session({ ctx, team, go }: Space) {
   const notes = journal(ctx.course, team);
   const { plan } = notes;
   const options = coaching(ctx.course, team, plan);
+  const [draft, set] = useState<Draft>();
+  function schedule(action: string) {
+    if (draft || plan.action || ctx.busy) return;
+    set({
+      value: { ...plan, action, date: plus(today(), 1), lead: ctx.course.seat },
+      revision: notes.saved?.revision ?? 0,
+      closing: false,
+      outcome: '',
+    });
+    requestAnimationFrame(() =>
+      document
+        .querySelector<HTMLTextAreaElement>(
+          '.career [aria-label="Coaching notebook"] textarea[name="assignment"]',
+        )
+        ?.focus(),
+    );
+  }
   const [topic, pick] = useState('Today');
   const focus: Focus = Object.entries(options).find(([key]) => key === topic)?.[1] ?? options.Today;
   return (
@@ -326,9 +387,15 @@ function Session({ ctx, team, go }: Space) {
             committed={topic === 'Today' && !!plan.action}
             onOpen={() => go(focus.to, focus.day, team)}
           />
-          <BloomiChat focus={focus} plan={plan} team={team} systems={ctx.course.seat === 'A'} />
+          <BloomiChat
+            focus={focus}
+            plan={plan}
+            team={team}
+            course={ctx.course}
+            schedule={draft || plan.action || ctx.busy ? undefined : schedule}
+          />
         </div>
-        <Commitments {...{ ctx, team, notes, focus }} />
+        <Commitments {...{ ctx, team, notes, focus, draft, set }} />
       </div>
     </>
   );
