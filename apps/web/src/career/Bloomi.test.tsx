@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import { it, expect, vi, afterEach } from 'vitest';
 import { Bloomi } from './Bloomi';
 import { Board } from './Board';
@@ -147,6 +147,41 @@ it('requires fresh consent for edited text and each follow-up', async () => {
   click('Check AI availability');
   expect(await screen.findByRole('checkbox')).not.toBeChecked();
   expect(reviewOfficeDraft).toHaveBeenCalledTimes(1);
+});
+it('shows the decision first and lets the learner open the math, example and practice', async () => {
+  vi.mocked(officeCoachMode).mockResolvedValue('Full');
+  vi.mocked(reviewOfficeDraft).mockResolvedValue({
+    observation:
+      'Decline as scoped.\nYou (60%) · $660.00 ÷ 20 h = $33.00/h, below target.\nMinimum fee $800.00 for these hours.',
+    question: 'Which revision is included?',
+    revision: 'We test the page.',
+    test: 'Draft a reply.',
+  });
+  show();
+  click('Pricing');
+  click('Start blank');
+  fireEvent.change(screen.getByLabelText('Message to Bloomi'), {
+    target: { value: 'Check this offer' },
+  });
+  click('Check AI availability');
+  fireEvent.click(await screen.findByRole('checkbox'));
+  click('Ask Bloomi');
+  expect(await screen.findByText(/Decline as scoped/)).toBeVisible();
+  const chat = screen.getByRole('region', { name: 'Optional AI conversation' });
+  const word = within(chat).getByRole('button', { name: 'revision' });
+  fireEvent.focus(word);
+  expect(screen.getByRole('tooltip')).toHaveTextContent('A change');
+  fireEvent.blur(word);
+  expect(screen.queryByRole('tooltip')).toBeNull();
+  for (const [label, match] of [
+    ['Show the math', /below target/],
+    ['See an example', /We test the page/],
+    ['Try it yourself', /Draft a reply/],
+  ] as const) {
+    expect(screen.getByText(match)).not.toBeVisible();
+    fireEvent.click(screen.getByText(label));
+    expect(screen.getByText(match)).toBeVisible();
+  }
 });
 it('offers personalized sales practice and does not carry a private plan across seats', () => {
   const b: Course = {

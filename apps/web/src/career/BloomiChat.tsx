@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { CoachingPlan, CoachReview, Desk } from '@bloomlab/shared';
+import { Explain } from '../content/Explain';
 import { attempt, grade, tracks } from './assessment';
 import type { Course } from './course';
 import { useReview } from './useReview';
@@ -8,21 +9,38 @@ import type { Focus } from './bloomiModel';
 import s from './Bloomi.module.css';
 
 type Turn = { sent: string; reply: CoachReview };
-const labels = {
-  observation: 'My read',
-  question: 'A question for you',
-  revision: 'Try this',
-  test: 'Your assignment',
-};
 function Advice({ reply }: { reply: CoachReview }) {
+  const lines = reply.observation.split('\n');
+  const math = lines.filter((line) => /^(?:\$.* costs = |(?:You|Partner) \(\d+%\) · )/.test(line));
+  const answer = lines.filter((line) => !math.includes(line)).join('\n');
   return (
     <div className={s.advice}>
-      {(Object.keys(labels) as (keyof CoachReview)[]).map((k) => (
-        <p className={k === 'revision' ? s.example : s.lines} key={k}>
-          <b>{labels[k]}</b>
-          {reply[k]}
+      <p className={s.lines}>
+        <b>Short answer</b>
+        <Explain>{answer}</Explain>
+      </p>
+      {math.length > 0 && (
+        <details>
+          <summary>Show the math</summary>
+          <p className={s.lines}>{math.join('\n')}</p>
+        </details>
+      )}
+      <p className={s.lines}>
+        <b>Think about this</b>
+        <Explain>{reply.question}</Explain>
+      </p>
+      <details>
+        <summary>See an example</summary>
+        <p className={s.example}>
+          <Explain>{reply.revision}</Explain>
         </p>
-      ))}
+      </details>
+      <details>
+        <summary>Try it yourself</summary>
+        <p className={s.lines}>
+          <Explain>{reply.test}</Explain>
+        </p>
+      </details>
     </div>
   );
 }
@@ -54,9 +72,7 @@ function Composer({
           <p className={s.lines}>{text}</p>
         </details>
         <Advice reply={review} />
-        {desk === 'Pricing' && (
-          <p>Check the hours, expenses and scope against your brief before using a quote.</p>
-        )}
+        {desk === 'Pricing' && <p>Check the hours, costs and agreed work before quoting.</p>}
         <div className="cs-row">
           <button className="cs-main" onClick={() => done({ sent: text, reply: review })}>
             Ask a follow-up
@@ -229,12 +245,12 @@ export function BloomiChat({
       <h3>Talk it through with Bloomi</h3>
       {!session && (
         <p>
-          Full mode uses API credits. Preview with context includes your plan and up to three recent
-          check-ins.
+          Each reply uses credits. You can review your message first. Chats clear when you leave.
+          <br />
           {team
-            ? ' Only shared notes are included.'
-            : ' It also includes your latest practice scores if available.'}{' '}
-          Start blank to leave those out. Conversations clear when you leave.
+            ? 'Preview uses shared notes only.'
+            : 'Preview adds your plan, practice scores and up to three check-ins.'}{' '}
+          Start blank skips these.
         </p>
       )}
       {!session ? (

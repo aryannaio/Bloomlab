@@ -1,5 +1,6 @@
 import type { ElementType, ReactNode } from 'react';
 
+import { Explain } from '../content/Explain';
 import styles from './prose.module.css';
 import { slugify, textOf } from './slug';
 
@@ -18,6 +19,35 @@ const heading =
     );
   };
 
+const sentences =
+  typeof Intl.Segmenter === 'function' && new Intl.Segmenter('en', { granularity: 'sentence' });
+const LONG_PARAGRAPH = 360;
+const CHUNK_TARGET = 260;
+function paragraph({ children }: HeadingProps) {
+  if (!sentences || typeof children !== 'string' || children.length < LONG_PARAGRAPH)
+    return (
+      <p className={styles.p}>
+        <Explain>{children}</Explain>
+      </p>
+    );
+  const chunks: string[] = [];
+  for (const { segment } of sentences.segment(children)) {
+    const previous = chunks.at(-1);
+    if (previous && previous.length + segment.length <= CHUNK_TARGET)
+      chunks[chunks.length - 1] += segment;
+    else chunks.push(segment);
+  }
+  return (
+    <p className={styles.p}>
+      {chunks.map((chunk, i) => (
+        <span key={i} className={styles.chunk}>
+          <Explain>{chunk}</Explain>
+        </span>
+      ))}
+    </p>
+  );
+}
+
 const H2 = heading('h2');
 const H3 = heading('h3');
 const H4 = heading('h4');
@@ -32,10 +62,14 @@ export const PROSE_COMPONENTS: Record<string, ElementType> = {
   h2: H2,
   h3: H3,
   h4: H4,
-  p: (props: { children?: ReactNode }) => <p className={styles.p} {...props} />,
+  p: paragraph,
   ul: (props: { children?: ReactNode }) => <ul className={styles.ul} {...props} />,
   ol: (props: { children?: ReactNode }) => <ol className={styles.ol} {...props} />,
-  li: (props: { children?: ReactNode }) => <li className={styles.li} {...props} />,
+  li: ({ children }: HeadingProps) => (
+    <li className={styles.li}>
+      <Explain>{children}</Explain>
+    </li>
+  ),
   strong: (props: { children?: ReactNode }) => <strong className={styles.strong} {...props} />,
   em: (props: { children?: ReactNode }) => <em {...props} />,
   code: (props: { children?: ReactNode }) => <code className={styles.code} {...props} />,

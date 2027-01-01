@@ -194,6 +194,34 @@ it('quotes the studio minimum after costs, keeps the split and checks the revise
   expect(JSON.stringify(updated)).not.toContain('$50');
   expect(provider).toHaveBeenCalledTimes(2);
 });
+it('checks a challenged comparison without repeating a false concession or mixing up the speakers', async () => {
+  const { provider, send } = await setup();
+  for (const [claim, expected] of [
+    ['Is $44 below $40?', '$44.00 is above $40.00.'],
+    ['Is $33.50 above $40?', '$33.50 is below $40.00.'],
+    ['Is $1,200 less than $1,200?', '$1,200.00 is equal to $1,200.00.'],
+  ]) {
+    provider.mockResolvedValueOnce({
+      usage,
+      value: {
+        ...advice,
+        observation: 'The earlier comparison was wrong.',
+        quote: { ...quote, scope: 'I build it.' },
+      },
+    });
+    const res = await send({
+      request_id: crypto.randomUUID(),
+      desk: 'Pricing',
+      coaching: true,
+      text: launch + '\nBloomi’s feedback\nIs $11 below $12?\nMy answer or next question\n' + claim,
+    });
+    const reply = await res.json<{ observation: string; revision: string }>();
+    expect(reply.observation).toContain(expected);
+    expect(reply.observation).not.toMatch(/earlier comparison|11\.00/);
+    expect(reply.revision).not.toContain('I build');
+    expect(reply.revision).toContain('Our fee');
+  }
+});
 it('withholds a quote for missing costs, unsupported amounts or a conflicting currency', async () => {
   const { provider, send } = await setup();
   for (const patch of [

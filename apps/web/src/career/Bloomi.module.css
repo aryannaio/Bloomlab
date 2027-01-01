@@ -202,6 +202,19 @@
   field-sizing: content;
   min-height: 6rem;
 }
+.grid .advice details {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid #dcd8f1;
+}
+.grid .advice summary {
+  color: #422d7d;
+  padding: 11px 0;
+  line-height: 1.5;
+}
+.advice details p:last-child {
+  margin: 0 0 12px;
+}
 .advice .example {
   white-space: pre-wrap;
   border-inline-start: 3px solid #7964dd;

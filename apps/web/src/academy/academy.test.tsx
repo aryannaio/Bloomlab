@@ -99,8 +99,24 @@ describe('Academy unit rendering (CUR-036, DES-020)', () => {
   it('shows the full opening once when the summary is a clipped excerpt', async () => {
     renderAt('/academy/LU-customer-path');
     await screen.findByRole('heading', { level: 2, name: 'A path is a sequence of decisions' });
-    expect(screen.getAllByText(/A funnel earns its place/)).toHaveLength(1);
-    expect(screen.getByText(/A funnel earns its place/)).toHaveTextContent('a reachable number');
+    // The first sentence now includes an inline button for “funnel”.
+    const openings = screen
+      .getAllByRole('paragraph')
+      .filter((p) => p.textContent?.includes('A funnel earns its place'));
+    expect(openings).toHaveLength(1);
+    const opening = openings[0]!;
+    expect(opening).toHaveTextContent('a reachable number');
+    expect(opening).toHaveTextContent('without adding qualification.');
+    expect(opening.children.length).toBeGreaterThan(1);
+    const term = within(opening).getByRole('button', { name: 'funnel' });
+    fireEvent.pointerEnter(term);
+    expect(screen.getByRole('tooltip')).toHaveTextContent('signing up and paying');
+    fireEvent.keyDown(term, { key: 'Escape' });
+    expect(screen.queryByRole('tooltip')).toBeNull();
+    fireEvent.click(term);
+    expect(term).toHaveAccessibleDescription(/steps someone takes/);
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByRole('tooltip')).toBeNull();
   });
 
   it('renders the compiled MDX as typography-led sections with a contents list', async () => {

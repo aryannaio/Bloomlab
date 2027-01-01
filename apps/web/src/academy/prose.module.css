@@ -35,6 +35,13 @@
   line-height: 1.65;
 }
 
+.chunk {
+  display: block;
+}
+.chunk + .chunk {
+  margin-top: 0.7em;
+}
+
 .ul,
 .ol {
   margin: 0 0 var(--bl-space-5);
