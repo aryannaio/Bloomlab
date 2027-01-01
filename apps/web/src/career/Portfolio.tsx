@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { command, lookup, weeks, done, type Context, type Course } from './course';
 import { samples } from './workSamples';
+import { EvidenceLibrary } from './EvidenceLibrary';
 
 const prompts = [
   ['Problem', 'What was promised? Where did the customer get stuck?'],
@@ -169,37 +170,65 @@ function Editor({ ctx, w }: { ctx: Context; w: number }) {
 }
 export function Portfolio({ ctx, initial }: { ctx: Context; initial: number }) {
   const [w, select] = useState(initial);
+  const [real, setReal] = useState(false);
   return (
     <>
-      <article>
-        <div className="cs-rolehead">
-          <h2>Build a work sample</h2>
-          <select
-            value={w}
+      <div role="group" aria-label="Portfolio workspace" className="cs-row">
+        {['Training samples', 'Evidence library'].map((name, i) => (
+          <button
+            key={name}
+            aria-pressed={real === !!i}
             disabled={ctx.busy}
-            aria-label="Portfolio week"
-            onChange={(e) => {
+            onClick={() => {
               if (
-                !document.querySelector('.career [data-draft]') ||
-                confirm('Discard unsaved edits and change weeks?')
+                real !== !!i &&
+                (!document.querySelector('.career [data-draft]') ||
+                  confirm('Discard unsaved edits and switch workspaces?'))
               )
-                select(+e.target.value);
+                setReal(!!i);
             }}
           >
-            {samples.map((s, i) => (
-              <option key={s.title} value={i}>
-                Week {i + 1} · {s.title}
-                {piece(ctx.course, i)?.parts.some((p) => p.trim()) ? ' · Saved' : ''}
-              </option>
-            ))}
-          </select>
-        </div>
-        <p>
-          Turn your own practice into a case study. Drafts belong to your account. Downloading a
-          file does not publish it.
-        </p>
-      </article>
-      <Editor key={w} ctx={ctx} w={w} />
+            {name}
+          </button>
+        ))}
+      </div>
+      {real ? (
+        <article data-review-private aria-label="Private project library">
+          <EvidenceLibrary ctx={ctx} />
+        </article>
+      ) : (
+        <>
+          <article>
+            <div className="cs-rolehead">
+              <h2>Build a work sample</h2>
+              <select
+                value={w}
+                disabled={ctx.busy}
+                aria-label="Portfolio week"
+                onChange={(e) => {
+                  if (
+                    !document.querySelector('.career [data-draft]') ||
+                    confirm('Discard unsaved edits and change weeks?')
+                  )
+                    select(+e.target.value);
+                }}
+              >
+                {samples.map((s, i) => (
+                  <option key={s.title} value={i}>
+                    Week {i + 1} · {s.title}
+                    {piece(ctx.course, i)?.parts.some((p) => p.trim()) ? ' · Saved' : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <p>
+              Turn your own practice into a case study. Drafts belong to your account. Downloading a
+              file does not publish it.
+            </p>
+          </article>
+          <Editor key={w} ctx={ctx} w={w} />
+        </>
+      )}
     </>
   );
 }

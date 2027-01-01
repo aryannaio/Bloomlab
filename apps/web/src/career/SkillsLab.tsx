@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { content, featureGuide } from '../content/bundle';
 import type { Context } from './course';
 import { GapLab } from './GapLab';
+import { PrivacyPractice } from './PrivacyPractice';
 import styles from './SkillsLab.module.css';
 
 const cases = content.exercises.filter((e) => e.case_file);
@@ -236,6 +237,7 @@ export function SkillsLab() {
     <div className="cs-pair">
       <div>
         <Cards />
+        <PrivacyPractice />
         {field && (
           <article className="cs-green">
             <small>Fieldwork · {field.estimated_minutes} min</small>

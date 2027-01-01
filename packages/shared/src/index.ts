@@ -61,3 +61,4 @@ export * from './office';
 export * from './businessPlan';
 export * from './gapAnswer';
 export * from './opportunity';
+export * from './projectEvidence';
