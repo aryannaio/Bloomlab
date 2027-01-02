@@ -439,3 +439,27 @@ test('rejects an absent or ambiguous render marker instead of claiming fault inj
     /render marker/,
   );
 });
+
+test('waits for nested route assets after interception handlers have drained', async () => {
+  const guard = tracker();
+  let polls = 0;
+  guard.requestStarted({ requestId: 'module', type: 'Script' });
+  await guard.beforeNavigation(async () => {
+    polls++;
+    if (polls === 2) {
+      guard.loadingFinished({ requestId: 'module' });
+      guard.requestStarted({ requestId: 'style', type: 'Stylesheet' });
+      guard.loadingFailed({ requestId: 'style', canceled: true });
+    }
+  });
+  assert.equal(polls, 3);
+});
+
+test('blocks navigation when a route asset never finishes', async () => {
+  const guard = tracker();
+  guard.requestStarted({ requestId: 'module', type: 'Script' });
+  await assert.rejects(
+    guard.beforeNavigation(async () => {}),
+    /assets did not settle/,
+  );
+});

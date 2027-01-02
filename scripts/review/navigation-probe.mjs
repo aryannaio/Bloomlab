@@ -108,6 +108,7 @@ const state = () =>
   const s=document.querySelector('[data-testid="rail-destinations"]'), n=s.closest('nav'),r=s.getBoundingClientRect(), main=document.querySelector('main'),frame=document.querySelector('[data-sidebar]');
   const links=[...s.querySelectorAll('a')].filter(a=>a.getClientRects().length);
   const last=links.at(-1),b=last.getBoundingClientRect();
+  const territories=[...document.querySelectorAll('[aria-label="Territories"] button[data-territory]')];
   return {top:s.scrollTop,height:s.clientHeight,content:s.scrollHeight,width:s.clientWidth,contentWidth:s.scrollWidth,
     x:r.x+r.width/2,y:r.y+r.height/2,left:r.left,right:r.right,regionTop:r.top,bottom:r.bottom,gutter:s.offsetWidth-s.clientWidth,
     page:scrollY,mode:frame.dataset.sidebar,railWidth:n.getBoundingClientRect().width,
@@ -124,11 +125,12 @@ const state = () =>
     }),
     icons:links.every(a=>!!a.querySelector('svg')),behavior:getComputedStyle(s).scrollBehavior,
     build:frame.dataset.buildId,
-    territoryNamesFit: [...document.querySelectorAll('[data-territory]')].every(c => {
-      const b=c.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(c.querySelector('strong'));
+    territoryNamesFit: territories.length===10 && territories.every(c => {
+      const title=c.querySelector('strong');if(!title)return false;
+      const b=c.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(title);
       const r=range.getBoundingClientRect();return r.left>=b.left&&r.right<=b.right;
     }),
-    selectionCueFits: (()=>{const c=document.querySelector('[data-territory][aria-pressed="true"]'),hint=c?.querySelector('[role=progressbar]');if(!hint||getComputedStyle(c).borderColor==='rgba(0, 0, 0, 0)')return false;
+    selectionCueFits: (()=>{const c=territories.find(c=>c.getAttribute('aria-pressed')==='true'),hint=c?.querySelector('[role=progressbar]');if(!hint||getComputedStyle(c).borderColor==='rgba(0, 0, 0, 0)')return false;
       const b=c.getBoundingClientRect(),r=hint.getBoundingClientRect();return r.left>=b.left&&r.right<=b.right&&r.top>=b.top&&r.bottom<=b.bottom;
     })()};
 })()`);
@@ -142,11 +144,18 @@ const reset = async () => {
   };
   await openPage(page, BASE + '/skills');
   for (let attempt = 0; attempt < 100; attempt += 1) {
-    if (await page.evaluate(`Boolean(document.querySelector('[data-testid="rail-destinations"]'))`))
+    if (
+      await page.evaluate(`(()=>{
+      const card=document.querySelector('[aria-label="Territories"] button[aria-pressed="true"]');
+      return !!document.querySelector('[data-testid="rail-destinations"]') && !!card &&
+        !document.querySelector('[aria-labelledby="map-title"] > p[role="status"]') &&
+        !card.getAnimations().some(a=>a.playState==='running');
+    })()`)
+    )
       return;
     await sleep(50);
   }
-  throw new Error('Navigation shell did not become ready after route reset');
+  throw new Error('Navigation shell or Skill Map did not finish loading after route reset');
 };
 const swipe = async (s) => {
   await page.send('Input.dispatchTouchEvent', {

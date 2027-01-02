@@ -52,7 +52,8 @@ const page = {
   ...connection,
   async send(method, params) {
     // Includes navigations issued by the semantic fixture helpers. Held imports are not jobs.
-    if (method === 'Page.navigate') await interceptions.drain();
+    if (method === 'Page.navigate')
+      await interceptions.beforeNavigation(() => sleep(CONTROLLED_STATE_POLL_MS));
     return connection.send(method, params);
   },
 };
@@ -291,7 +292,7 @@ async function routeState(screen, state) {
     const recovery = screen.path === '/' ? '/campaign' : '/';
     await click(page, `nav a[href="${recovery}"]`);
     await wait(
-      `location.pathname===${JSON.stringify(recovery)}&&!!document.querySelector('main h1')`,
+      `location.pathname===${JSON.stringify(recovery)}&&!!document.querySelector('main h1')&&!document.querySelector('main [role="alert"] h1')`,
       'Failure recovery navigation',
     );
   }
@@ -302,6 +303,8 @@ try {
   await page.send('Network.enable');
   await page.send('Network.setCacheDisabled', { cacheDisabled: true });
   await page.send('Network.setBypassServiceWorker', { bypass: true });
+  page.on('Network.requestWillBeSent', interceptions.requestStarted);
+  page.on('Network.loadingFinished', interceptions.loadingFinished);
   page.on('Network.loadingFailed', interceptions.loadingFailed);
   await page.send('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] });
   page.on('Fetch.requestPaused', (event) => {
