@@ -443,12 +443,12 @@ test('rejects an absent or ambiguous render marker instead of claiming fault inj
 test('waits for nested route assets after interception handlers have drained', async () => {
   const guard = tracker();
   let polls = 0;
-  guard.requestStarted({ requestId: 'module', type: 'Script' });
+  guard.requestStarted({ loaderId: 'document', requestId: 'module', type: 'Script' });
   await guard.beforeNavigation(async () => {
     polls++;
     if (polls === 2) {
       guard.loadingFinished({ requestId: 'module' });
-      guard.requestStarted({ requestId: 'style', type: 'Stylesheet' });
+      guard.requestStarted({ loaderId: 'document', requestId: 'style', type: 'Stylesheet' });
       guard.loadingFailed({ requestId: 'style', canceled: true });
     }
   });
@@ -457,9 +457,19 @@ test('waits for nested route assets after interception handlers have drained', a
 
 test('blocks navigation when a route asset never finishes', async () => {
   const guard = tracker();
-  guard.requestStarted({ requestId: 'module', type: 'Script' });
+  guard.requestStarted({ loaderId: 'document', requestId: 'module', type: 'Script' });
   await assert.rejects(
     guard.beforeNavigation(async () => {}),
     /assets did not settle/,
   );
+});
+
+test('drains worker interception without waiting for another target to finish loading', async () => {
+  const guard = tracker();
+  guard.requestStarted({ loaderId: '', requestId: 'worker', type: 'Script' });
+  guard.track(interception({ networkId: 'worker' }), () =>
+    Promise.reject(new Error('Connection closed')),
+  );
+  await guard.beforeNavigation(async () => {});
+  assert.equal(guard.results().failures.length, 1);
 });

@@ -49,8 +49,10 @@ export function createInterceptionTracker(base) {
   let assetStarts = 0;
   const rejected = [];
   return {
-    requestStarted({ requestId, type }) {
-      if (type !== 'Script' && type !== 'Stylesheet') return;
+    requestStarted({ requestId, type, loaderId }) {
+      // A dedicated worker has an empty loader ID and completes on its own CDP target.
+      // Its Fetch handler still participates in drain() and all interception checks.
+      if (!loaderId || (type !== 'Script' && type !== 'Stylesheet')) return;
       assets.add(requestId);
       assetStarts++;
     },
