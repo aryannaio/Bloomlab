@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { Button } from '@bloomlab/design-system';
+import { Button, PageHeader } from '@bloomlab/design-system';
 import { db } from '../data/db';
 import { content } from '../content/bundle';
 import { evaluateLearner } from '../data/learning/progress';
@@ -22,7 +22,7 @@ export default function FieldReadyScreen() {
   if (result?.error)
     return (
       <section className={styles.page}>
-        <h1>Field Ready</h1>
+        <PageHeader>Field Ready</PageHeader>
         <p role="alert">Your evidence could not be read. Retry when device storage is available.</p>
         <Button onClick={() => setRetry((value) => value + 1)}>Retry</Button>
       </section>
@@ -30,15 +30,17 @@ export default function FieldReadyScreen() {
   if (!result?.value)
     return (
       <section className={styles.page}>
-        <h1>Field Ready</h1>
+        <PageHeader>Field Ready</PageHeader>
         <p role="status">Reading saved evidence…</p>
       </section>
     );
   const { complete, evidence, path, copy } = result.value;
   return (
     <section className={styles.page} aria-labelledby="field-ready-title">
+      <PageHeader id="field-ready-title">
+        {complete ? 'Field Ready' : 'Your Field Ready evidence'}
+      </PageHeader>
       <Link to="/campaign">Back to your campaign</Link>
-      <h1 id="field-ready-title">{complete ? 'Field Ready' : 'Your Field Ready evidence'}</h1>
       <p role="status">
         {complete
           ? 'Your required training evidence and project records are complete.'
@@ -105,9 +107,12 @@ export default function FieldReadyScreen() {
             ? 'All campaign gates have the required evidence.'
             : `${path?.passed_gates.length ?? 0} of 12 required gates have passed.`}
         </p>
-        <Link to="/campaign">Review remaining gates</Link>
-        <br />
-        <Link to="/clients">Open your practical projects</Link>
+        <p>
+          <Link to="/campaign">Review remaining gates</Link>
+        </p>
+        <p>
+          <Link to="/clients">Open your practical projects</Link>
+        </p>
       </section>
     </section>
   );

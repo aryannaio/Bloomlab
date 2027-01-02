@@ -1,3 +1,4 @@
+import { Button, Select, Input, Textarea } from '@bloomlab/design-system';
 import { useEffect, useRef, useState } from 'react';
 import { gapAnswer, type GapAnswer } from '@bloomlab/shared';
 import { command, lookup, type Context } from './course';
@@ -14,7 +15,7 @@ function Evidence({ item }: { item: GapCase }) {
       <p>{item.agreement}</p>
       <div className={styles.map} role="group" aria-label="Customer journey">
         {item.stages.map((stage, i) => (
-          <button
+          <Button
             type="button"
             key={stage.name}
             aria-pressed={step === i}
@@ -25,7 +26,7 @@ function Evidence({ item }: { item: GapCase }) {
             <span aria-hidden="true" className={styles.bar}>
               <i style={{ width: (stage.count / item.stages[0].count) * 100 + '%' }} />
             </span>
-          </button>
+          </Button>
         ))}
       </div>
       <div className={styles.record} aria-live="polite">
@@ -47,7 +48,7 @@ function Decisions({ item, busy }: { item: GapCase; busy: boolean }) {
       <legend>02 · Make a diagnosis</legend>
       <label>
         Where does the first confirmed issue appear?
-        <select name="stage" required defaultValue="">
+        <Select standalone name="stage" required defaultValue="">
           <option value="" disabled>
             Choose a step
           </option>
@@ -56,11 +57,19 @@ function Decisions({ item, busy }: { item: GapCase; busy: boolean }) {
               {s.name}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
       <label>
         How many people were affected?
-        <input required type="number" min={0} max={item.stages[0].count} step={1} name="affected" />
+        <Input
+          standalone
+          required
+          type="number"
+          min={0}
+          max={item.stages[0].count}
+          step={1}
+          name="affected"
+        />
       </label>
       <fieldset className={styles.choices}>
         <legend>What would you try first?</legend>
@@ -121,13 +130,13 @@ function Debrief({
       </p>
       <div className="cs-row">
         {!saved && (
-          <button className="cs-main" disabled={ctx.busy || stale} onClick={save}>
+          <Button variant="primary" disabled={ctx.busy || stale} onClick={save}>
             Save privately
-          </button>
+          </Button>
         )}
-        <button disabled={ctx.busy || stale} onClick={reset}>
+        <Button disabled={ctx.busy || stale} onClick={reset}>
           {saved ? 'Try again' : 'Revise answer'}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -195,7 +204,8 @@ function DiagnosisForm({
       <Decisions item={item} busy={ctx.busy || stale} />
       <label>
         Explain it to the owner in two sentences
-        <textarea
+        <Textarea
+          standalone
           name="brief"
           required
           maxLength={640}
@@ -207,13 +217,13 @@ function DiagnosisForm({
       <p>Use fictional details. Only you can see your saved answer.</p>
       {issue && <p role="alert">{issue}</p>}
       <div className="cs-row">
-        <button className="cs-main" disabled={ctx.busy || stale}>
+        <Button type="submit" variant="primary" disabled={ctx.busy || stale}>
           Check diagnosis
-        </button>
+        </Button>
         {editing && !stale && (
-          <button type="reset" disabled={ctx.busy} onClick={() => reset()}>
+          <Button type="reset" disabled={ctx.busy} onClick={() => reset()}>
             Cancel
-          </button>
+          </Button>
         )}
       </div>
     </form>
@@ -230,7 +240,7 @@ function Exercise({ item, ctx }: { item: GapCase; ctx: Context }) {
         {stale && (
           <div role="alert">
             Another device saved a new answer. Copy your draft before reloading.
-            <button onClick={() => reset()}>Reload saved answer</button>
+            <Button onClick={() => reset()}>Reload saved answer</Button>
           </div>
         )}
         {answer && (
@@ -268,15 +278,15 @@ export function GapLab({ ctx, close }: { ctx: Context; close: () => void }) {
     <article ref={lab} data-review-private className={styles.lab}>
       <div className={styles.top}>
         <small>Gap analysis · Fictional practice</small>
-        <button disabled={ctx.busy} onClick={() => open()}>
+        <Button disabled={ctx.busy} onClick={() => open()}>
           Back to skills lab
-        </button>
+        </Button>
       </div>
       <div className={styles.cases} role="group" aria-label="Practice cases">
         {gapCases.map((c, i) => {
           const saved = gapAnswer(lookup(ctx.course, 'gap-' + c.id)?.value);
           return (
-            <button
+            <Button
               key={c.id}
               disabled={ctx.busy}
               aria-pressed={i === index}
@@ -284,7 +294,7 @@ export function GapLab({ ctx, close }: { ctx: Context; close: () => void }) {
             >
               {c.name}
               {saved && !checkGap(c, saved) ? ' ✓ Saved' : ''}
-            </button>
+            </Button>
           );
         })}
       </div>

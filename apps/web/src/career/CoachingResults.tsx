@@ -1,3 +1,4 @@
+import { Select, Input } from '@bloomlab/design-system';
 import { outcomeMeasures, type CoachingPlan } from '@bloomlab/shared';
 import type { Course } from './course';
 import { resultLine } from './bloomiModel';
@@ -16,7 +17,8 @@ export function Compare({
     <>
       <label>
         Compare results (optional)
-        <select
+        <Select
+          standalone
           value={value.measure}
           onChange={(e) => change({ measure: e.target.value, before: '', after: '' })}
         >
@@ -24,7 +26,7 @@ export function Compare({
           {outcomeMeasures.map((name) => (
             <option key={name}>{name}</option>
           ))}
-        </select>
+        </Select>
       </label>
       {value.measure && (
         <>
@@ -33,7 +35,8 @@ export function Compare({
             {(['before', 'after'] as const).map((key) => (
               <label key={key}>
                 {key === 'before' ? 'Before' : 'After'}
-                <input
+                <Input
+                  standalone
                   type="number"
                   min={0}
                   max={Number.MAX_SAFE_INTEGER}

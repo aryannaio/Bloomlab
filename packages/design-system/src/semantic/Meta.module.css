@@ -9,7 +9,7 @@
 .item {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   min-width: 0;
 }
 .icon {
@@ -20,20 +20,13 @@
   width: 14px;
   height: 14px;
 }
-.chip {
-  padding: 2px 8px;
-  border-radius: var(--bl-radius-full);
-  background: rgb(89 64 141 / 0.1);
-  color: #3e3954;
-  font-size: 12px;
-  font-weight: 600;
-}
-.badge {
+
+.item.badge {
   padding: 2px 7px;
   border-radius: 6px;
-  background: var(--bl-color-ink);
-  color: var(--bl-color-snow);
-  font-size: 11.5px;
+  background: var(--bl-area-soft);
+  color: var(--bl-area-ink);
+  font-size: 13px;
   font-weight: 600;
 }
 .flow {

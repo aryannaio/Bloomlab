@@ -1,3 +1,4 @@
+import { Textarea } from '@bloomlab/design-system';
 import type { Exercise } from '@bloomlab/content-schema';
 
 import {
@@ -64,7 +65,8 @@ export function AuditDesk({
             >
               <label className={styles.field}>
                 <span className={styles.fieldLabel}>Finding {index + 1}</span>
-                <textarea
+                <Textarea
+                  standalone
                   className={styles.textarea}
                   rows={2}
                   value={finding.claim}
@@ -112,7 +114,8 @@ export function AuditDesk({
               {finding.classification === 'unknown' && (
                 <label className={styles.field}>
                   <span className={styles.fieldLabel}>How you would confirm it</span>
-                  <textarea
+                  <Textarea
+                    standalone
                     className={styles.textarea}
                     rows={2}
                     value={finding.verification}

@@ -1,4 +1,5 @@
-import { Meta } from '@bloomlab/design-system';
+import { displayText } from '@bloomlab/design-system';
+import { Meta, Textarea } from '@bloomlab/design-system';
 import { useState } from 'react';
 
 import type { Exercise } from '@bloomlab/content-schema';
@@ -55,7 +56,7 @@ export function ClientThread({
     <section className={styles.thread} aria-labelledby="thread-title" data-testid="client-thread">
       <header className={styles.threadHead}>
         <h3 id="thread-title" className={styles.deskTitle}>
-          {conversation.subject}
+          {displayText(conversation.subject)}
         </h3>
         <p className={styles.deskNote}>
           <Meta
@@ -107,7 +108,8 @@ export function ClientThread({
 
           <label className={styles.field}>
             <span className={styles.fieldLabel}>Your reply</span>
-            <textarea
+            <Textarea
+              standalone
               className={styles.textarea}
               rows={5}
               value={draft}

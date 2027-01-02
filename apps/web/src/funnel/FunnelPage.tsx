@@ -120,7 +120,7 @@ function BlockBody({
               </div>
             ) : (
               <p className={styles.pageUnset}>
-                No {REFERENCE_NOUN[block.role]} connected yet — connect one in Build.
+                No {REFERENCE_NOUN[block.role]} connected yet. Connect one in Build.
               </p>
             ))}
         </>
@@ -138,7 +138,7 @@ function BlockBody({
                 <p className={styles.pageBody}>{calendar.duration_minutes} minutes</p>
               </div>
             ) : (
-              <p className={styles.pageUnset}>No calendar connected yet — connect one in Build.</p>
+              <p className={styles.pageUnset}>No calendar connected yet. Connect one in Build.</p>
             ))}
         </>
       );
@@ -158,7 +158,7 @@ function BlockBody({
                 </p>
               </div>
             ) : (
-              <p className={styles.pageUnset}>No product connected yet — connect one in Build.</p>
+              <p className={styles.pageUnset}>No product connected yet. Connect one in Build.</p>
             ))}
         </>
       );

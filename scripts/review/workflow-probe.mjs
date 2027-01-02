@@ -131,7 +131,7 @@ try {
   const colours = await page.evaluate(`(() => {
     const canvas = ${q('[data-testid="workflow-canvas"]')}; const node = ${q('[data-node="n1"]')};
     const lum = (c) => { const m = c.match(/\\d+/g); if (!m) return null; const [r, g, b] = m.map(Number); return +((0.2126 * r + 0.7152 * g + 0.0722 * b) / 255).toFixed(2); };
-    return { canvasBg: getComputedStyle(canvas.parentElement).backgroundColor, canvasLum: lum(getComputedStyle(canvas.parentElement).backgroundColor), nodeBg: getComputedStyle(node).backgroundColor, nodeLum: lum(getComputedStyle(node).backgroundColor) };
+    return { dotted: getComputedStyle(canvas.parentElement).backgroundImage.includes('radial-gradient'), canvasBg: getComputedStyle(canvas.parentElement).backgroundColor, canvasLum: lum(getComputedStyle(canvas.parentElement).backgroundColor), nodeBg: getComputedStyle(node).backgroundColor, nodeLum: lum(getComputedStyle(node).backgroundColor) };
   })()`);
   section(
     'desktop-present',
@@ -144,7 +144,7 @@ try {
       history: await exists(page, '[data-testid="history"]'),
       threeNodes: (await count(page, '[data-node]:not([data-node="trigger"])')) === 3,
       realFeatureNames: (await text(page, '[data-node="n1"]')).includes('Send SMS'),
-      inkWorkspaceDark: colours.canvasLum !== null && colours.canvasLum < 0.25,
+      lightDottedCanvas: colours.dotted && colours.canvasLum !== null && colours.canvasLum > 0.85,
       lightNodes: colours.nodeLum !== null && colours.nodeLum > 0.85,
       paletteFromRegistry: (await count(page, '[data-testid="palette"] [data-palette]')) >= 12,
       nonRunnableMarked: (await text(page, '[data-palette="GHL-WF-GOAL-EVENT"]')).includes(
@@ -158,7 +158,7 @@ try {
   // Add a Wait after n2, undo, redo, save.
   await click(page, '[data-node="n2"]');
   await sleep(150);
-  assert(await clickText(page, '[data-palette="GHL-WF-WAIT"] button', 'Add'));
+  assert(await click(page, '[data-palette="GHL-WF-WAIT"] button[aria-label="Add"]'));
   const added = await waitFor(page, `Boolean(${q('[data-node="n4"]')})`, { timeout: 3000 });
   const dirty = (await text(page, 'body')).includes('Unsaved draft');
   await click(page, '[data-testid="undo"]');
@@ -529,7 +529,8 @@ try {
     const overflow = await page.evaluate('document.documentElement.scrollWidth <= innerWidth');
     section(`width-${width}`, {
       canvas: await exists(page, '[data-testid="workflow-canvas"]'),
-      columnsFollowAvailableSpace: columns.count === (columns.width <= 640 ? 1 : 2),
+      columnsFollowAvailableSpace:
+        columns.count === (columns.width < 660 ? 1 : columns.width < 940 ? 2 : 3),
       readableCanvas: columns.canvasWidth >= 280,
       narrowToolsBelowCanvas: columns.width > 640 || columns.paletteTop >= columns.canvasBottom,
       palette: await exists(page, '[data-testid="palette"]'),
@@ -547,6 +548,11 @@ try {
     const overflow = await page.evaluate('document.documentElement.scrollWidth <= innerWidth');
     const steps = await exists(page, 'ol[aria-label="Workflow steps, in order"]');
     const noCanvas = !(await exists(page, '[data-testid="workflow-canvas"]'));
+    // The complete SMS preview can extend below the fold on a phone.
+    await page.evaluate(
+      `document.querySelector('[data-node="n1"]').scrollIntoView({block:'center'})`,
+    );
+    await sleep(350);
     const n1 = await rectOf(page, '[data-node="n1"]');
     await tap(page, n1.x + n1.w / 2, n1.y + n1.h / 2);
     const sheet = await waitFor(

@@ -1,16 +1,9 @@
+import { displayText } from '@bloomlab/design-system';
+import { stageColor } from '@bloomlab/design-system';
 import { useEffect, useRef, useState } from 'react';
 
 import type { Opportunity, Pipeline } from '@bloomlab/simulator-core';
-import {
-  Button,
-  Field,
-  Input,
-  Inspector,
-  PipelineCard,
-  Select,
-  Sheet,
-  Stack,
-} from '@bloomlab/design-system';
+import { Button, Field, Input, PipelineCard, Select, Sheet, Stack } from '@bloomlab/design-system';
 
 import type { StoredRun } from '../simulator/store';
 import { fullActivityFor } from './activity';
@@ -121,17 +114,32 @@ export function PipelineBoard({
           {pipeline.stages.map((stage) => {
             const inStage = deals.filter((deal) => deal.stage === stage);
             return (
-              <li key={stage} className={styles.stage} data-stage={stage}>
+              <li
+                key={stage}
+                className={styles.stage}
+                data-stage={stage}
+                data-palette={stageColor(stage)}
+              >
                 <div className={styles.stageHead}>
-                  <h3 className={styles.stageName}>{stage}</h3>
+                  <h2 className={styles.stageName}>{stage}</h2>
                   <span className={styles.stageCount}>
                     {inStage.length} {inStage.length === 1 ? 'deal' : 'deals'}
                   </span>
                 </div>
+                <strong className={styles.total}>
+                  {inStage
+                    .reduce((sum, deal) => sum + deal.value, 0)
+                    .toLocaleString('en-US', {
+                      style: 'currency',
+                      currency: 'USD',
+                      minimumFractionDigits: 0,
+                    })}
+                </strong>
                 <ul className={styles.stageCards}>
                   {inStage.map((deal) => (
                     <li key={deal.id}>
                       <PipelineCard
+                        hideStage
                         contactName={contactName(account, deal.contact_id)}
                         value={deal.value}
                         stage={deal.stage}
@@ -152,23 +160,15 @@ export function PipelineBoard({
         </ol>
       </div>
 
-      {!narrow && selected && (
-        <div className={styles.detailPane}>
-          <Inspector title={selected.name} density="high" onClose={() => onSelect(null)}>
-            {detail}
-          </Inspector>
-        </div>
-      )}
-      {narrow && (
-        <Sheet
-          open={Boolean(selected)}
-          onClose={() => onSelect(null)}
-          title={selected?.name ?? 'Opportunity'}
-          side="bottom"
-        >
-          {detail}
-        </Sheet>
-      )}
+      <Sheet
+        open={!!selected}
+        className={styles.drawer}
+        onClose={() => onSelect(null)}
+        title={displayText(selected?.name ?? 'Opportunity')}
+        side="end"
+      >
+        {detail}
+      </Sheet>
     </div>
   );
 }

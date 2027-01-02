@@ -74,10 +74,10 @@ try {
   check('detailOpened', await has('Do not disturb'));
 
   // 4. Edit a contact field: do-not-disturb is one click and one event.
-  const dndBefore = await has('On — no outbound messages');
+  const dndBefore = await has('On, no outbound messages');
   await clickText('button', dndBefore ? 'Turn off' : 'Turn on');
   await sleep(600);
-  check('editedContactField', (await has('On — no outbound messages')) !== dndBefore);
+  check('editedContactField', (await has('On, no outbound messages')) !== dndBefore);
 
   // 5. Assign an owner.
   await page.evaluate(`(() => {
@@ -100,6 +100,7 @@ try {
   // 7–8. Define a custom field in Setup, then set its value back on the contact.
   await openCrm('?area=setup');
   await waitFor("document.body.innerText.includes('Custom Fields')");
+  await clickText('summary', 'Add a field');
   await page.evaluate(`(() => {
     const inputs = [...document.querySelectorAll('form input')];
     const set = (el, v) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); };
@@ -150,7 +151,7 @@ try {
   check('createdTask', await has('Probe task'));
   await clickText('button', 'Complete');
   await sleep(700);
-  check('completedTask', await has('Probe task — done'));
+  check('completedTask', await has('Probe task, done'));
 
   // 12. A new opportunity, created from the contact.
   await clickText('button', 'Record');
@@ -243,7 +244,9 @@ try {
 
   // 22–25. Reset, then work again, then reload: Phase 10's generation rule has to hold, so the
   // post-reset history must persist rather than collide with the run's first life (D-087).
-  await clickText('button', 'Reset account');
+  await click('dialog[open] button[aria-label="Close"]');
+  await click('[data-testid="crm-reset"]');
+  await clickText('button', 'Start over');
   await sleep(300);
   await clickText('button', 'Reset account');
   await sleep(1200);

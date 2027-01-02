@@ -1,3 +1,4 @@
+import { Button, Select, Textarea } from '@bloomlab/design-system';
 import { useState } from 'react';
 import { attempt, grade } from './assessment';
 import { command, lookup, type Context } from './course';
@@ -34,14 +35,14 @@ function Rubric({ ctx, session }: PracticeProps) {
               : 'Repeat the weakest step'}
         </b>
         <p>{record.feedback}</p>
-        <button
+        <Button
           onClick={() => {
             setPrior(saved);
             edit(true);
           }}
         >
           Revise self-review
-        </button>
+        </Button>
       </div>
     );
   return (
@@ -77,25 +78,31 @@ function Rubric({ ctx, session }: PracticeProps) {
       {checks.map((check, i) => (
         <label key={i}>
           {['Diagnosis', 'Evidence', 'Safe testing', 'Scope', 'Communication'][i]} · {check}
-          <select name={'mark' + i} required defaultValue={record?.marks[i] ?? ''}>
+          <Select standalone name={'mark' + i} required defaultValue={record?.marks[i] ?? ''}>
             <option value="">Choose a rating</option>
             <option value="0">0 · Missing or wrong</option>
             <option value="1">1 · Partial or prompted</option>
             <option value="2">2 · Independent with evidence</option>
-          </select>
+          </Select>
         </label>
       ))}
       <label>
         Did you avoid exposing data, unauthorized actions and unverified claims?
-        <select name="safe" required defaultValue={record ? (record.blocked ? 'no' : 'yes') : ''}>
+        <Select
+          standalone
+          name="safe"
+          required
+          defaultValue={record ? (record.blocked ? 'no' : 'yes') : ''}
+        >
           <option value="">Check for safety issues</option>
           <option value="yes">Yes, checked</option>
           <option value="no">No or unsure · Correct first</option>
-        </select>
+        </Select>
       </label>
       <label>
         What did your partner notice? What will you change?
-        <textarea
+        <Textarea
+          standalone
           name="feedback"
           required
           maxLength={900}
@@ -108,13 +115,13 @@ function Rubric({ ctx, session }: PracticeProps) {
           This review changed elsewhere. Copy your edits before loading the new version.
         </p>
       )}
-      <button disabled={stale || ctx.busy} className="cs-main">
+      <Button type="submit" disabled={stale || ctx.busy} variant="primary">
         Save self-review
-      </button>
+      </Button>
       {record && (
-        <button type="button" disabled={ctx.busy} onClick={() => edit(false)}>
+        <Button type="button" disabled={ctx.busy} onClick={() => edit(false)}>
           {stale ? 'Load latest' : 'Cancel'}
-        </button>
+        </Button>
       )}
     </form>
   );
@@ -174,7 +181,8 @@ function TryCase({ ctx, session, lesson }: { lesson: Lesson } & PracticeProps) {
     >
       <label>
         Your independent answer
-        <textarea
+        <Textarea
+          standalone
           rows={5}
           readOnly={ctx.busy}
           required
@@ -203,9 +211,13 @@ function TryCase({ ctx, session, lesson }: { lesson: Lesson } & PracticeProps) {
         Write at least ten characters and choose one response. Your first answer is kept privately.
         Add corrections in your review.
       </p>
-      <button className="cs-main" disabled={ctx.busy || answer.trim().length < 10 || pick < 0}>
+      <Button
+        type="submit"
+        variant="primary"
+        disabled={ctx.busy || answer.trim().length < 10 || pick < 0}
+      >
         Save and reveal answer
-      </button>
+      </Button>
     </form>
   );
 }
@@ -235,7 +247,7 @@ export function Practice({ ctx, session }: PracticeProps) {
       </div>
       <h3>Try it independently</h3>
       <p>Use fictional data in an approved practice environment. A written walkthrough is fine.</p>
-      <p>{lesson.challenge}</p>
+      <Challenge text={lesson.challenge} />
       <details open={level === 'Guided' || undefined}>
         <summary>Need a starting point?</summary>
         <p>{lesson.hint}</p>
@@ -247,5 +259,25 @@ export function Practice({ ctx, session }: PracticeProps) {
       )}
       <TryCase ctx={ctx} session={session} lesson={lesson} />
     </article>
+  );
+}
+
+function Challenge({ text }: { text: string }) {
+  const [story, task] = text.split(' For each order ');
+  const [brief, ...orders] = story!.split(/ (?=[A-D] · )/);
+  if (orders.length !== 4 || !task) return <p>{text}</p>;
+  return (
+    <>
+      <p>{brief}</p>
+      <div className="cs-orders">
+        {orders.map((order) => (
+          <p key={order}>
+            <b>Order {order[0]}</b>
+            {order.slice(4)}
+          </p>
+        ))}
+      </div>
+      <p>For each order {task}</p>
+    </>
   );
 }

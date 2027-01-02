@@ -1,26 +1,27 @@
 .button {
-  --button-bg: var(--bl-color-surface);
-  --button-fg: var(--bl-color-text);
-  --button-border: var(--bl-color-border-strong);
-  --button-bg-hover: var(--bl-color-surface-2);
-
+  --button-bg: #e6defc;
+  --button-fg: #31235a;
+  --button-bg-hover: #d9cdf9;
+  width: fit-content;
+  max-width: 100%;
+  justify-self: start;
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--bl-space-2);
-  min-height: 44px;
-  padding: 0 var(--bl-space-4);
-  border: 1px solid var(--button-border);
-  border-radius: var(--bl-radius-md);
+  min-height: 36px;
+  padding: 4px 14px;
+  border: 0;
+  border-radius: 10px;
   background: var(--button-bg);
   color: var(--button-fg);
   font-family: var(--bl-font-ui);
-  font-size: var(--bl-font-size-md);
-  font-weight: var(--bl-font-weight-medium);
+  font-size: 14px;
+  font-weight: 600;
   line-height: 1.2;
   text-decoration: none;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   cursor: pointer;
   transition:
     background-color var(--bl-motion-fast) var(--bl-motion-ease-standard),
@@ -48,45 +49,51 @@
 }
 
 .sm {
-  min-height: 36px;
-  padding: 0 var(--bl-space-3);
+  min-height: 28px;
   font-size: var(--bl-font-size-sm);
+  padding-inline: 10px;
 }
-
-/* Touch targets stay ≈ 44px on coarse pointers (A11Y-007). */
-@media (pointer: coarse) {
-  .sm {
-    min-height: 44px;
-  }
+.lg {
+  min-height: 44px;
 }
 
 .primary {
-  --button-bg: var(--bl-color-ink);
-  --button-fg: var(--bl-color-text-inverse);
-  --button-border: var(--bl-color-ink);
-  --button-bg-hover: var(--bl-color-ink-deep);
+  --button-bg: #31235a;
+  --button-fg: white;
+  --button-bg-hover: #20153e;
 }
-
-.secondary {
-  /* defaults */
-}
-
-.ghost {
+.quiet,
+.link {
   --button-bg: transparent;
-  --button-border: transparent;
   --button-bg-hover: var(--bl-color-surface-2);
 }
-
-.danger {
-  --button-border: var(--bl-color-error);
-  --button-bg-hover: rgb(216 92 114 / 0.1);
+.link {
+  --button-fg: #4b3aa8;
+  --button-bg-hover: transparent;
+  padding-inline: 0;
 }
-
+.link:hover {
+  text-decoration: underline;
+}
+.danger {
+  --button-bg: #fde7eb;
+  --button-fg: #9f2f46;
+  --button-bg-hover: #fbd6dd;
+}
+.secondary[aria-pressed='true'] {
+  --button-bg: #31235a;
+  --button-bg-hover: #423269;
+  --button-fg: white;
+}
+@media (forced-colors: active) {
+  .button {
+    border: 1px solid ButtonText;
+  }
+}
 /* Inside InkSurface the roles invert (DES-016 shared tokens, not a second component set). */
 :global([data-tone='ink']) .primary {
   --button-bg: var(--bl-color-snow);
   --button-fg: var(--bl-color-ink);
-  --button-border: var(--bl-color-snow);
   --button-bg-hover: var(--bl-color-ice);
 }
 
@@ -97,11 +104,11 @@
   --button-bg-hover: rgb(255 255 255 / 0.12);
 }
 
-:global([data-tone='ink']) .secondary {
-  --button-border: rgb(255 255 255 / 0.28);
+:global([data-tone='ink']) .link {
+  --button-fg: var(--bl-color-link);
 }
 
-:global([data-tone='ink']) .ghost {
+:global([data-tone='ink']) .quiet {
   --button-fg: var(--bl-color-text);
   --button-bg-hover: rgb(255 255 255 / 0.1);
 }
@@ -112,7 +119,7 @@
 }
 
 .label {
-  display: inline-block;
+  min-width: 0;
 }
 
 .spinner {
@@ -136,5 +143,12 @@
     animation: none;
     border-right-color: currentColor;
     opacity: 0.5;
+  }
+}
+
+@media (max-width: 767px), (any-pointer: coarse) {
+  .button {
+    min-height: 44px;
+    min-width: 44px;
   }
 }

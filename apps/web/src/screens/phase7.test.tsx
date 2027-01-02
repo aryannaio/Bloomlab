@@ -88,7 +88,7 @@ describe('Command Center (DES-010, PRD-012)', () => {
     );
     expect(within(object).getByRole('button', { name: 'Continue' })).toBeInTheDocument();
 
-    expect(screen.getByRole('heading', { name: 'Due for retrieval' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Time to review' })).toBeInTheDocument();
     expect(screen.getByText(/Nothing due\./)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Work ahead' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Needs another run' })).not.toBeInTheDocument();
@@ -208,7 +208,9 @@ describe('Campaign (PRD-007)', () => {
       `/skills/${FUNNEL_MATH}`,
     );
     expect(current).toHaveTextContent('after Funnel math');
-    expect(screen.getAllByText('Placement').length).toBeGreaterThan(0);
+    expect(screen.getByText('Placement').closest('details')).not.toHaveAttribute('open');
+    expect(current.querySelector('details')).toHaveAttribute('open');
+    expect(document.body.textContent).not.toContain('Assesses 0');
     expect(document.body.textContent).not.toMatch(DATE_LOCK);
     expect(document.body.textContent).not.toMatch(GAMIFICATION);
   });
@@ -233,7 +235,7 @@ describe('Skill Map (DES-011, PRD-013)', () => {
       'DELIVER',
       'SCALE',
     ]);
-    expect(objects[0]).toHaveTextContent('0 of 2 capabilities demonstrated');
+    expect(objects[0]).toHaveTextContent('0 of 2 skills shown');
     expect(document.body.textContent).not.toMatch(GAMIFICATION);
     expect(document.body.textContent).not.toMatch(DATE_LOCK);
   });
@@ -255,7 +257,7 @@ describe('Skill Map (DES-011, PRD-013)', () => {
       .getByRole('button', { name: /Bottleneck diagnosis/ })
       .closest('li') as HTMLElement;
     expect(bottleneck).toHaveTextContent('Locked');
-    expect(bottleneck).toHaveTextContent('after Funnel math');
+    expect(bottleneck).toHaveTextContent('Finish Funnel math first');
 
     fireEvent.click(within(group).getByRole('button', { name: /Build/ }));
     expect(await screen.findByRole('heading', { level: 2, name: 'Build' })).toBeInTheDocument();
@@ -273,7 +275,7 @@ describe('Skill Map (DES-011, PRD-013)', () => {
     // Phase 24 teaches customer-path reasoning before first practice.
     expect(dialog).toHaveTextContent('Start with the next decision');
     expect(dialog).toHaveTextContent('first exposure');
-    expect(dialog).not.toHaveTextContent('Opens after');
+    expect(dialog).not.toHaveTextContent(/Locked\. Finish/);
     expect(within(dialog).getByRole('link', { name: /Funnel math/ })).toBeInTheDocument();
     expect(dialog).toHaveTextContent('demonstrated');
   });
@@ -309,7 +311,7 @@ describe('Skill Map (DES-011, PRD-013)', () => {
     renderAt(`/skills/${BOTTLENECK}`);
     const dialog = await screen.findByRole('dialog', { name: 'Bottleneck diagnosis' });
     expect(dialog).toHaveTextContent('Locked');
-    expect(dialog).toHaveTextContent('Opens after Funnel math');
+    expect(dialog).toHaveTextContent('Finish Funnel math first');
     expect(dialog.textContent).not.toMatch(DATE_LOCK);
   });
 });

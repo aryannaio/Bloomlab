@@ -1,3 +1,4 @@
+import { displayTime } from '../app/displayTime';
 import { useMemo } from 'react';
 
 import { Sheet, Meta } from '@bloomlab/design-system';
@@ -47,9 +48,10 @@ export function EvidenceDrawer({
         <p className={styles.metricBasis}>{basisWords(metric)}</p>
 
         <h3 className={styles.drawerHeading}>How it is worked out</h3>
-        <p>{metric.definition}</p>
-        {metric.denominator_note && <p className={styles.muted}>{metric.denominator_note}</p>}
-
+        <div data-testid={`calculation-body-${metric.id}`}>
+          <p>{metric.definition}</p>
+          {metric.denominator_note && <p className={styles.muted}>{metric.denominator_note}</p>}
+        </div>
         {events.length > 0 && (
           <>
             <h3 className={styles.drawerHeading}>
@@ -67,9 +69,11 @@ export function EvidenceDrawer({
                 <tbody>
                   {events.map((event) => (
                     <tr key={event.id}>
-                      <td>{event.at}</td>
+                      <td>{displayTime(event.at, state.clock.timezone)}</td>
                       <td>{contentEventName(event.type)}</td>
-                      <td>{String(event.payload.contact_id ?? event.payload.payment_id ?? '—')}</td>
+                      <td>
+                        {String(event.payload.contact_id ?? event.payload.payment_id ?? 'None')}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -112,7 +116,11 @@ function describe(state: SimulatorState, id: string): string[] {
   if (contact) return [`${contact.first_name} ${contact.last_name ?? ''}`.trim(), `contact ${id}`];
   const appointment = account.appointments[id];
   if (appointment) {
-    return [`Appointment ${id}`, appointment.starts_at, appointment.status];
+    return [
+      `Appointment ${id}`,
+      displayTime(appointment.starts_at, state.clock.timezone),
+      appointment.status,
+    ];
   }
   const opportunity = account.opportunities[id];
   if (opportunity) {

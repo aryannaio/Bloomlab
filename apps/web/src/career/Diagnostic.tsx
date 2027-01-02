@@ -1,3 +1,5 @@
+import { BandArt, IconFlag } from '@bloomlab/design-system';
+import { Button } from '@bloomlab/design-system';
 import { useState } from 'react';
 import {
   attempt,
@@ -53,6 +55,9 @@ function Round({ ctx, round }: { ctx: Context; round: number }) {
             </legend>
             {q.options.map((label, j) => (
               <label key={j}>
+                <b aria-hidden="true" className="cs-letter">
+                  {String.fromCharCode(65 + j)}
+                </b>
                 <input
                   required
                   type="radio"
@@ -66,9 +71,9 @@ function Round({ ctx, round }: { ctx: Context; round: number }) {
           </fieldset>
         ))}
         <div className="cs-row">
-          <button className="cs-main" disabled={ctx.busy || complete !== 5}>
+          <Button type="submit" variant="primary" disabled={ctx.busy || complete !== 5}>
             Save and see my results
-          </button>
+          </Button>
           <span role="status">{complete} of 5 answered</span>
         </div>
       </form>
@@ -96,15 +101,15 @@ function Report({ ctx, go, round, record }: { round: number; record: Attempt } &
       )}
       <p>{advice[path]}</p>
       <div className="cs-row">
-        <button className="cs-main" onClick={() => go(next ?? 0)}>
+        <Button variant="primary" onClick={() => go(next ?? 0)}>
           {next === undefined
             ? 'Review Session 1'
             : next === 0
               ? 'Start Session 1'
               : 'Continue to Session ' + sessionNumber(next)}
-        </button>
+        </Button>
         {day !== 0 && (
-          <button onClick={() => go(day)}>Review {tracks[weakest]?.toLowerCase()}</button>
+          <Button onClick={() => go(day)}>Review {tracks[weakest]?.toLowerCase()}</Button>
         )}
       </div>
       <p>
@@ -123,9 +128,9 @@ function Report({ ctx, go, round, record }: { round: number; record: Attempt } &
             <b>Best response</b> · {q.options[q.points.indexOf(2)]}
           </p>
           <p>{q.why}</p>
-          <button onClick={() => go(reviewSession[i]!)}>
+          <Button onClick={() => go(reviewSession[i]!)}>
             Review {lessons[[0, 5, 11, 16, 17][i]!]!.title}
-          </button>
+          </Button>
         </details>
       ))}
       <p>
@@ -143,6 +148,9 @@ export function Diagnostic({ ctx, go }: Props) {
   return (
     <>
       <div className="cs-banner">
+        <div className="cs-art">
+          <BandArt area="diagnostic" icon={IconFlag} />
+        </div>
         <small>Career Studio / Diagnostic</small>
         <h2>Find your starting point</h2>
         <p>
@@ -150,11 +158,11 @@ export function Diagnostic({ ctx, go }: Props) {
           shared. Your answers and scores stay private.
         </p>
         {!record && (
-          <button onClick={() => go(next ?? 0)}>
+          <Button onClick={() => go(next ?? 0)}>
             {next === undefined
               ? 'Review Session 1'
               : 'Go straight to Session ' + sessionNumber(next) + ' →'}
-          </button>
+          </Button>
         )}
       </div>
       <div className="cs-row">
@@ -162,7 +170,7 @@ export function Diagnostic({ ctx, go }: Props) {
           const due = first ? plus(first.date, intervalDays[i]!) : '';
           const saved = attempt(ctx.course, i);
           return (
-            <button
+            <Button
               key={label}
               disabled={i > 0 && (!first || due > today())}
               aria-pressed={i === round}
@@ -181,7 +189,7 @@ export function Diagnostic({ ctx, go }: Props) {
                 : due
                   ? ' · ' + due
                   : ''}
-            </button>
+            </Button>
           );
         })}
       </div>

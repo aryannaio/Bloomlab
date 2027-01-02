@@ -44,6 +44,7 @@ it('opens the design case for seat B from Skills lab and returns to the existing
       <Board {...context('B', [saved])} />
     </MemoryRouter>,
   );
+  click('Practice');
   click('Skills lab');
   click('Open gap analysis');
   expect(screen.getByText('Do we need a new campaign?')).toBeVisible();

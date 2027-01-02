@@ -1,3 +1,4 @@
+import { Textarea, Button, Select } from '@bloomlab/design-system';
 import { useState } from 'react';
 import { command, lookup, weeks, done, type Context, type Course } from './course';
 import { samples } from './workSamples';
@@ -85,7 +86,8 @@ function Editor({ ctx, w }: { ctx: Context; w: number }) {
         {prompts.map(([label, hint], i) => (
           <label key={label}>
             {label}
-            <textarea
+            <Textarea
+              standalone
               rows={3}
               readOnly={ctx.busy}
               maxLength={640}
@@ -107,20 +109,20 @@ function Editor({ ctx, w }: { ctx: Context; w: number }) {
               Another device saved this draft. Copy your edits first, then load the latest version.
             </p>
           ) : (
-            <button
-              className="cs-main"
+            <Button
+              variant="primary"
               disabled={ctx.busy || !draft}
               onClick={async () => {
                 if (draft && (await ctx.update(command(field, { parts }, saved)))) edit(undefined);
               }}
             >
               Save private draft
-            </button>
+            </Button>
           )}
           {draft ? (
-            <button disabled={ctx.busy} onClick={() => edit(undefined)}>
+            <Button disabled={ctx.busy} onClick={() => edit(undefined)}>
               {stale ? 'Load latest' : 'Discard edits'}
-            </button>
+            </Button>
           ) : (
             saved && <span role="status">Saved privately</span>
           )}
@@ -181,9 +183,9 @@ export function Portfolio({
   const [real, setReal] = useState(evidence);
   return (
     <>
-      <div role="group" aria-label="Portfolio workspace" className="cs-row">
+      <div role="group" aria-label="Work samples workspace" className="cs-row">
         {['Training samples', 'Evidence library'].map((name, i) => (
-          <button
+          <Button
             key={name}
             aria-pressed={real === !!i}
             disabled={ctx.busy}
@@ -197,7 +199,7 @@ export function Portfolio({
             }}
           >
             {name}
-          </button>
+          </Button>
         ))}
       </div>
       {real ? (
@@ -209,10 +211,11 @@ export function Portfolio({
           <article>
             <div className="cs-rolehead">
               <h2>Build a work sample</h2>
-              <select
+              <Select
+                standalone
                 value={w}
                 disabled={ctx.busy}
-                aria-label="Portfolio week"
+                aria-label="Work samples week"
                 onChange={(e) => {
                   if (
                     !document.querySelector('.career [data-draft]') ||
@@ -227,7 +230,7 @@ export function Portfolio({
                     {piece(ctx.course, i)?.parts.some((p) => p.trim()) ? ' · Saved' : ''}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             <p>
               Turn your own practice into a case study. Drafts belong to your account. Downloading a

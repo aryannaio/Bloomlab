@@ -1,3 +1,4 @@
+import { Button, Textarea } from '@bloomlab/design-system';
 import { useState } from 'react';
 import type { CoachReview, Desk } from '@bloomlab/shared';
 import { useReview } from './useReview';
@@ -50,7 +51,7 @@ function ReviewForm({
           <p>{text.trim()}</p>
         </details>
         <Feedback review={review} />
-        <button onClick={close}>Close review</button>
+        <Button onClick={close}>Close review</Button>
         <p>This copy and feedback disappear when you close the review.</p>
       </div>
     );
@@ -58,7 +59,7 @@ function ReviewForm({
     <div className={styles.preview}>
       <div className={styles.editor}>
         <div>
-          <b>Optional AI review · {desk}</b>
+          <b>Optional AI review · {desk === 'Portfolio' ? 'Work samples' : desk}</b>
           <p>
             Edit this copy before sending. Remove names, contact details, confidential figures and
             client information. Use examples you have permission to share.
@@ -67,7 +68,8 @@ function ReviewForm({
         <div>
           <label>
             Text for the coach
-            <textarea
+            <Textarea
+              standalone
               rows={6}
               value={text}
               readOnly={busy}
@@ -97,21 +99,21 @@ function ReviewForm({
                 disabled={busy}
                 onChange={(e) => confirm(e.target.checked)}
               />
-              Send the {desk} topic and this edited text to Anthropic for one review using my AI
-              budget. I’ve removed private details.
+              Send the {desk === 'Portfolio' ? 'Work samples' : desk} topic and this edited text to
+              Anthropic for one review using my AI budget. I’ve removed private details.
             </label>
           )}
           <div className={styles.reviewActions}>
             {phase === 'ready' || phase === 'sending' ? (
-              <button
-                className="cs-main"
+              <Button
+                variant="primary"
                 disabled={busy || !approved || !valid}
                 onClick={() => void send(text)}
               >
                 {busy ? 'Reviewing…' : 'Send for AI review'}
-              </button>
+              </Button>
             ) : (
-              <button
+              <Button
                 disabled={busy || !valid}
                 onClick={() => {
                   confirm(false);
@@ -119,11 +121,11 @@ function ReviewForm({
                 }}
               >
                 {busy ? 'Checking…' : 'Check AI availability'}
-              </button>
+              </Button>
             )}
-            <button disabled={busy} onClick={close}>
+            <Button disabled={busy} onClick={close}>
               Close review
-            </button>
+            </Button>
           </div>
           <p>
             Bloomdeck records usage for this review. This copy and feedback disappear when you leave
@@ -147,7 +149,7 @@ export function OfficeCoach({ desk, labels, fields }: Props) {
         <p>{tip}</p>
       </div>
       {snapshot === undefined ? (
-        <button onClick={() => open(copy)}>Prepare a private AI review</button>
+        <Button onClick={() => open(copy)}>Prepare a private AI review</Button>
       ) : (
         <>
           {snapshot !== copy && (

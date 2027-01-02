@@ -29,14 +29,20 @@
   color: var(--bl-color-text-soft);
   font-size: 14px;
 }
+.panel .head + p,
+.panel .flow + p {
+  margin-top: 8px;
+}
 .flow {
+  margin-block: 16px;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   border-radius: 16px;
   overflow: hidden;
-  background: linear-gradient(110deg, #ece9ff, #d5e6ff 55%, #ffdaef);
+  background: var(--bl-color-surface-2);
 }
 .flow div {
+  border-top: 3px solid var(--bl-area-strong);
   padding: 14px;
   display: grid;
   gap: 3px;
@@ -44,7 +50,8 @@
   box-shadow: inset -2px 0 #ffffffad;
 }
 .flow b {
-  font: 700 26px/1.15 var(--bl-font-display, sans-serif);
+  font: 700 28px/1.15 var(--bl-font-display);
+  font-variant-numeric: tabular-nums;
 }
 .flow span,
 .counts {
@@ -145,6 +152,7 @@
     padding: 10px 12px;
   }
   .flow div {
+    border: 0;
     padding: 0;
     display: flex;
     gap: 5px;

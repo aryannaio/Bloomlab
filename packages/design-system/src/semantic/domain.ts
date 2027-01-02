@@ -16,7 +16,7 @@ export type MasteryState =
 
 /** Progress language per spec §159: state words, never scores or stars. */
 export const MASTERY_LABELS: Record<MasteryState, string> = {
-  UNSEEN: 'Unseen',
+  UNSEEN: 'Not started',
   LEARNING: 'Learning',
   GUIDED: 'Guided',
   PRACTICED: 'Practiced',

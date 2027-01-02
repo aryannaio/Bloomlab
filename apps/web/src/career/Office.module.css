@@ -2,9 +2,8 @@
   container-type: inline-size;
 }
 .hero {
-  background:
-    radial-gradient(ellipse 30% 145% at 96% 105%, #ffb0df, transparent),
-    linear-gradient(110deg, #f1edff, #dedfff 45%, #a2d5ff 74%, #c2b2ff);
+  background: white;
+  border-inline-start: 4px solid var(--bl-area-strong);
   margin: 16px 0;
   display: grid;
   align-items: center;
@@ -16,8 +15,11 @@
 .hero img {
   width: 100%;
 }
+.office .hero h2 + p {
+  margin: 8px 0 16px;
+}
 .office .hero h2 {
-  font-size: clamp(30px, 4cqi, 46px);
+  font-size: var(--bl-font-size-3xl);
   letter-spacing: -0.05em;
   text-wrap: balance;
 }
@@ -28,12 +30,13 @@
 .hero :global(.cs-row) {
   margin-bottom: 0;
 }
-.desks {
+.office .desks {
   display: grid;
   gap: 6px;
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 .office .desks button {
+  width: 100%;
   display: flex;
   gap: 6px;
   justify-content: center;
@@ -55,11 +58,6 @@
 }
 .office .sheet label:first-child {
   margin-top: 0;
-}
-.office .sheet textarea {
-  font-size: 16px;
-  resize: vertical;
-  line-height: 1.5;
 }
 .result {
   background:
@@ -94,7 +92,7 @@
   color: var(--bl-color-text-soft);
 }
 @container (max-width:780px) {
-  .desks {
+  .office .desks {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .columns {

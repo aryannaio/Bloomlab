@@ -1,19 +1,10 @@
 .screen {
-  max-width: 64rem;
+  min-width: 0;
 }
 
 .back {
   margin: 0;
   font-size: var(--bl-font-size-sm);
-}
-
-.title {
-  margin: 0;
-  font-family: var(--bl-font-display);
-  font-size: var(--bl-font-size-3xl);
-  font-weight: var(--bl-font-weight-bold);
-  letter-spacing: var(--bl-font-tracking-display);
-  line-height: var(--bl-font-leading-tight);
 }
 
 .lede {
@@ -111,7 +102,6 @@
 
 .body {
   margin: 0;
-  max-width: 48rem;
   line-height: var(--bl-font-leading-relaxed);
 }
 

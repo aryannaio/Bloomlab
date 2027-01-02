@@ -1,3 +1,4 @@
+import { displayText } from '@bloomlab/design-system';
 import type { GhlFeature } from '@bloomlab/content-schema';
 import {
   capabilityFor,
@@ -45,14 +46,16 @@ function entryFor(feature: GhlFeature): PaletteEntry {
     fidelity: feature.simulation_fidelity,
     approximation:
       feature.simulation_fidelity === 'B' || feature.simulation_fidelity === 'C'
-        ? (feature.approximation_note ?? 'Training approximation')
+        ? displayText(feature.approximation_note ?? 'Close to GHL')
         : null,
     runnable,
     practised: runnable
       ? null
-      : (feature.approximation_note ??
-        feature.known_limitations[0] ??
-        'Practised in GoHighLevel, not simulated.'),
+      : displayText(
+          feature.approximation_note ??
+            feature.known_limitations[0] ??
+            'Practised in GoHighLevel, not simulated.',
+        ),
     feature,
   };
 }

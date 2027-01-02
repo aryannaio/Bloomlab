@@ -1,3 +1,5 @@
+import { displayTime as savedAt } from '../app/displayTime';
+import { IconBriefcase, IconClients, IconBolt, IconFlag } from '@bloomlab/design-system';
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'react-router';
 
@@ -13,6 +15,8 @@ import {
   Stack,
   Textarea,
   ToolPanel,
+  PageHeader,
+  Tabs,
 } from '@bloomlab/design-system';
 import {
   FUNNEL_BLOCK_ROLES,
@@ -100,19 +104,45 @@ const DEVICE_LABELS: Record<PreviewDevice, string> = {
   mobile: 'Mobile',
 };
 
-const savedAt = (iso: string): string => {
-  try {
-    return new Intl.DateTimeFormat('en-GB', {
-      day: 'numeric',
-      month: 'short',
-      hour: 'numeric',
-      minute: '2-digit',
-    }).format(new Date(iso));
-  } catch {
-    return iso;
-  }
-};
-
+const starters = [
+  { name: 'Lead magnet', steps: ['capture', 'content'] },
+  { name: 'Book a call', steps: ['offer', 'booking', 'confirmation'] },
+  { name: 'Sell a product', steps: ['offer', 'checkout', 'confirmation'] },
+] as const;
+function startTemplate(blank: Funnel, template: (typeof starters)[number]) {
+  const pages = template.steps.reduce<Funnel>(
+    (f, purpose) => edit.addStep(f, STEP_PURPOSE_LABELS[purpose], purpose),
+    blank,
+  );
+  const roles: Partial<Record<FunnelStepPurpose, FunnelBlockRole>> = {
+    capture: 'form',
+    offer: 'cta',
+    booking: 'calendar',
+    checkout: 'checkout',
+  };
+  const headlines: Record<FunnelStepPurpose, string> = {
+    offer: template.name,
+    capture: 'Get the guide',
+    booking: 'Choose a time',
+    checkout: 'Complete your order',
+    confirmation: 'Thank you',
+    content: 'Your guide',
+  };
+  return pages.steps.reduce((draft, step) => {
+    const page = edit.addBlock(draft, step.id, 'headline');
+    const heading = edit.findStep(page, step.id)!.blocks[0]!;
+    const named = edit.editBlock(page, heading.id, { headline: headlines[step.purpose] });
+    const role = roles[step.purpose];
+    if (!role) return named;
+    const populated = edit.addBlock(named, step.id, role);
+    if (role !== 'cta') return populated;
+    const action = edit.findStep(populated, step.id)!.blocks.at(-1)!;
+    return edit.editBlock(populated, action.id, {
+      headline: 'Continue',
+      target_step_id: step.next_step_id,
+    });
+  }, pages);
+}
 export default function FunnelLab() {
   const [params, setParams] = useSearchParams();
   const scenarioId = scenarioFor(params.get('scenario') ?? '')
@@ -244,9 +274,13 @@ export default function FunnelLab() {
     }
   };
 
-  const addFunnel = () => {
+  const addFunnel = (template?: (typeof starters)[number]) => {
     const id = newFunnelId();
-    setStored({ key: id, version: 0, history: startHistory(blankFunnel(id, 'New funnel')) });
+    const blank = blankFunnel(id, template?.name ?? 'New funnel');
+    const initial = startHistory(blank);
+    const filled = template ? startTemplate(blank, template) : null;
+    setStored({ key: id, version: 0, history: filled ? pushEdit(initial, filled) : initial });
+    chooseMode('build');
     setParam({ funnel: id, step: null, block: null });
   };
 
@@ -261,7 +295,7 @@ export default function FunnelLab() {
   if (!scenario || !run || !account) {
     return (
       <div className={styles.screen}>
-        <h1 className={styles.title}>Funnel Lab</h1>
+        <PageHeader>Funnel Lab</PageHeader>
         <p className={styles.muted}>{problem ?? 'This scenario is not available.'}</p>
       </div>
     );
@@ -288,33 +322,46 @@ export default function FunnelLab() {
   return (
     <div className={styles.screen}>
       <header className={styles.header}>
-        <h1 className={styles.title}>Funnel Lab</h1>
-        <p className={styles.lead}>
-          Conversion architecture for {scenario.title}. Build the steps and what is on them, preview
-          the shape at three widths, then walk a visitor through it and watch the same account
-          react.
-        </p>
+        <PageHeader
+          facts={
+            <dl className={styles.facts}>
+              <div>
+                <dt>
+                  <IconBriefcase size={16} />
+                  Account
+                </dt>
+                <dd>{account.account.name.replaceAll(' — ', ', ')}</dd>
+              </div>
+              <div>
+                <dt>
+                  <IconClients size={16} />
+                  Contacts
+                </dt>
+                <dd>{Object.keys(account.contacts).length}</dd>
+              </div>
+              <div>
+                <dt>
+                  <IconBolt size={16} />
+                  Workflows
+                </dt>
+                <dd>{Object.keys(account.workflows).length}</dd>
+              </div>
+              <div>
+                <dt>
+                  <IconFlag size={16} />
+                  Events
+                </dt>
+                <dd>{run.state.log.length}</dd>
+              </div>
+            </dl>
+          }
+          intro={<>Build and test a visitor path for {scenario.title?.replaceAll(' — ', ', ')}.</>}
+        >
+          Funnel Lab
+        </PageHeader>
       </header>
 
       <div className={styles.accountBar}>
-        <dl className={styles.facts}>
-          <div>
-            <dt>Account</dt>
-            <dd>{account.account.name}</dd>
-          </div>
-          <div>
-            <dt>Contacts</dt>
-            <dd>{Object.keys(account.contacts).length}</dd>
-          </div>
-          <div>
-            <dt>Workflows</dt>
-            <dd>{Object.keys(account.workflows).length}</dd>
-          </div>
-          <div>
-            <dt>Events</dt>
-            <dd>{run.state.log.length}</dd>
-          </div>
-        </dl>
         <div className={styles.barActions}>
           {runs.length > 1 && (
             <Field label="Saved run">
@@ -347,90 +394,119 @@ export default function FunnelLab() {
         </p>
       )}
 
-      <div className={styles.funnelBar}>
-        <Field label="Funnel">
-          <Select
-            value={funnelId ?? ''}
-            onChange={(event) => setParam({ funnel: event.target.value, step: null, block: null })}
-            data-testid="funnel-picker"
-          >
-            {funnels.length === 0 && <option value="">No funnel yet</option>}
-            {draft && !account.funnels[draft.id] && (
-              <option value={draft.id}>{draft.name} (unsaved)</option>
-            )}
-            {funnels.map((row) => (
-              <option key={row.id} value={row.id}>
-                {row.name}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Button variant="secondary" size="sm" onClick={addFunnel} data-testid="funnel-new">
-          New funnel
-        </Button>
-        <div className={styles.modes} role="group" aria-label="Mode">
-          {FUNNEL_MODES.map((row) => (
-            <button
-              key={row}
-              type="button"
-              className={styles.mode}
-              aria-pressed={mode === row}
-              onClick={() => chooseMode(row)}
-              data-testid={`funnel-mode-${row}`}
+      {draft && (
+        <div className={styles.funnelBar}>
+          <Field label="Funnel" className={styles.funnelChooser}>
+            <Select
+              value={funnelId ?? ''}
+              onChange={(event) =>
+                setParam({ funnel: event.target.value, step: null, block: null })
+              }
+              data-testid="funnel-picker"
             >
-              {MODE_LABELS[row]}
-            </button>
-          ))}
-        </div>
-        <div className={styles.saveArea}>
-          {dirty ? (
-            <StatusPill label="Unsaved changes" tone="warning" glyph="dot" />
-          ) : saved ? (
-            <Meta
-              items={[
-                { kind: 'text', icon: <IconCheck />, label: 'Saved' },
-                { kind: 'chip', label: `v${saved.version}` },
-              ]}
-            />
-          ) : (
-            <StatusPill label="Not saved yet" tone="neutral" glyph="dash" />
-          )}
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={!history || !canUndo(history)}
-            onClick={() =>
-              history && funnelId
-                ? setStored({ key: funnelId, version: savedVersion, history: undo(history) })
-                : undefined
-            }
-            data-testid="funnel-undo"
-          >
-            Undo
+              {draft && !account.funnels[draft.id] && (
+                <option value={draft.id}>{draft.name} (unsaved)</option>
+              )}
+              {funnels.map((row) => (
+                <option key={row.id} value={row.id}>
+                  {row.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Button variant="secondary" onClick={() => addFunnel()} data-testid="funnel-new">
+            New funnel
           </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={!history || !canRedo(history)}
-            onClick={() =>
-              history && funnelId
-                ? setStored({ key: funnelId, version: savedVersion, history: redo(history) })
-                : undefined
-            }
-            data-testid="funnel-redo"
-          >
-            Redo
-          </Button>
-          <Button onClick={() => void save()} disabled={busy || !dirty} data-testid="funnel-save">
-            Save
-          </Button>
-        </div>
-      </div>
+          <Tabs variant="segment" role="group" aria-label="Mode">
+            {FUNNEL_MODES.map((row) => (
+              <button
+                key={row}
+                type="button"
 
+                aria-pressed={mode === row}
+                onClick={() => chooseMode(row)}
+                data-testid={`funnel-mode-${row}`}
+              >
+                {MODE_LABELS[row]}
+              </button>
+            ))}
+          </Tabs>
+          <div className={styles.saveArea}>
+            {dirty ? (
+              <StatusPill label="Unsaved changes" tone="warning" glyph="dot" />
+            ) : saved ? (
+              <Meta
+                items={[
+                  { kind: 'text', icon: <IconCheck />, label: 'Saved' },
+                  { kind: 'chip', label: `v${saved.version}` },
+                ]}
+              />
+            ) : (
+              <StatusPill label="Not saved yet" tone="neutral" glyph="dash" />
+            )}
+            <Button
+              variant="ghost"
+
+              disabled={!history || !canUndo(history)}
+              onClick={() =>
+                history && funnelId
+                  ? setStored({ key: funnelId, version: savedVersion, history: undo(history) })
+                  : undefined
+              }
+              data-testid="funnel-undo"
+            >
+              Undo
+            </Button>
+            <Button
+              variant="ghost"
+
+              disabled={!history || !canRedo(history)}
+              onClick={() =>
+                history && funnelId
+                  ? setStored({ key: funnelId, version: savedVersion, history: redo(history) })
+                  : undefined
+              }
+              data-testid="funnel-redo"
+            >
+              Redo
+            </Button>
+            <Button onClick={() => void save()} disabled={busy || !dirty} data-testid="funnel-save">
+              Save
+            </Button>
+          </div>
+        </div>
+      )}
       {!draft ? (
-        <p className={styles.muted}>
-          This account has no funnel yet. Start one with <strong>New funnel</strong>.
-        </p>
+        <section className={styles.empty}>
+          <h2>Start a funnel</h2>
+          <p>
+            Pick a set of connected steps. Add your content and connect the form, calendar or
+            checkout before testing.
+          </p>
+          <div className={styles.templates}>
+            {starters.map((t, i) => (
+              <button
+                type="button"
+                key={t.name}
+                data-palette={['lavender', 'sky', 'peach'][i]}
+                onClick={() => addFunnel(t)}
+              >
+                <span className={styles.wire} aria-hidden="true">
+                  <b />
+                  <i />
+                  <i />
+                  {i === 1 ? <span>1, 2, 3, 4, 5</span> : i === 2 ? <strong>$</strong> : <i />}
+                  <em />
+                </span>
+                <strong>{t.name}</strong>
+                <span>{t.steps.map((p) => STEP_PURPOSE_LABELS[p]).join(' → ')}</span>
+              </button>
+            ))}
+          </div>
+          <Button variant="secondary" onClick={() => addFunnel()} data-testid="funnel-new">
+            New funnel
+          </Button>
+        </section>
       ) : mode === 'build' ? (
         <div className={styles.buildLayout}>
           {narrow ? (
@@ -765,7 +841,7 @@ function StepEditor({
             }
             data-testid="funnel-step-next"
           >
-            <option value="">Nowhere — the funnel ends here</option>
+            <option value="">End this funnel</option>
             {draft.steps
               .filter((row) => row.id !== step.id)
               .map((row) => (
@@ -1047,12 +1123,12 @@ function PreviewMode({
   return (
     <div className={styles.previewLayout}>
       <div className={styles.previewBar}>
-        <div className={styles.devices} role="group" aria-label="Preview width">
+        <Tabs variant="segment" role="group" aria-label="Preview width">
           {PREVIEW_DEVICES.map((row) => (
             <button
               key={row}
               type="button"
-              className={styles.device}
+
               aria-pressed={device === row}
               onClick={() => onDevice(row)}
               data-testid={`funnel-device-${row}`}
@@ -1061,7 +1137,7 @@ function PreviewMode({
               <span className={styles.deviceWidth}>{PREVIEW_WIDTHS[row]}px</span>
             </button>
           ))}
-        </div>
+        </Tabs>
         <Field label="Step">
           <Select
             value={step?.id ?? ''}

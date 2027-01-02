@@ -1,3 +1,4 @@
+import { Tag } from '@bloomlab/design-system';
 import { useState } from 'react';
 
 import { instantForDay, type Contact } from '@bloomlab/simulator-core';
@@ -10,6 +11,7 @@ import {
   Stack,
   StatusPill,
   Textarea,
+  Tabs,
 } from '@bloomlab/design-system';
 
 import { NATIVE_LABELS } from '../content/featureNames';
@@ -62,20 +64,19 @@ export function ContactDetail({ run, contact, apply }: ContactDetailProps) {
 
   return (
     <Stack gap={3}>
-      <ul className={styles.modes}>
+      <Tabs variant="segment">
         {PANELS.map((item) => (
-          <li key={item.id}>
-            <button
-              type="button"
-              className={styles.mode}
-              aria-current={panel === item.id ? 'page' : undefined}
-              onClick={() => setPanel(item.id)}
-            >
-              {item.label}
-            </button>
-          </li>
+          <button
+            key={item.id}
+            type="button"
+
+            aria-current={panel === item.id ? 'page' : undefined}
+            onClick={() => setPanel(item.id)}
+          >
+            {item.label}
+          </button>
         ))}
-      </ul>
+      </Tabs>
 
       {panel === 'record' && <RecordPanel run={run} contact={contact} apply={apply} />}
       {panel === 'activity' && (
@@ -116,11 +117,11 @@ function RecordPanel({ run, contact, apply }: ContactDetailProps) {
     <Stack gap={4}>
       <div className={styles.section}>
         <Details contact={contact} apply={apply} />
-        <div className={styles.sectionRow}>
+        <div className={styles.dndRow}>
           <span className={styles.rowLabel}>Do not disturb</span>
           <span className={styles.rowValue}>
             <StatusPill
-              label={contact.dnd ? 'On — no outbound messages' : 'Off'}
+              label={contact.dnd ? 'On, no outbound messages' : 'Off'}
               tone={contact.dnd ? 'warning' : 'neutral'}
               glyph={contact.dnd ? 'cross' : 'check'}
             />
@@ -161,7 +162,7 @@ function RecordPanel({ run, contact, apply }: ContactDetailProps) {
         <ul className={styles.chips}>
           {contact.tags.map((name) => (
             <li key={name} className={styles.chip}>
-              {name}
+              <Tag name={name} />
               <button
                 type="button"
                 className={styles.chipRemove}
@@ -256,7 +257,7 @@ function RecordPanel({ run, contact, apply }: ContactDetailProps) {
         {deals.length === 0 && <p className={styles.muted}>No opportunities for this contact.</p>}
         {deals.map((deal) => (
           <div key={deal.id} className={styles.sectionRow}>
-            <span className={styles.rowLabel}>{deal.name}</span>
+            <span className={styles.rowLabel}>{deal.name.replaceAll(' — ', ' · ')}</span>
             <div className={styles.rowValue}>
               <Meta
                 items={[
@@ -476,7 +477,7 @@ function TasksPanel({ run, contact, apply }: ContactDetailProps) {
           <li key={task.id} className={styles.sectionRow}>
             <span className={styles.rowValue}>
               {task.title}
-              {task.completed && ' — done'}
+              {task.completed && ', done'}
             </span>
             <div className={styles.activityTime}>
               <Meta

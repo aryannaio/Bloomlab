@@ -1,3 +1,4 @@
+import { Button } from '@bloomlab/design-system';
 import { useState } from 'react';
 import type { Seat } from './course';
 import { roleExamples, samples } from './workSamples';
@@ -23,7 +24,7 @@ export function WeekBrief({ week, day, seat }: { week: number; day: number; seat
       </small>
       <h2>{brief.title}</h2>
       <p>
-        <strong>Today</strong> — {steps[day]}
+        <strong>Today</strong> · {steps[day]}
       </p>
       <details>
         <summary>Open the practice brief</summary>
@@ -34,9 +35,9 @@ export function WeekBrief({ week, day, seat }: { week: number; day: number; seat
         <blockquote>{brief.scenario}</blockquote>
         <h3>{seat === 'A' ? 'Systems and operations' : 'Design and content'}</h3>
         <p>{own}</p>
-        <button type="button" aria-expanded={showBoth} onClick={() => toggle(!showBoth)}>
+        <Button type="button" aria-expanded={showBoth} onClick={() => toggle(!showBoth)}>
           {showBoth ? 'Hide partner brief' : 'See partner brief'}
-        </button>
+        </Button>
         {showBoth && <p>{partner}</p>}
         <h3>Partner check</h3>
         <p>{brief.question}</p>

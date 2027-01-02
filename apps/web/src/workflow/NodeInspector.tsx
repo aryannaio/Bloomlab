@@ -300,7 +300,7 @@ function SettingsEditor({
           checked={workflow.settings.allow_reentry}
           onChange={(event) => edits.setSettings({ allow_reentry: event.target.checked })}
         />
-        <span>Allow Re-Entry — a contact already in this workflow may enter it again</span>
+        <span>Allow Re-Entry (a contact can enter this workflow again)</span>
       </label>
       <Field
         label="Timezone"
@@ -496,7 +496,7 @@ function StepEditor({
           {before.length === 0 && (
             <p className={styles.muted}>
               Nothing leads here yet
-              {workflow.nodes[0]?.id === node.id ? ' — this is the first step' : ''}.
+              {workflow.nodes[0]?.id === node.id ? ' (first step)' : ''}.
             </p>
           )}
           {before.map((edge) => (

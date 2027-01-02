@@ -18,9 +18,8 @@
 .banner {
   padding: clamp(18px, 3vw, 30px);
   border-radius: 17px;
-  background:
-    radial-gradient(ellipse at 82% 110%, #f7ccfa, transparent 46%),
-    linear-gradient(115deg, #efebff, #c4d7ff);
+  background: white;
+  border-inline-start: 4px solid var(--bl-area-strong);
   margin-bottom: 25px;
 }
 .banner p,

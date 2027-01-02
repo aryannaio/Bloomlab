@@ -1,3 +1,4 @@
+import { Button } from '@bloomlab/design-system';
 import { sessionNumber, weeks, type Course } from './course';
 import { recommend } from './recommend';
 export function PracticeCoach({ course, go }: { course: Course; go: (day: number) => void }) {
@@ -10,9 +11,9 @@ export function PracticeCoach({ course, go }: { course: Course; go: (day: number
       <p>
         <strong>{suggestion.why}</strong> {suggestion.task}
       </p>
-      <button className="cs-main" onClick={() => go(suggestion.day)}>
+      <Button variant="primary" onClick={() => go(suggestion.day)}>
         Open Session {sessionNumber(suggestion.day)}
-      </button>
+      </Button>
       <details>
         <summary>How this is chosen</summary>
         <p>

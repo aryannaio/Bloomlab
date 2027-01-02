@@ -2,7 +2,8 @@ import { Button, Field, IconClock, Meta, Select, StatusPill } from '@bloomlab/de
 import type { AccountState, Appointment, Calendar, Slot } from '@bloomlab/simulator-core';
 
 import { APPOINTMENT_STATUS_LABELS, HOST_REASONS, LOCATION_LABELS, STATUS_TONE } from './words';
-import { clockTime, dayLabel, dayName, duration, weekdayOf, dayOf } from './week';
+import { duration } from './week';
+import { displayTime } from '../app/displayTime';
 import styles from './calendar.module.css';
 
 /**
@@ -128,8 +129,8 @@ export function BookingPanel({
           onChange={(e) => onBookedBy(e.target.value as 'customer' | 'staff')}
           data-testid="booking-made-by"
         >
-          <option value="customer">The customer, from the booking page</option>
-          <option value="staff">Somebody on the team, from inside the account</option>
+          <option value="customer">Customer via booking page</option>
+          <option value="staff">Staff via account</option>
         </Select>
       </Field>
 
@@ -139,7 +140,7 @@ export function BookingPanel({
             items={[
               {
                 kind: 'text',
-                label: `${dayName(weekdayOf(dayOf(slot.starts_at, zone)))} ${dayLabel(dayOf(slot.starts_at, zone))}, ${clockTime(slot.starts_at, zone)}`,
+                label: displayTime(slot.starts_at, zone),
               },
               { kind: 'chip', icon: <IconClock />, label: duration(slot.duration_minutes) },
               {
@@ -163,7 +164,12 @@ export function BookingPanel({
         )}
       </div>
 
-      <Button onClick={onBook} disabled={busy || !slot} data-testid="booking-book">
+      <Button
+        variant="primary"
+        onClick={onBook}
+        disabled={busy || !slot}
+        data-testid="booking-book"
+      >
         Book it
       </Button>
     </div>
@@ -228,9 +234,7 @@ export function Appointments({
                 {account.contacts[appointment.contact_id]?.first_name ?? appointment.contact_id}
               </span>
               <span className={styles.appointmentWhen}>
-                {dayName(weekdayOf(dayOf(appointment.starts_at, zone)))}{' '}
-                {dayLabel(dayOf(appointment.starts_at, zone))},{' '}
-                {clockTime(appointment.starts_at, zone)}
+                {displayTime(appointment.starts_at, zone)}
               </span>
               <StatusPill
                 label={APPOINTMENT_STATUS_LABELS[appointment.status] ?? appointment.status}

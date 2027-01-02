@@ -1,7 +1,8 @@
 .field {
   display: flex;
   flex-direction: column;
-  gap: var(--bl-space-2);
+  gap: 6px;
+  min-width: 0;
 }
 
 .label {
@@ -17,20 +18,40 @@
 }
 
 .control {
+  box-sizing: border-box;
   width: 100%;
-  min-height: 44px;
-  padding: var(--bl-space-2) var(--bl-space-3);
-  border: 1px solid var(--bl-color-border-strong);
-  border-radius: var(--bl-radius-sm);
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid #8b85a5;
+  border-radius: 10px;
   background: var(--bl-color-surface);
   color: var(--bl-color-text);
   font-family: var(--bl-font-ui);
-  /* Never below 16px so mobile browsers do not zoom on focus (A11Y-008). */
-  font-size: max(1rem, var(--bl-font-size-md));
-  line-height: var(--bl-font-leading-normal);
+  font-size: var(--bl-font-size-md);
+  font-weight: 400;
+  line-height: 22px;
   transition:
     border-color var(--bl-motion-fast) var(--bl-motion-ease-standard),
     box-shadow var(--bl-motion-fast) var(--bl-motion-ease-standard);
+}
+
+/* Keep short values close to their labels, even in a wide lab or inspector. */
+input.control:is([type='number'], [inputmode='numeric'], [inputmode='decimal'], [type='time']) {
+  max-inline-size: 160px;
+}
+input.control:is([type='date'], [type='tel']) {
+  max-inline-size: 240px;
+}
+input.control:is([type='text'], [type='email'], [type='password'], :not([type])) {
+  max-inline-size: 480px;
+}
+input.control[type='file'],
+input.control[type='search']:not([data-global-search]) {
+  max-inline-size: 480px;
+}
+select.control {
+  max-inline-size: 480px;
 }
 
 .control::placeholder {
@@ -58,11 +79,20 @@
 }
 
 textarea.control {
-  min-height: 96px;
+  min-height: 36px;
   resize: vertical;
 }
 
-select.control {
+textarea.control[rows='1'] {
+  field-sizing: content;
+}
+@media (max-width: 639px), (pointer: coarse) {
+  .control {
+    font-size: 16px;
+    min-height: 44px;
+  }
+}
+select.control:not([multiple]) {
   appearance: none;
   padding-right: var(--bl-space-10);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235D5873' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
@@ -71,6 +101,12 @@ select.control {
   background-size: 18px;
 }
 
+.field:has(> .hint, > .error) {
+  gap: 4px;
+}
+.field:has(> .hint, > .error) > .label {
+  padding-bottom: 2px;
+}
 .hint {
   color: var(--bl-color-text-soft);
   font-size: var(--bl-font-size-sm);

@@ -117,7 +117,7 @@ export function ScenarioAttachments({ scenarioId }: { scenarioId: string }) {
           )}
         </>
       )}
-      <p role={error ? 'alert' : 'status'}>{message}</p>
+      {message && <p role={error ? 'alert' : 'status'}>{message}</p>}
     </section>
   );
 }

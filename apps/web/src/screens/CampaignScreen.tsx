@@ -3,11 +3,12 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
 import {
-  ContentTitle,
   MasteryBadge,
   Meta,
   ProgressMeter,
   IconCalendar,
+  IconMap,
+  IconChevronDown,
   IconClock,
   IconFlag,
   IconUnlock,
@@ -18,6 +19,8 @@ import {
   cx,
   type StatusGlyph,
   type StatusTone,
+  PageHeader,
+  Select,
 } from '@bloomlab/design-system';
 import type { GateEvaluation, GateStatus } from '@bloomlab/mastery-engine';
 
@@ -28,11 +31,12 @@ import { fieldReadyCompletion } from '../clients/completion';
 import styles from './CampaignScreen.module.css';
 import { joinWords, plural, skillTitle } from './learningCopy';
 
+const marks = ['lavender', 'sky', 'mint', 'yellow', 'pink', 'teal', 'peach'];
 const GATE_PILL: Record<GateStatus, { label: string; tone: StatusTone; glyph: StatusGlyph }> = {
   passed: { label: 'Passed', tone: 'success', glyph: 'check' },
   in_progress: { label: 'In progress', tone: 'info', glyph: 'clock' },
   available: { label: 'Open', tone: 'neutral', glyph: 'ring' },
-  locked: { label: 'After its prerequisites', tone: 'neutral', glyph: 'dash' },
+  locked: { label: 'Locked', tone: 'neutral', glyph: 'dash' },
   optional: { label: 'Placement', tone: 'neutral', glyph: 'ring' },
 };
 
@@ -59,98 +63,114 @@ function Gate({
   const pill = GATE_PILL[gate.status];
   return (
     <li className={styles.gateItem} aria-current={current ? 'step' : undefined}>
-      <Surface
-        tone={current ? 'tint' : 'snow'}
-        padding="md"
-        className={cx(styles.gate, current && styles.current)}
+      <details
+        open={current}
+        data-palette={marks[gate.number % marks.length]}
+        className={styles.stop}
       >
-        <header className={styles.gateHeader}>
-          <div className={styles.gateTitle}>
-            <Meta items={[{ kind: 'chip', label: `Gate ${gate.number}` }]} />
-            <h2 className={styles.gateName}>{gate.name}</h2>
-          </div>
-          <StatusPill label={pill.label} tone={pill.tone} glyph={pill.glyph} />
-        </header>
-        {definition && <p className={styles.summary}>{definition.summary}</p>}
-        {definition?.placement ? (
-          <p className={styles.criteria}>
-            Assesses {plural(gate.total, 'capability', 'capabilities')} you may already have;
-            {gate.cleared.length > 0
-              ? ` ${plural(gate.cleared.length, 'is', 'are')} already demonstrated.`
-              : ' take placement to show what you already know, or begin wherever your prerequisites allow.'}
-          </p>
-        ) : gate.total === 0 && !definition?.projects_required ? (
-          <p className={styles.criteria}>
-            The capabilities for this gate are authored in a later content phase.
-          </p>
-        ) : (
-          <div className={styles.gateProgress}>
-            {gate.total > 0 && (
-              <ProgressMeter
-                label={`Gate ${gate.number}`}
-                value={gate.passed_count}
-                total={gate.total}
-              />
-            )}
+        <summary className={styles.stopTop}>
+          <b>{gate.number}</b>
+          <h2 className={styles.gateName}>{gate.name}</h2>
+          {gate.total > 0 && (
+            <span>
+              {gate.passed_count}/{gate.total}
+            </span>
+          )}
+          {!definition?.placement && (
+            <StatusPill label={pill.label} tone={pill.tone} glyph={pill.glyph} />
+          )}
+          <IconChevronDown size={16} />
+        </summary>
+        <Surface
+          tone={current ? 'tint' : 'snow'}
+          padding="md"
+          className={cx(styles.gate, current && styles.current)}
+        >
+          {definition && <p className={styles.summary}>{definition.summary}</p>}
+          {definition?.placement ? (
             <p className={styles.criteria}>
-              {gate.total > 0
-                ? `Pass with ${definition ? criteriaWords(definition.pass_criteria) : 'independent demonstrations'}.`
-                : 'Complete the required project evidence.'}
+              {gate.total > 0 && `Check ${plural(gate.total, 'skill')} you may already have. `}Try
+              these tasks or start with the first open gate.
             </p>
-          </div>
-        )}
-        {definition?.placement && (
-          <ul className={styles.skills}>
-            {content.exercises
-              .filter((exercise) => exercise.placement_area)
-              .map((exercise) => (
-                <li key={exercise.id} className={styles.skill}>
-                  <Link className={styles.skillLink} to={`/exercise/${exercise.id}`}>
-                    <ContentTitle title={exercise.title} />
+          ) : gate.total === 0 && !definition?.projects_required ? (
+            <p className={styles.criteria}>
+              The capabilities for this gate are authored in a later content phase.
+            </p>
+          ) : (
+            <div className={styles.gateProgress}>
+              {gate.total > 0 && (
+                <ProgressMeter
+                  label={`Gate ${gate.number}`}
+                  value={gate.passed_count}
+                  total={gate.total}
+                />
+              )}
+              <p className={styles.criteria}>
+                {gate.total > 0
+                  ? `Pass with ${definition ? criteriaWords(definition.pass_criteria) : 'independent demonstrations'}.`
+                  : 'Complete the required project evidence.'}
+              </p>
+            </div>
+          )}
+          {definition?.placement && (
+            <ul className={styles.skills}>
+              {content.exercises
+                .filter((exercise) => exercise.placement_area)
+                .map((exercise) => (
+                  <li key={exercise.id} className={styles.skill}>
+                    <Link
+                      className={styles.skillLink}
+                      aria-label={exercise.title.replace(/\s+[·|•]\s+/g, ' ')}
+                      to={`/exercise/${exercise.id}`}
+                    >
+                      {exercise.title
+                        .replace(/^placement\s*[·|•:–—-]\s*/i, '')
+                        .replace(/^./, (c) => c.toUpperCase())}
+                    </Link>
+                    <span className={styles.skillNote}>{exercise.estimated_minutes} min</span>
+                  </li>
+                ))}
+            </ul>
+          )}
+          {definition && definition.projects.length > 0 && (
+            <ul className={styles.skills}>
+              {definition.projects.map((id) => (
+                <li key={id} className={styles.skill}>
+                  <Link className={styles.skillLink} to={`/projects/${id}`}>
+                    {content.projects.find((row) => row.id === id)?.title ?? 'Project'}
                   </Link>
-                  <span className={styles.skillNote}>{exercise.estimated_minutes} min</span>
+                  <span className={styles.skillNote}>
+                    {definition.projects_required
+                      ? gate.missing_projects?.includes(id)
+                        ? 'Project evidence required'
+                        : 'Project evidence complete'
+                      : 'Practical project'}
+                  </span>
                 </li>
               ))}
-          </ul>
-        )}
-        {definition && definition.projects.length > 0 && (
-          <ul className={styles.skills}>
-            {definition.projects.map((id) => (
-              <li key={id} className={styles.skill}>
-                <Link className={styles.skillLink} to={`/projects/${id}`}>
-                  {content.projects.find((row) => row.id === id)?.title ?? 'Project'}
-                </Link>
-                <span className={styles.skillNote}>
-                  {definition.projects_required
-                    ? gate.missing_projects?.includes(id)
-                      ? 'Project evidence required'
-                      : 'Project evidence complete'
-                    : 'Practical project'}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-        {gate.skills.length > 0 && (
-          <ul className={styles.skills}>
-            {gate.skills.map((skill) => (
-              <li key={skill.skill_id} className={styles.skill}>
-                <Link to={`/skills/${skill.skill_id}`} className={styles.skillLink}>
-                  <MasteryBadge state={skill.state} />
-                  <span>{skillTitle(skill.skill_id)}</span>
-                </Link>
-                {skill.passes ? (
-                  <span className={styles.skillNote}>Passed</span>
-                ) : skill.available ? null : (
-                  <span className={styles.skillNote}>
-                    after {joinWords(skill.unsatisfied_prerequisites.map((id) => skillTitle(id)))}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </Surface>
+            </ul>
+          )}
+          {gate.skills.length > 0 && (
+            <ul className={styles.skills}>
+              {gate.skills.map((skill) => (
+                <li key={skill.skill_id} className={styles.skill}>
+                  <Link to={`/skills/${skill.skill_id}`} className={styles.skillLink}>
+                    <MasteryBadge state={skill.state} />
+                    <span>{skillTitle(skill.skill_id)}</span>
+                  </Link>
+                  {skill.passes ? (
+                    <span className={styles.skillNote}>Passed</span>
+                  ) : skill.available ? null : (
+                    <span className={styles.skillNote}>
+                      after {joinWords(skill.unsatisfied_prerequisites.map((id) => skillTitle(id)))}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Surface>
+      </details>
     </li>
   );
 }
@@ -180,9 +200,7 @@ export default function CampaignScreen() {
   if (!definition) {
     return (
       <Stack as="section" gap={4} className={styles.screen} aria-labelledby="campaign-title">
-        <h1 id="campaign-title" className={styles.title}>
-          Campaign
-        </h1>
+        <PageHeader id="campaign-title">Campaign</PageHeader>
         <p className={styles.muted}>This content build has no campaign.</p>
       </Stack>
     );
@@ -194,39 +212,43 @@ export default function CampaignScreen() {
 
   return (
     <Stack as="section" gap={6} className={styles.screen} aria-labelledby="campaign-title">
-      <label className={styles.pathPicker}>
-        Campaign or path
-        <select value={definition.id} onChange={(event) => setParams({ path: event.target.value })}>
-          <optgroup label="Foundations">
-            {content.campaigns
-              .filter((path) => !path.post_field_ready)
-              .map((path) => (
-                <option key={path.id} value={path.id}>
-                  {path.title}
-                </option>
-              ))}
-          </optgroup>
-          <optgroup label="Post-Field-Ready paths">
-            {content.campaigns
-              .filter((path) => path.post_field_ready)
-              .map((path) => (
-                <option key={path.id} value={path.id}>
-                  {path.title}
-                  {path.recommended ? ' (Recommended)' : ''}
-                </option>
-              ))}
-          </optgroup>
-        </select>
-      </label>
-      {unknown && (
-        <p role="status">
-          That path is not in this content build. Showing Field Ready; choose a path above.
-        </p>
-      )}
       <header className={styles.header}>
-        <h1 id="campaign-title" className={styles.title}>
+        <PageHeader
+          id="campaign-title"
+          actions={
+            <label className={styles.pathPicker}>
+              Campaign or path
+              <Select
+                standalone
+                value={definition.id}
+                onChange={(event) => setParams({ path: event.target.value })}
+              >
+                <optgroup label="Foundations">
+                  {content.campaigns
+                    .filter((path) => !path.post_field_ready)
+                    .map((path) => (
+                      <option key={path.id} value={path.id}>
+                        {path.title}
+                      </option>
+                    ))}
+                </optgroup>
+                <optgroup label="Post-Field-Ready paths">
+                  {content.campaigns
+                    .filter((path) => path.post_field_ready)
+                    .map((path) => (
+                      <option key={path.id} value={path.id}>
+                        {path.title}
+                        {path.recommended ? ' (Recommended)' : ''}
+                      </option>
+                    ))}
+                </optgroup>
+              </Select>
+            </label>
+          }
+          intro="Choose a learning path and check what you need to complete each stage."
+        >
           {definition.title}
-        </h1>
+        </PageHeader>
         <Meta
           className={styles.pace}
           items={
@@ -246,7 +268,10 @@ export default function CampaignScreen() {
                 }))
           }
         />
-        <p className={styles.lead}>{definition.summary}</p>
+        <details>
+          <summary>About this path</summary>
+          <p className={styles.lead}>{definition.summary}</p>
+        </details>
         {definition.post_field_ready && (
           <>
             <p className={styles.summary} data-testid="path-boundary">
@@ -293,6 +318,12 @@ export default function CampaignScreen() {
         )}
       </header>
 
+      {unknown && (
+        <p role="status">
+          That path is not in this content build. Showing Field Ready. Choose another path above.
+        </p>
+      )}
+
       {result?.error ? (
         <div>
           <p role="alert">
@@ -308,7 +339,7 @@ export default function CampaignScreen() {
         <ol className={styles.gates}>
           {evaluation.gates.map((gate) => (
             <Gate
-              key={gate.gate}
+              key={campaignId + gate.gate}
               gate={gate}
               definition={definition.gates.find((g) => g.id === gate.gate)}
               current={gate.gate === evaluation.current_gate}
@@ -320,28 +351,20 @@ export default function CampaignScreen() {
         <h2 id="paths-title" className={styles.gateName}>
           Post-Field-Ready paths
         </h2>
-        <p className={styles.summary}>
-          Seven curated routes through one master graph. Preview any route; prerequisites and
-          missing evidence remain visible.
-        </p>
+        <p className={styles.summary}>Choose a path to see which skills you need first.</p>
         <ul className={styles.skills}>
           {content.campaigns
             .filter((path) => path.post_field_ready)
-            .map((path) => (
-              <li key={path.id}>
+            .map((path, i) => (
+              <li key={path.id} data-palette={marks[i]} data-recommended={path.recommended}>
                 <Link
                   className={styles.skillLink}
                   to={`/campaign?path=${path.id}`}
                   aria-current={path.id === campaignId ? 'page' : undefined}
                 >
-                  <Meta
-                    items={[
-                      { kind: 'text', label: path.title },
-                      ...(path.recommended
-                        ? [{ kind: 'badge' as const, label: 'Recommended' }]
-                        : []),
-                    ]}
-                  />
+                  <IconMap size={22} />
+                  <strong>{path.title}</strong>
+                  {path.recommended && <small>Recommended</small>}
                 </Link>
                 <p className={styles.summary}>{path.summary}</p>
               </li>

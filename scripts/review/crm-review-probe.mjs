@@ -259,7 +259,9 @@ const STATES = [
     id: 'reset-confirm',
     query: '?area=contacts',
     setup: async () => {
-      await clickText('button', 'Reset account');
+      await page.evaluate("document.querySelector('[data-testid=crm-reset]').click()");
+      await sleep(200);
+      await clickText('button', 'Start over');
       await sleep(300);
     },
     expect:
@@ -452,6 +454,14 @@ try {
   if (k.reset) {
     await keys('Enter');
     await sleep(300);
+    if (
+      !(await page.evaluate(
+        "document.activeElement.matches('button') && document.activeElement.textContent.trim()==='Start over'",
+      ))
+    )
+      k.startOver = await tabTo(/^Start over$/, 8);
+    await keys('Enter');
+    await sleep(200);
     k.resetConfirmShown = await page.evaluate(
       "[...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Keep my work')",
     );

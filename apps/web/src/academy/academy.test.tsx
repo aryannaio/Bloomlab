@@ -545,6 +545,7 @@ describe('the inline simulation is the engine running (CUR-036, WFL-010)', () =>
     await screen.findByRole('heading', { level: 1, name: workflowUnit.title });
     await screen.findByRole('heading', { level: 2, name: 'Predict, then watch' });
     const simulation = document.querySelector('[data-embed="simulation"]') as HTMLElement;
+    expect(simulation).toHaveTextContent('Thu, Sep 3, 9:00 AM');
     expect(simulation).toHaveTextContent('Run Booking Confirmation for Maria Delgado');
     // Every row is an execution record from the real engine, in order: enrolled, the confirmation
     // text, the booked tag, exit. Nothing here is narrated from the YAML.

@@ -99,6 +99,8 @@ it('renders authored placement titles as separate facts while preserving their e
   for (const exercise of placements) {
     const link = document.querySelector(`a[href="/exercise/${exercise.id}"]`)!;
     expect(link).toHaveAccessibleName(exercise.title.replace(/\s+[·|•]\s+/g, ' '));
+    expect(link.textContent).toMatch(/^[A-Z]/);
+    expect(link.textContent).not.toMatch(/^Placement/);
     expect(link.textContent).not.toMatch(/[·•]| \| /);
   }
 });

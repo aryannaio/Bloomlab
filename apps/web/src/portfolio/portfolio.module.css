@@ -2,16 +2,17 @@
   color: var(--bl-color-text);
   overflow-wrap: anywhere;
 }
-.heading {
-  margin-bottom: var(--bl-space-10);
-  max-width: 48rem;
+.screen > [data-page-band] + p,
+.screen > p + p {
+  margin-top: 8px;
 }
-.heading h1,
-.screen > h1 {
-  font-family: var(--bl-font-display);
-  font-size: clamp(2rem, 4vw, 3.5rem);
-  line-height: 1.08;
-  margin: var(--bl-space-5) 0;
+.screen > p + button {
+  margin-top: 16px;
+}
+.heading {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 32px;
 }
 .heading p {
   line-height: 1.7;
@@ -55,16 +56,6 @@
 .cover span {
   font-family: var(--bl-font-display);
   font-size: 4rem;
-}
-.empty {
-  max-width: 40rem;
-  border-top: 1px solid var(--bl-color-border);
-  padding-top: var(--bl-space-8);
-  line-height: 1.7;
-}
-.empty h2 {
-  font-family: var(--bl-font-display);
-  font-size: 1.75rem;
 }
 .layout {
   display: grid;
@@ -137,17 +128,6 @@
   gap: var(--bl-space-3);
   margin-top: var(--bl-space-6);
 }
-.reflection textarea {
-  width: 100%;
-  min-width: 0;
-  font: inherit;
-  font-size: 1rem;
-  padding: var(--bl-space-3);
-  border: 1px solid var(--bl-color-ink-soft);
-  border-radius: var(--bl-radius-sm);
-  resize: vertical;
-  background: var(--bl-color-snow);
-}
 .reflection button {
   justify-self: start;
 }
@@ -182,4 +162,33 @@
   .archive h2 {
     font-size: 1.4rem;
   }
+}
+.samples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+.samples article {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  background: white;
+  border: 1px dashed var(--bl-area-ink);
+  border-radius: 16px;
+  padding: 20px;
+}
+.samples :is(small, svg) {
+  color: var(--bl-area-ink);
+}
+.samples p {
+  margin: 0;
+  font-size: 14px;
+}
+.samples strong {
+  font-size: 19px;
+}
+.screen .heading {
+  max-width: none;
+  display: block;
 }

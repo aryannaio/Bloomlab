@@ -95,7 +95,6 @@ export const SOURCE_PHASE: Record<ContextSource, string> = {
   state: 'a Lab run of this exercise’s scenario',
   events: 'a Lab run of this exercise’s scenario',
   references: 'a Lab run of this exercise’s scenario',
-  architecture:
-    'the Lab you build in — the Workflow Lab for a workflow, the Funnel Lab for a funnel',
+  architecture: 'the Workflow Lab or Funnel Lab',
   learner: 'this runner',
 };

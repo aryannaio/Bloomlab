@@ -45,9 +45,32 @@ export function createInterceptionTracker(base) {
   const origin = new URL(base).origin;
   const canceled = new Set();
   const pending = new Set();
+  const assets = new Set();
+  let assetStarts = 0;
   const rejected = [];
   return {
+    requestStarted({ requestId, type, loaderId }) {
+      // A dedicated worker has an empty loader ID and completes on its own CDP target.
+      // Its Fetch handler still participates in drain() and all interception checks.
+      if (!loaderId || (type !== 'Script' && type !== 'Stylesheet')) return;
+      assets.add(requestId);
+      assetStarts++;
+    },
+    loadingFinished({ requestId }) {
+      assets.delete(requestId);
+    },
+    async beforeNavigation(pause) {
+      // A continued import can still be loading and start more imports after its handler resolves.
+      for (let attempt = 0; attempt < CONTROLLED_STATE_ATTEMPTS; attempt++) {
+        const starts = assetStarts;
+        await pause();
+        await this.drain();
+        if (!assets.size && starts === assetStarts) return;
+      }
+      throw new Error('Route assets did not settle before navigation');
+    },
     loadingFailed(event) {
+      assets.delete(event.requestId);
       if (event.canceled === true && typeof event.requestId === 'string' && event.requestId)
         canceled.add(event.requestId);
     },

@@ -1,10 +1,6 @@
 /*
  * The Workflow Lab (WFL-001, WFL-006, WFL-007).
  *
- * A dark ink workspace with light nodes and aqua execution — the one place in the product that is
- * not a light page, because a canvas needs contrast under the objects on it. Nothing glows. The
- * tool areas around the canvas (palette, inspector, timeline, test) are quiet light panels.
- *
  * Desktop and tablet compose a canvas with panels beside and below it; phones recompose to a
  * vertical step editor with a tabbed lower area (RSP-004). Nothing is removed at 320.
  */
@@ -16,16 +12,6 @@
 .header {
   display: grid;
   gap: var(--bl-space-2);
-  max-width: 44rem;
-}
-
-.title {
-  margin: 0;
-  font-family: var(--bl-font-display);
-  font-size: var(--bl-font-size-2xl);
-  font-weight: var(--bl-font-weight-bold);
-  letter-spacing: var(--bl-font-tracking-display);
-  line-height: var(--bl-font-leading-tight);
 }
 
 .lead,
@@ -39,16 +25,6 @@
 }
 
 /* ---- the account bar ------------------------------------------------------------------- */
-
-.accountBar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--bl-space-2) var(--bl-space-4);
-  padding-bottom: var(--bl-space-3);
-  border-bottom: 1px solid var(--bl-color-border);
-}
 
 .facts {
   display: flex;
@@ -69,7 +45,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.barActions,
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -80,7 +55,6 @@
 .accountChoice {
   display: grid;
   gap: var(--bl-space-2);
-  max-width: 40rem;
 }
 
 /* ---- which workflow --------------------------------------------------------------------- */
@@ -95,7 +69,6 @@
 
 .workflowChoice {
   flex: 1 1 16rem;
-  max-width: 28rem;
 }
 
 .toolbar {
@@ -141,32 +114,45 @@
   gap: var(--bl-space-4);
 }
 
-@media (min-width: 768px) {
+@container (min-width: 940px) {
   .workspace {
-    grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
+    grid-template-columns: clamp(248px, 23%, 312px) minmax(0, 1fr) clamp(308px, 29%, 398px);
+    gap: 16px;
   }
-
-  .lower {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  .canvasColumn {
+    position: sticky;
+    top: 16px;
+  }
+  .canvas {
+    max-height: calc(100dvh - 104px);
   }
 }
-
-@media (min-width: 1024px) {
+@container (min-width:660px) and (max-width:939px) {
   .workspace {
-    grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem);
-    gap: var(--bl-space-6);
+    grid-template-columns: 260px minmax(0, 1fr);
   }
-}
-
-/* A 768 px tablet can have a 232 px expanded sidebar. Compose from the remaining
-   content measure so the canvas keeps readable nodes beside or above its tools. */
-@container (max-width: 40rem) {
-  .workspace,
   .lower {
-    grid-template-columns: minmax(0, 1fr);
+    grid-column: 1/-1;
   }
 }
-
+.lower,
+.lower > div {
+  min-width: 0;
+  align-items: start;
+}
+.lower [hidden] {
+  display: none;
+}
+.sideColumn,
+.lower {
+  container-type: inline-size;
+}
+.canvas.canvas {
+  background-color: #f1f1fc;
+  background-image: radial-gradient(#c4c2de 1px, transparent 1px);
+  background-size: 18px 18px;
+  border: 1px solid var(--bl-color-border);
+}
 /* ---- the canvas -------------------------------------------------------------------------- */
 
 .canvas {
@@ -174,16 +160,14 @@
   min-height: 24rem;
   border-radius: var(--bl-radius-lg);
   overflow: auto;
-  /* The ink workspace is a composited layer: node moves are transforms on it (PERF-002). */
+
   contain: layout paint;
 }
 
 .canvasInner {
   position: relative;
-  min-width: 100%;
+  margin-inline: auto;
   min-height: 24rem;
-  background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px);
-  background-size: 24px 24px;
 }
 
 .canvasInner:focus-visible {
@@ -202,7 +186,7 @@
 
 .edge {
   fill: none;
-  stroke: rgb(255 255 255 / 0.32);
+  stroke: #817ca3;
   stroke-width: 2;
 }
 
@@ -212,7 +196,7 @@
 }
 
 .connectorDot {
-  fill: rgb(255 255 255 / 0.6);
+  fill: #817ca3;
 }
 
 .dateTime {
@@ -238,15 +222,23 @@
 }
 
 .paletteHelp {
+  position: relative;
   flex: none;
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--bl-color-border-strong);
-  border-radius: 50%;
-  background: var(--bl-color-surface);
+  padding: 0;
+  margin-left: 2px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 0;
+  background: transparent;
   color: var(--bl-color-text-soft);
-  font: inherit;
   cursor: pointer;
+}
+.paletteHelp::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
 }
 
 .paletteHelp:focus-visible {
@@ -278,7 +270,7 @@
 }
 
 .edgeLabel {
-  fill: rgb(255 255 255 / 0.8);
+  fill: #453f63;
   font-size: 12px;
   font-family: var(--bl-font-ui);
 }
@@ -331,37 +323,104 @@
 
 .paletteList {
   display: grid;
-  gap: var(--bl-space-1);
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.paletteItem {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--bl-space-1) var(--bl-space-2);
-  min-height: 44px;
-  padding: var(--bl-space-1) var(--bl-space-2);
-  border: 1px solid var(--bl-color-border);
-  border-radius: var(--bl-radius-md);
-  background: var(--bl-color-surface);
+.group {
+  margin-top: 14px;
 }
-
-.paletteName {
-  flex: 1 1 8rem;
-  min-width: 0;
-  font-weight: var(--bl-font-weight-medium);
-}
-
-.practised {
+.group h3 {
+  font-size: 12px;
   color: var(--bl-color-text-soft);
-  font-size: var(--bl-font-size-xs);
-  font-style: italic;
+  margin: 0 0 6px;
 }
-
+.paletteItem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  min-height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--bl-color-border);
+  background: var(--bl-color-snow);
+}
+.paletteItem:has(.addAction):hover,
+.paletteItem:has(.addAction:focus-visible) {
+  background: var(--bl-area-soft);
+  border-color: var(--bl-area-strong);
+}
+.paletteName {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.paletteHelp {
+  z-index: 2;
+  position: relative;
+}
+.addAction {
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--bl-area-strong);
+  padding: 4px;
+  display: grid;
+}
+.addAction:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.practised {
+  background: var(--bl-area-soft);
+  color: var(--bl-color-ink);
+  font-size: 11px;
+  padding: 3px 6px;
+  max-width: 72px;
+  border-radius: 8px;
+}
+.reply {
+  display: grid;
+  align-items: end;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.reply .workflowChoice {
+  min-width: 0;
+}
+.dateTime strong,
+.actions h3 {
+  flex: 1 0 100%;
+  font-size: 14px;
+  margin: 0;
+}
+button.situation {
+  height: auto;
+  white-space: normal;
+  justify-content: flex-start;
+  text-align: left;
+  border-radius: 14px;
+  background: var(--bl-area-soft);
+  padding: 8px 12px;
+}
+@container (max-width:420px) {
+  .formGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dateTime {
+    gap: 8px;
+  }
+  .row > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
 /* ---- inspector -------------------------------------------------------------------------- */
 
 .formGrid {
@@ -372,7 +431,7 @@
 .row {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: end;
   gap: var(--bl-space-2);
 }
 
@@ -527,7 +586,7 @@
 
 .stepBranch {
   margin: 0;
-  color: rgb(255 255 255 / 0.78);
+  color: var(--bl-color-text);
   font-size: var(--bl-font-size-sm);
   font-weight: var(--bl-font-weight-semibold);
 }
@@ -535,38 +594,6 @@
 .stepActions {
   display: flex;
   justify-content: center;
-}
-
-.tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--bl-space-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-bottom: 1px solid var(--bl-color-border);
-}
-
-.tab {
-  min-height: 44px;
-  padding: 0 var(--bl-space-3);
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  font: inherit;
-  color: var(--bl-color-text-soft);
-  cursor: pointer;
-}
-
-.tab[aria-selected='true'] {
-  border-bottom-color: var(--bl-color-ink);
-  color: var(--bl-color-text);
-  font-weight: var(--bl-font-weight-medium);
-}
-
-.tab:focus-visible {
-  outline: 2px solid var(--bl-color-focus);
-  outline-offset: -2px;
 }
 
 /* ---- refusals ---------------------------------------------------------------------------- */
@@ -627,4 +654,36 @@
   padding: var(--bl-space-2) var(--bl-space-3);
   border-left: 3px solid var(--bl-color-aqua);
   font-size: var(--bl-font-size-sm);
+}
+
+.workflowBar .workflowPicker {
+  align-self: center;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.workflowBar .workflowPicker label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.workflowPicker select {
+  max-width: min(30ch, 56vw);
+}
+.sideColumn input[type='search'] {
+  margin-block-start: 10px;
+}
+.addAction {
+  color: #704c03;
+}
+
+@container (max-width:659px) {
+  .canvasColumn {
+    grid-row: 1;
+  }
 }

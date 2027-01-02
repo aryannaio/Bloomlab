@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 
 import {
   ContentTitle,
+  displayText,
   Meta,
   Button,
   MasteryBadge,
@@ -48,7 +49,7 @@ function CheckRow({ result, isCase }: { result: AssertionResult; isCase: boolean
           tone={result.unevaluated ? 'neutral' : result.passed ? 'success' : 'warning'}
           glyph={result.unevaluated ? 'dash' : result.passed ? 'check' : 'cross'}
         />
-        <p className={styles.checkDescription}>{result.description}</p>
+        <p className={styles.checkDescription}>{displayText(result.description)}</p>
       </div>
       {!result.passed && !isCase && (
         <dl className={styles.diff}>
@@ -217,7 +218,7 @@ export function ResultView({
             </p>
           )}
           {independent && (
-            <StatusPill label="Independent — no assistance used" tone="success" glyph="check" />
+            <StatusPill label="Independent, no help used" tone="success" glyph="check" />
           )}
         </div>
       </SignatureMoment>
@@ -227,7 +228,7 @@ export function ResultView({
           <p className={styles.criticalLabel}>Critical</p>
           {failedCritical.map((result) => (
             <div key={result.id} className={styles.criticalItem}>
-              <p className={styles.criticalText}>{result.description}</p>
+              <p className={styles.criticalText}>{displayText(result.description)}</p>
               <dl className={styles.diff}>
                 <dt>Expected</dt>
                 <dd>{result.expected}</dd>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 
-import { Button, IconRefresh, Stack, Surface } from '@bloomlab/design-system';
+import { PageHeader, Button, IconRefresh, Stack, Surface } from '@bloomlab/design-system';
 import { APP_VERSION, BUILD_ID, FEATURE_FLAGS } from '@bloomlab/shared';
 import { SIMULATOR_VERSION } from '@bloomlab/simulator-core';
 
@@ -29,7 +29,7 @@ function describeError(error: unknown): string {
 
 /**
  * Developer surface behind the `system_diagnostics` flag (off in production). Confirms the
- * client and the Worker agree on versions and environment — the first real end-to-end wire.
+ * client and the Worker agree on versions and environment · the first real end-to-end wire.
  */
 export default function SystemDiagnostics() {
   const flags = useFeatureFlags();
@@ -60,25 +60,23 @@ export default function SystemDiagnostics() {
 
   return (
     <Stack as="section" gap={3} className={styles.screen} aria-labelledby="system-title">
+      <PageHeader id="system-title">System diagnostics</PageHeader>
       <p className={styles.back}>
         <Link to="/">← Bloomdeck</Link>
       </p>
-      <h1 id="system-title" className={styles.title}>
-        System diagnostics
-      </h1>
 
       <h2 className={styles.heading}>Harnesses</h2>
       <Surface as="ul" padding="sm" className={styles.list}>
         <li>
-          <Link to="/system/voice">Voice library</Link> — review saved client voices and authored
+          <Link to="/system/voice">Voice library</Link> · review saved client voices and authored
           lines.
         </li>
         <li>
-          <Link to="/system/simulator">Simulator</Link> — drive the engine: clock, queue, log,
+          <Link to="/system/simulator">Simulator</Link> · drive the engine: clock, queue, log,
           checkpoints, replay and reset.
         </li>
         <li>
-          <Link to="/system/holo">Holographic corners</Link> — the same card nine ways, to find on a
+          <Link to="/system/holo">Holographic corners</Link> · the same card nine ways, to find on a
           real tablet which one stops the sharp corner appearing.
         </li>
       </Surface>
@@ -135,14 +133,14 @@ export default function SystemDiagnostics() {
           <dd>
             {health.payload.environment}
             {health.payload.environment !== environment && (
-              <span className={styles.warning}> — differs from client</span>
+              <span className={styles.warning}> · differs from client</span>
             )}
           </dd>
           <dt>Deployed Worker build</dt>
           <dd data-testid="worker-build">
             {health.payload.build_id ?? 'Unavailable'}
             {health.payload.build_id && health.payload.build_id !== BUILD_ID && (
-              <span className={styles.warning}> — differs from loaded browser</span>
+              <span className={styles.warning}> · differs from loaded browser</span>
             )}
           </dd>
           <dt>Worker app version</dt>
@@ -151,7 +149,7 @@ export default function SystemDiagnostics() {
           <dd>
             {health.payload.versions.content ?? 'none'}
             {health.payload.versions.content !== CONTENT_VERSION && (
-              <span className={styles.warning}> — differs from client</span>
+              <span className={styles.warning}> · differs from client</span>
             )}
           </dd>
           <dt>Worker simulator version</dt>

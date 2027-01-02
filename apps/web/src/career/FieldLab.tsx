@@ -1,3 +1,4 @@
+import { Button } from '@bloomlab/design-system';
 import { useState } from 'react';
 import { command, lookup, type Context } from './course';
 import { labs, studySources } from './labs';
@@ -51,7 +52,7 @@ export function FieldLab({ ctx, week, day }: { ctx: Context; week: number; day: 
       </p>
       <div className="cs-trace">
         {lab.nodes.map(([name, detail], i) => (
-          <button
+          <Button
             key={name}
             aria-pressed={pick === i}
             disabled={ctx.busy || !!stale}
@@ -60,7 +61,7 @@ export function FieldLab({ ctx, week, day }: { ctx: Context; week: number; day: 
             <span className="cs-num">{i + 1}</span>
             <b>{name}</b>
             <span>{detail}</span>
-          </button>
+          </Button>
         ))}
       </div>
       {pick !== undefined && (
@@ -120,8 +121,8 @@ export function FieldLab({ ctx, week, day }: { ctx: Context; week: number; day: 
               Another device saved this case. Load the current answer before retrying.
             </p>
           ) : (
-            <button
-              className="cs-main"
+            <Button
+              variant="primary"
               disabled={ctx.busy || (right && repair === -1)}
               onClick={async () => {
                 if (
@@ -133,12 +134,12 @@ export function FieldLab({ ctx, week, day }: { ctx: Context; week: number; day: 
               }}
             >
               Save my decision
-            </button>
+            </Button>
           ))}
         {trial ? (
-          <button disabled={ctx.busy} onClick={() => change(undefined)}>
+          <Button disabled={ctx.busy} onClick={() => change(undefined)}>
             {stale ? 'Load latest' : 'Discard practice change'}
-          </button>
+          </Button>
         ) : (
           last && <span>Saved privately · {solved ? 'Decision correct' : 'Review again'}</span>
         )}

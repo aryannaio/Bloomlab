@@ -1,7 +1,10 @@
+import { displayTime } from '../app/displayTime';
+import { IconChat, IconGlobe, IconRepeat, IconCalendar, Badge } from '@bloomlab/design-system';
+import { Avatar, Tag } from '@bloomlab/design-system';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 
-import { Meta, Button, Stack, StatusPill, cx } from '@bloomlab/design-system';
+import { Meta, Button, Stack, StatusPill, cx, PageHeader } from '@bloomlab/design-system';
 import {
   bookableSlots,
   contentEventName,
@@ -49,9 +52,7 @@ export default function IncidentRoom() {
   if (scenarioId && !chosen) {
     return (
       <Stack as="section" gap={3} className={styles.screen} aria-labelledby="incident-title">
-        <h1 id="incident-title" className={styles.title}>
-          No incident at this address.
-        </h1>
+        <PageHeader id="incident-title">No incident at this address.</PageHeader>
         <p className={styles.muted}>
           <Link to="/incident" className={styles.inlineLink}>
             Back to the incident list
@@ -66,29 +67,56 @@ export default function IncidentRoom() {
 
 /* ---- the list ------------------------------------------------------------------------------ */
 
+function ProblemType({ row }: { row: IncidentCase }) {
+  const title = row.incident.title + ' ' + row.incident.symptom;
+  const Icon = /loop|twice|repeat/i.test(title)
+    ? IconRepeat
+    : /calendar|book|appointment|slot|reminder/i.test(title)
+      ? IconCalendar
+      : /webhook|site|form|address|request|payment/i.test(title)
+        ? IconGlobe
+        : IconChat;
+  const difficulty = content.exercises.find((e) => e.scenario === row.scenario_id)?.difficulty;
+  const checks = row.incident.inspect.length;
+  return (
+    <div
+      className={styles.kind}
+      data-palette={
+        (difficulty ?? checks) >= 4 ? 'rose' : (difficulty ?? checks) >= 3 ? 'yellow' : 'sky'
+      }
+    >
+      <Icon size={24} />
+      <Badge>
+        {difficulty ? 'Difficulty ' + difficulty + '/5' : row.incident.inspect.length + ' checks'}
+      </Badge>
+      <small>Practice case</small>
+    </div>
+  );
+}
 function CaseList({ cases }: { cases: IncidentCase[] }) {
   return (
     <Stack as="section" gap={5} className={styles.screen} aria-labelledby="incident-title">
       <header className={styles.header}>
-        <h1 id="incident-title" className={styles.title}>
+        <PageHeader
+          id="incident-title"
+          intro={
+            Array.from(new Set(cases.map((row) => clientName(row.client_id)))).join(', ') +
+            '. Reproduce a failure and use the records to find its cause.'
+          }
+        >
           Incidents
-        </h1>
-        <p className={styles.lead}>
-          Something broke. Find out why. Each of these is a real account with a real failure in it,
-          not a description of one — you reproduce it, read what the system wrote, and work out what
-          is wrong before anybody tells you.
-        </p>
+        </PageHeader>
       </header>
       <ul className={styles.caseList}>
         {cases.map((row) => (
           <li key={row.scenario_id} className={styles.caseCard}>
+            <ProblemType row={row} />
             <h2 className={styles.caseTitle}>
               <Link to={`/incident/${row.scenario_id}`} className={styles.caseLink}>
                 {row.incident.title}
               </Link>
             </h2>
             <p className={styles.caseSymptom}>{row.incident.symptom}</p>
-            <p className={styles.caseClient}>{clientName(row.client_id)}</p>
           </li>
         ))}
       </ul>
@@ -170,9 +198,7 @@ function CaseFile({ row }: { row: IncidentCase }) {
   if (!run) {
     return (
       <Stack as="section" gap={3} className={styles.screen} aria-labelledby="incident-title">
-        <h1 id="incident-title" className={styles.title}>
-          {row.incident.title}
-        </h1>
+        <PageHeader id="incident-title">{row.incident.title}</PageHeader>
         <p className={styles.muted}>{problem ?? 'Opening the account…'}</p>
       </Stack>
     );
@@ -189,19 +215,17 @@ function CaseFile({ row }: { row: IncidentCase }) {
   return (
     <Stack as="article" gap={6} className={styles.screen} aria-labelledby="incident-title">
       <header className={styles.header}>
+        <PageHeader id="incident-title">{row.incident.title}</PageHeader>
         <p className={styles.breadcrumb}>
           <Link to="/incident" className={styles.inlineLink}>
             Incidents
           </Link>
         </p>
-        <h1 id="incident-title" className={styles.title}>
-          {row.incident.title}
-        </h1>
         <p className={styles.lead}>
           <Meta
             items={[
               { kind: 'text', label: clientName(row.client_id) },
-              { kind: 'text', label: row.title },
+              { kind: 'text', label: row.title.replaceAll(' — ', ', ') },
             ]}
           />
         </p>
@@ -227,7 +251,11 @@ function CaseFile({ row }: { row: IncidentCase }) {
           <h3 className={styles.subHeading}>Where to look</h3>
           <ul className={styles.list}>
             {row.incident.inspect.map((line) => (
-              <li key={line}>{line}</li>
+              <li key={line} className={styles.check}>
+                <label>
+                  <input type="checkbox" /> {line}
+                </label>
+              </li>
             ))}
           </ul>
 
@@ -278,6 +306,7 @@ function CaseFile({ row }: { row: IncidentCase }) {
         <div className={styles.evidence}>
           <SystemState state={state} />
           <Logs
+            zone={state.clock.timezone}
             records={shown}
             everything={showEverything}
             onToggle={() => setShowEverything((current) => !current)}
@@ -307,7 +336,9 @@ function SystemState({ state }: { state: SimulatorState }) {
       <h2 id="state-title" className={styles.panelHeading}>
         System state
       </h2>
-      <p className={styles.muted}>Simulator time: {state.clock.now}</p>
+      <p className={styles.muted}>
+        Simulator time: {displayTime(state.clock.now, state.clock.timezone)}
+      </p>
 
       {contacts.length > 0 && (
         <>
@@ -327,6 +358,7 @@ function SystemState({ state }: { state: SimulatorState }) {
                 {contacts.map((contact) => (
                   <tr key={contact.id} data-testid={`state-contact-${contact.id}`}>
                     <th scope="row">
+                      <Avatar name={[contact.first_name, contact.last_name].join(' ')} />
                       {contact.first_name} {contact.last_name ?? ''}
                     </th>
                     <td className={cx(!contact.phone && styles.absent)}>
@@ -336,7 +368,11 @@ function SystemState({ state }: { state: SimulatorState }) {
                       {contact.email ?? 'None on the record'}
                     </td>
                     <td>{contact.dnd ? 'Yes' : 'No'}</td>
-                    <td>{contact.tags.length > 0 ? contact.tags.join(', ') : '—'}</td>
+                    <td>
+                      {contact.tags.length > 0
+                        ? contact.tags.map((name) => <Tag name={name} key={name} />)
+                        : 'None'}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -367,8 +403,8 @@ function SystemState({ state }: { state: SimulatorState }) {
                     </th>
                     <td>{row.contact_id}</td>
                     <td>{row.status}</td>
-                    <td>{row.exit_reason ? words(row.exit_reason) : '—'}</td>
-                    <td>{row.enrolled_at}</td>
+                    <td>{row.exit_reason ? words(row.exit_reason) : 'None'}</td>
+                    <td>{displayTime(row.enrolled_at, state.clock.timezone)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -424,7 +460,7 @@ function SystemState({ state }: { state: SimulatorState }) {
         <>
           <h3 className={styles.subHeading}>Outside services</h3>
           <p className={styles.muted}>
-            Simulated. Bloomdeck sends no request — this is what the scenario says each address
+            Simulated. Bloomdeck sends no request. This is what the scenario says each address
             answers with, so a refused credential and a failing service can be told apart. It is not
             a HighLevel setting.
           </p>
@@ -460,11 +496,13 @@ function SystemState({ state }: { state: SimulatorState }) {
 /* ---- logs -------------------------------------------------------------------------------------- */
 
 function Logs({
+  zone,
   records,
   everything,
   onToggle,
   total,
 }: {
+  zone: string;
   records: ExecutionRecord[];
   everything: boolean;
   onToggle: () => void;
@@ -473,12 +511,9 @@ function Logs({
   return (
     <section aria-labelledby="logs-title" className={styles.panel}>
       <h2 id="logs-title" className={styles.panelHeading}>
-        Execution log
+        What happened
       </h2>
-      <p className={styles.muted}>
-        What the system did, in the order it did it. Not a terminal — this is the same execution
-        history the Workflow Lab draws its timeline from.
-      </p>
+      <p className={styles.muted}>Events appear in the same order as in Workflow Lab.</p>
       <button
         type="button"
         className={styles.disclosure}
@@ -513,9 +548,9 @@ function Logs({
                   )}
                   data-testid={`log-${record.id}`}
                 >
-                  <td>{record.at}</td>
+                  <td>{displayTime(record.at, zone)}</td>
                   <td>{words(record.kind)}</td>
-                  <td>{String(record.data.node_label ?? record.node_id ?? '—')}</td>
+                  <td>{String(record.data.node_label ?? record.node_id ?? 'None')}</td>
                   <td className={styles.reason} data-testid={`log-reason-${record.id}`}>
                     <Meta
                       items={[
@@ -591,7 +626,7 @@ function detailOf(record: ExecutionRecord): string {
   if (typeof record.data.status === 'number') return `Answered ${record.data.status}`;
   if (typeof record.data.channel === 'string') return `Sent by ${record.data.channel}`;
   if (typeof record.data.form_id === 'string') return `Form ${record.data.form_id}`;
-  return '—';
+  return 'None';
 }
 
 /* ---- where to go next ------------------------------------------------------------------------- */

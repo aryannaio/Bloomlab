@@ -94,7 +94,11 @@ describe('personal session navigation', () => {
     expect(screen.getByText(/Your review flagged a safety issue/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Day plan' }));
     expect(screen.getByText(/Correct the safety issue/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Diagnostic' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Practice' }));
+    expect(screen.getByRole('button', { name: 'Diagnostic' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     expect(screen.getByRole('button', { name: 'Continue to Session 2' })).toBeInTheDocument();
   });
 });

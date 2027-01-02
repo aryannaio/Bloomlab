@@ -1,4 +1,4 @@
-import { Meta } from '@bloomlab/design-system';
+import { PageHeader, Select, Meta } from '@bloomlab/design-system';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
@@ -139,9 +139,7 @@ export default function SimulatorHarness() {
   if (!run || !scenario) {
     return (
       <Stack as="section" gap={3} className={styles.screen} aria-labelledby="simulator-title">
-        <h1 id="simulator-title" className={styles.title}>
-          Simulator
-        </h1>
+        <PageHeader id="simulator-title">Simulator</PageHeader>
         <p className={styles.lead}>{problem ?? 'Loading the run…'}</p>
       </Stack>
     );
@@ -164,27 +162,25 @@ export default function SimulatorHarness() {
 
   return (
     <Stack as="section" gap={4} className={styles.screen} aria-labelledby="simulator-title">
-      <p className={styles.back}>
-        <Link to="/system" className={styles.link}>
-          Back to system
-        </Link>
-      </p>
       <div>
-        <h1 id="simulator-title" className={styles.title}>
-          Simulator
-        </h1>
+        <PageHeader id="simulator-title">Simulator</PageHeader>
         <p className={styles.lead}>
           The shared simulated account, driven by the real engine. Nothing on this page is generated
           by the interface.
         </p>
       </div>
+      <p className={styles.back}>
+        <Link to="/system" className={styles.link}>
+          Back to system
+        </Link>
+      </p>
 
       <Surface tone="snow" padding="md">
         <div className={styles.runBar}>
           <label className={styles.field}>
             <span className={styles.fieldLabel}>Scenario</span>
-            <select
-              className={styles.select}
+            <Select
+              standalone
               value={scenario.id}
               onChange={(changed) => setScenarioId(changed.target.value)}
             >
@@ -193,7 +189,7 @@ export default function SimulatorHarness() {
                   {candidate.title ?? candidate.id}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <dl className={styles.facts}>
             <div>

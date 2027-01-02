@@ -1,4 +1,6 @@
-import { ContentTitle, Meta, IconClock, IconBook } from '@bloomlab/design-system';
+import { LessonGuide } from './LessonGuide';
+import { displayText, IconCheck, IconMap, IconFlag, ProgressMeter } from '@bloomlab/design-system';
+import { ContentTitle, Meta, IconClock, IconBook, PageHeader } from '@bloomlab/design-system';
 import { Suspense, useEffect, useMemo, useState, type ElementType } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 
@@ -44,21 +46,16 @@ interface Section {
 function useCurrentSection(sections: Section[]): string | null {
   const [current, setCurrent] = useState<string | null>(null);
   useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined' || sections.length === 0) return;
-    const headings = sections
-      .map((section) => document.getElementById(section.id))
-      .filter((element): element is HTMLElement => element !== null);
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (visible) setCurrent(visible.target.id);
-      },
-      { rootMargin: '-10% 0px -70% 0px' },
-    );
-    headings.forEach((heading) => observer.observe(heading));
-    return () => observer.disconnect();
+    const update = () => {
+      const top = [...sections, { id: 'finish' }].filter((item) => {
+        const el = document.getElementById(item.id);
+        return el && el.getBoundingClientRect().top <= innerHeight * 0.28;
+      });
+      setCurrent(top.at(-1)?.id ?? sections[0]?.id ?? null);
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
   }, [sections]);
   return current;
 }
@@ -181,7 +178,7 @@ function Completion({
           </h2>
           <p className={styles.finishText}>
             That is recorded as exposure for {joinWords(unit.skills.map((id) => skillTitle(id)))}.
-            Reading it again is welcome; it does not add evidence — the next demonstration does.
+            You can read it again. Demonstrate the skill to add evidence.
           </p>
           {snapshot && <NextStep unit={unit} skillId={skillId} snapshot={snapshot} />}
         </>
@@ -191,7 +188,7 @@ function Completion({
             Finished reading?
           </h2>
           <p className={styles.finishText}>
-            Finishing records that you read this unit — exposure for{' '}
+            Finishing records that you read this unit. This counts as exposure for{' '}
             {joinWords(unit.skills.map((id) => skillTitle(id)))}, not a demonstration. Opening the
             page records nothing.
           </p>
@@ -238,9 +235,7 @@ export default function AcademyUnit() {
   if (!unit || !Content) {
     return (
       <section className={styles.missing} aria-labelledby="unit-missing">
-        <h1 id="unit-missing" className={styles.title}>
-          No unit at this address.
-        </h1>
+        <PageHeader id="unit-missing">No unit at this address.</PageHeader>
         <p>
           <Link to="/skills">Open the Skill Map</Link> to find every capability and its units.
         </p>
@@ -251,10 +246,12 @@ export default function AcademyUnit() {
   return (
     <article className={styles.unit} aria-labelledby="unit-title">
       <header className={styles.masthead}>
-        <h1 id="unit-title" className={styles.title}>
+        <PageHeader
+          id="unit-title"
+          intro="Read the lesson, try the examples and finish to record your progress."
+        >
           {unit.title}
-        </h1>
-        {!unit.body_mdx.includes(unit.summary) && <p className={styles.lede}>{unit.summary}</p>}
+        </PageHeader>
         <Meta
           className={styles.meta}
           items={[
@@ -288,7 +285,7 @@ export default function AcademyUnit() {
                     kind: 'text' as const,
                     label: (
                       <span className={styles.finished}>
-                        Finished {relativeDay(completion.occurred_at)}
+                        <IconCheck size={16} /> Finished {relativeDay(completion.occurred_at)}
                       </span>
                     ),
                   },
@@ -298,11 +295,23 @@ export default function AcademyUnit() {
         />
       </header>
 
+      <ProgressMeter
+        label="Reading progress"
+        value={
+          current === 'finish'
+            ? sections.length
+            : Math.max(
+                0,
+                sections.findIndex((s) => s.id === current),
+              )
+        }
+        total={sections.length || 1}
+      />
       <div className={styles.layout}>
         <nav className={styles.contents} aria-label="In this unit">
           <p className={styles.contentsLabel}>In this unit</p>
           <ol className={styles.contentsList}>
-            {sections.map((section) => (
+            {sections.map((section, i) => (
               <li key={section.id}>
                 <a
                   href={`#${section.id}`}
@@ -312,12 +321,23 @@ export default function AcademyUnit() {
                   )}
                   aria-current={current === section.id ? 'location' : undefined}
                 >
+                  {i === 0 ? (
+                    <IconMap size={16} />
+                  ) : i === sections.length - 1 ? (
+                    <IconFlag size={16} />
+                  ) : (
+                    <IconBook size={16} />
+                  )}
                   {section.text}
                 </a>
               </li>
             ))}
             <li>
-              <a href="#finish" className={styles.contentsLink}>
+              <a
+                href="#finish"
+                aria-current={current === 'finish' ? 'location' : undefined}
+                className={styles.contentsLink}
+              >
                 Finish
               </a>
             </li>
@@ -330,6 +350,9 @@ export default function AcademyUnit() {
         </nav>
 
         <div className={styles.reading}>
+          {!unit.body_mdx.includes(unit.summary) && (
+            <p className={styles.lede}>{displayText(unit.summary)}</p>
+          )}
           <Suspense
             fallback={
               <p className={styles.loading} role="status">
@@ -343,6 +366,13 @@ export default function AcademyUnit() {
             <Completion unit={unit} skillId={skillId} completion={completion} snapshot={snapshot} />
           )}
         </div>
+        <LessonGuide
+          unit={unit}
+          heading={
+            sections.find((s) => s.id === current)?.text ??
+            (current === 'finish' ? 'Check your understanding' : unit.title)
+          }
+        />
       </div>
     </article>
   );

@@ -1,3 +1,4 @@
+import { IconBook, IconAlert, IconBolt, IconCheck, IconSearch } from '@bloomlab/design-system';
 import type { ElementType, ReactNode } from 'react';
 
 import { Explain } from '../content/Explain';
@@ -12,8 +13,18 @@ const heading =
   (Tag: 'h2' | 'h3' | 'h4') =>
   ({ children }: HeadingProps) => {
     const text = textOf(children);
+    const Icon = /test|check|audit|measure|find/i.test(text)
+      ? IconSearch
+      : /warn|risk|avoid/i.test(text)
+        ? IconAlert
+        : /build|action|step|workflow/i.test(text)
+          ? IconBolt
+          : /finish|decide|result/i.test(text)
+            ? IconCheck
+            : IconBook;
     return (
       <Tag id={slugify(text)} className={styles[Tag]}>
+        {Tag === 'h2' && <Icon size={23} />}
         {children}
       </Tag>
     );
@@ -23,7 +34,23 @@ const sentences =
   typeof Intl.Segmenter === 'function' && new Intl.Segmenter('en', { granularity: 'sentence' });
 const LONG_PARAGRAPH = 360;
 const CHUNK_TARGET = 260;
-function paragraph({ children }: HeadingProps) {
+function cleanLine(children: ReactNode): ReactNode {
+  if (Array.isArray(children)) return children.map(cleanLine);
+  return typeof children === 'string'
+    ? children
+        .replace(/ — ([^—]+?) — /g, ' ($1) ')
+        .replace(/^ — /, ' ')
+        .replaceAll(' — ', ', ')
+    : children;
+}
+function paragraph({ children: original }: HeadingProps) {
+  const children = cleanLine(original);
+  if (/^(warning|rule|note|caution|important|never\b|do not\b)/i.test(textOf(children)))
+    return (
+      <p className={styles.warning}>
+        <IconAlert size={18} /> <Explain>{children}</Explain>
+      </p>
+    );
   if (!sentences || typeof children !== 'string' || children.length < LONG_PARAGRAPH)
     return (
       <p className={styles.p}>
@@ -67,7 +94,7 @@ export const PROSE_COMPONENTS: Record<string, ElementType> = {
   ol: (props: { children?: ReactNode }) => <ol className={styles.ol} {...props} />,
   li: ({ children }: HeadingProps) => (
     <li className={styles.li}>
-      <Explain>{children}</Explain>
+      <Explain>{cleanLine(children)}</Explain>
     </li>
   ),
   strong: (props: { children?: ReactNode }) => <strong className={styles.strong} {...props} />,

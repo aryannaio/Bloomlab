@@ -1,3 +1,4 @@
+import { Button, Input } from '@bloomlab/design-system';
 import { useState } from 'react';
 import { capacity, followUp, type Capacity } from '@bloomlab/shared';
 import { command, lookup, money, today, type Context } from './course';
@@ -34,12 +35,12 @@ function Controls({
         </p>
       )}
       <div className="cs-row">
-        <button type="submit" className="cs-main" disabled={busy || disabled || editor.stale}>
+        <Button type="submit" variant="primary" disabled={busy || disabled || editor.stale}>
           Save privately
-        </button>
-        <button type="button" disabled={busy} onClick={editor.cancel}>
+        </Button>
+        <Button type="button" disabled={busy} onClick={editor.cancel}>
           {editor.stale ? 'Reload saved version' : 'Cancel'}
-        </button>
+        </Button>
       </div>
     </>
   );
@@ -71,13 +72,13 @@ export function NextContact({ ctx }: { ctx: Context }) {
           <p>Keep one agreed next step here. Only you see it.</p>
         )}
         <div className="cs-row">
-          <button onClick={ed.begin} disabled={ctx.busy}>
+          <Button variant="link" onClick={ed.begin} disabled={ctx.busy}>
             {scheduled ? 'Reschedule or edit' : 'Set a follow-up'}
-          </button>
+          </Button>
           {scheduled && (
-            <button disabled={ctx.busy} onClick={() => void ed.save({ date: '', action: '' })}>
+            <Button disabled={ctx.busy} onClick={() => void ed.save({ date: '', action: '' })}>
               Clear reminder
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -95,7 +96,8 @@ export function NextContact({ ctx }: { ctx: Context }) {
       <h3>Next follow-up</h3>
       <label>
         Next action · use an alias
-        <input
+        <Input
+          standalone
           name="action"
           required
           pattern=".*\S.*"
@@ -106,7 +108,8 @@ export function NextContact({ ctx }: { ctx: Context }) {
       </label>
       <label>
         Agreed date in Manila
-        <input
+        <Input
+          standalone
           type="date"
           name="date"
           required
@@ -193,9 +196,9 @@ export function CapacityTool({
               See how many projects fit your remaining hours and what your share would need to be.
             </p>
           )}
-          <button onClick={begin} disabled={ctx.busy}>
+          <Button variant="link" onClick={begin} disabled={ctx.busy}>
             {saved ? 'Adjust estimates' : 'Plan my capacity'}
-          </button>
+          </Button>
         </>
       ) : (
         <form
@@ -212,7 +215,8 @@ export function CapacityTool({
           {inputs.map(([key, label, max]) => (
             <label key={key}>
               {label}
-              <input
+              <Input
+                standalone
                 type="number"
                 min={key === 'available' ? 0 : 0.01}
                 step="0.01"

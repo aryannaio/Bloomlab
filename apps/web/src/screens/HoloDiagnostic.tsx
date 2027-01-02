@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { HoloMaterial, Stack } from '@bloomlab/design-system';
+import { PageHeader, HoloMaterial, Stack } from '@bloomlab/design-system';
 
 import styles from './HoloDiagnostic.module.css';
 
@@ -110,7 +110,7 @@ export default function HoloDiagnostic() {
   return (
     <Stack as="section" gap={4} className={styles.screen} aria-labelledby="holo-diagnostic-title">
       <Stack gap={2}>
-        <h1 id="holo-diagnostic-title">Holographic corners</h1>
+        <PageHeader id="holo-diagnostic-title">Holographic corners</PageHeader>
         <p className={styles.lede}>
           Nine cards, each the same as a real Bloomdeck card with one thing changed. Tap and hold
           each one on the tablet where the sharp corner appears, then tell us which letters flash
@@ -179,7 +179,7 @@ export default function HoloDiagnostic() {
                     setSelected((previous) => (previous === item.key ? null : item.key))
                   }
                 >
-                  {selected === item.key ? 'Selected — tap to clear' : 'Keep selected'}
+                  {selected === item.key ? 'Selected. Tap to clear' : 'Keep selected'}
                 </button>
                 <p className={styles.what}>{item.what}</p>
                 <p className={styles.why}>{item.why}</p>
@@ -193,7 +193,7 @@ export default function HoloDiagnostic() {
         <h2 className={styles.title}>What to send back</h2>
         <p className={styles.what}>
           The letters that still flash, the letters that do not, and which tablet and browser you
-          used. If every card flashes, say so — that rules out the whole material and points at the
+          used. If every card flashes, say so. That rules out the whole material and points at the
           screen the card sits on instead.
         </p>
       </Stack>

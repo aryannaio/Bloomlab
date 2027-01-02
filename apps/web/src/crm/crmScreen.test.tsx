@@ -142,7 +142,7 @@ describe('editing goes through the event path (CRM-001)', () => {
     fireEvent.click(contactRow('maria') as HTMLElement);
     await screen.findByText('Off');
     fireEvent.click(screen.getByRole('button', { name: 'Turn on' }));
-    await waitFor(() => expect(screen.getByText('On — no outbound messages')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('On, no outbound messages')).toBeInTheDocument());
   });
 
   it('assigns an owner from the account’s own users', async () => {
@@ -175,7 +175,7 @@ describe('editing goes through the event path (CRM-001)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add task' }));
     await screen.findByText(/Ring back/);
     fireEvent.click(screen.getAllByRole('button', { name: 'Complete' })[0] as HTMLElement);
-    await waitFor(() => expect(screen.getByText(/Ring back — done/)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/Ring back, done/)).toBeInTheDocument());
   });
 
   it('shows history that came out of the run', async () => {
@@ -344,7 +344,7 @@ describe('a due date chosen on screen is stored in the account’s zone (D-098)'
       .map((row) => row.event as { type: string; payload: Record<string, unknown> })
       .find((event) => event.type === 'TASK_CREATED' && event.payload.title === 'Dated');
     expect(created?.payload.due_at).toBe('2026-11-01T09:00:00-06:00');
-    expect(screen.getByText(/Sun 1 Nov/)).toBeInTheDocument();
+    expect(screen.getByText(/Sun, Nov 1/)).toBeInTheDocument();
   });
 });
 

@@ -1,3 +1,4 @@
+import { Button, Input, Textarea } from '@bloomlab/design-system';
 import { useRef, useState } from 'react';
 import { evidenceLimits, type ProjectEvidence, type EvidenceKey } from '@bloomlab/shared';
 import { command, type Context, type Entry } from './course';
@@ -25,7 +26,7 @@ function Starters({ ctx, start }: { ctx: Context; start: Start }) {
           <b>
             {deal.label} · {entry.owner === 'team' ? 'Bloomwired' : 'My pipeline'}
           </b>
-          <button onClick={() => start(deal.problem)}>Use problem</button>
+          <Button onClick={() => start(deal.problem)}>Use problem</Button>
         </div>
       ))}
     </details>
@@ -57,9 +58,9 @@ function Shelf({
           <h2>Evidence library</h2>
           <p>Keep a record of what you built, what you tested and what changed for the client.</p>
         </div>
-        <button className="cs-main" onClick={() => start()}>
+        <Button variant="primary" onClick={() => start()}>
           Add a project
-        </button>
+        </Button>
       </header>
       <Starters ctx={ctx} start={start} />
       {!items.length ? (
@@ -77,7 +78,8 @@ function Shelf({
         </div>
       ) : (
         <>
-          <input
+          <Input
+            standalone
             className={s.find}
             aria-label="Search projects"
             type="search"
@@ -100,14 +102,14 @@ function Shelf({
                   </small>
                   <h3>{r.title}</h3>
                   <p>{r.problem || 'Describe the original problem.'}</p>
-                  <button
+                  <Button
                     aria-label={
                       (missing.length ? 'Continue writing · ' : 'Open project · ') + r.title
                     }
                     onClick={() => open(entry.field)}
                   >
                     {missing.length ? 'Continue writing' : 'Open project'}
-                  </button>
+                  </Button>
                 </div>
               );
             })}
@@ -148,9 +150,9 @@ function Fields({ record, step, busy, change }: FormProps) {
             <label key={key}>
               {label}
               {key === 'title' ? (
-                <input {...props} />
+                <Input standalone {...props} />
               ) : (
-                <textarea rows={key === 'flow' ? 4 : 3} {...props} />
+                <Textarea standalone rows={key === 'flow' ? 4 : 3} {...props} />
               )}
             </label>
           );
@@ -231,7 +233,7 @@ export function EvidenceLibrary({ ctx }: { ctx: Context }) {
   return (
     <div data-draft={draft ? 'pending' : undefined}>
       <div className={s.header}>
-        <button
+        <Button
           disabled={ctx.busy}
           onClick={() => {
             if (!draft || confirm('Discard unsaved changes and return to your library?'))
@@ -239,7 +241,7 @@ export function EvidenceLibrary({ ctx }: { ctx: Context }) {
           }}
         >
           ← Library
-        </button>
+        </Button>
         <h2>{record.title.trim() || 'New project'}</h2>
         <span role="status">
           {!record.title.trim()
@@ -248,33 +250,33 @@ export function EvidenceLibrary({ ctx }: { ctx: Context }) {
               ? 'Unsaved edits'
               : 'Saved privately'}
         </span>
-        <button
-          className="cs-main"
+        <Button
+          variant="primary"
           disabled={ctx.busy || !draft || stale || !record.title.trim()}
           onClick={() => void save()}
         >
           {ctx.busy ? 'Saving…' : 'Save privately'}
-        </button>
+        </Button>
       </div>
       {stale ? (
         <p role="alert">
           This project changed on another device. Copy your edits before reloading.{' '}
-          <button
+          <Button
             onClick={() => {
               if (confirm('Discard local edits and load the saved project?')) select(id, step);
             }}
           >
             Load saved version
-          </button>
+          </Button>
         </p>
       ) : (
         error && <p role="alert">{error}</p>
       )}
       <div ref={navigation} className={s.steps} role="group" aria-label="Project steps">
         {steps.map((name, i) => (
-          <button key={name} aria-pressed={step === i} onClick={() => go(i)}>
+          <Button key={name} aria-pressed={step === i} onClick={() => go(i)}>
             {i + 1} · {name}
-          </button>
+          </Button>
         ))}
       </div>
       {step === 3 ? (
@@ -288,14 +290,14 @@ export function EvidenceLibrary({ ctx }: { ctx: Context }) {
       )}
       {step < 3 && (
         <div className={s.next}>
-          <button
+          <Button
             onClick={() => {
               go(step + 1);
               navigation.current?.querySelectorAll('button')[step + 1]?.focus();
             }}
           >
             Next · {steps[step + 1]} →
-          </button>
+          </Button>
         </div>
       )}
     </div>

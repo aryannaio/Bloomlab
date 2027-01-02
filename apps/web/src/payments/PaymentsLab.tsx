@@ -1,23 +1,51 @@
+import paymentStyles from './payments.module.css';
+import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { paymentsCatalog } from '@bloomlab/simulator-core';
-import { Meta, Button, Stack, Field, Select } from '@bloomlab/design-system';
+import {
+  Input,
+  Meta,
+  Button,
+  Stack,
+  Field,
+  Select,
+  EmptyState,
+  PageHeader,
+  Tabs,
+  IconRecords,
+  IconInfo,
+  IconReceipt,
+  IconFunnel,
+  IconClock,
+  IconBriefcase,
+} from '@bloomlab/design-system';
+import { simulatorTime } from '../crm/words';
 import { useCrmRun, CRM_SCENARIO_ID } from '../crm/useCrmRun';
 import { Entry, Choice, SaveForm } from '../crm/AdvancedCrm';
 import { runCommand } from '../crm/commands';
+import { recordKey } from '../crm/recordKey';
 import styles from '../crm/crm.module.css';
 
 const text = (d: FormData, key: string) => String(d.get(key) ?? '').trim();
 const dollars = (cents: number) => `$${(cents / 100).toFixed(2)} USD`;
 
+const areaIcons: Record<string, ReactNode> = {
+  catalog: <IconRecords size={16} />,
+  offers: <IconReceipt size={16} />,
+  checkout: <IconFunnel size={16} />,
+  history: <IconClock size={16} />,
+};
 export default function PaymentsLab() {
   const { run, loading, problem, refusal, apply, dismissRefusal } = useCrmRun();
   const [area, setArea] = useState('catalog');
+  const [product, setProduct] = useState('');
+  const [link, setLink] = useState('');
   const [source, setSource] = useState('payment_link');
   if (loading || !run)
     return (
       <Stack gap={3}>
-        <h1>Payments Lab</h1>
+        <PageHeader>Payments Lab</PageHeader>
         <p role={problem ? 'alert' : 'status'}>
           {problem ?? 'Opening the shared training account…'}
         </p>
@@ -33,22 +61,37 @@ export default function PaymentsLab() {
     id: p.id,
     name: `${p.name} (${dollars(p.cents)}, ${p.interval.replace('_', ' ')})`,
   }));
+  const events = run.state.log
+    .filter((e) =>
+      [
+        'PAYMENT_RECEIVED',
+        'PAYMENT_FAILED',
+        'REFUND_ISSUED',
+        'WORKFLOW_ENROLLED',
+        'SUBSCRIPTION_CANCELLED',
+      ].includes(e.type),
+    )
+    .slice(-30);
   return (
     <Stack gap={4} className={styles.screen}>
       <header className={styles.header}>
-        <h1 className={styles.title}>Payments Lab</h1>
-        <p>
-          Build the offer, then trace the payment. Every amount and outcome here is synthetic. No
-          card, provider or real charge is involved.
-        </p>
-        <p>
-          <Meta
-            items={[
-              { kind: 'text', label: account.account.name },
-              { kind: 'text', label: `simulated time ${run.state.clock.now}` },
-            ]}
-          />
-        </p>
+        <PageHeader
+          intro="Test payments without charging a real card."
+          facts={
+            <>
+              <span>
+                <IconBriefcase size={16} />
+                {account.account.name.replace(' — ', ', ')}
+              </span>
+              <span>
+                <IconClock size={16} />
+                Simulated time {simulatorTime(run.state.clock.now, run.state.clock.timezone)}
+              </span>
+            </>
+          }
+        >
+          Payments Lab
+        </PageHeader>
         <p>
           <Meta
             items={[
@@ -72,26 +115,62 @@ export default function PaymentsLab() {
           />
         </p>
       </header>
+      <div className={paymentStyles.paymentPath} aria-label="Payment steps">
+        {[
+          {
+            label: 'Product',
+            icon: <IconRecords />,
+            done: !!Object.keys(account.products).length,
+            tab: 'catalog',
+          },
+          { label: 'Price', icon: <IconReceipt />, done: !!prices.length, tab: 'catalog' },
+          {
+            label: 'Link or invoice',
+            icon: <IconFunnel />,
+            done: !!(Object.keys(catalog.links).length || Object.keys(catalog.invoices).length),
+            tab: 'offers',
+          },
+          {
+            label: 'Payment',
+            icon: <IconReceipt />,
+            done: Object.values(account.payments).some(
+              (p) => p.status === 'received' || p.status === 'refunded',
+            ),
+            tab: 'history',
+          },
+        ].map((step) => (
+          <button
+            key={step.label}
+            type="button"
+            data-done={step.done}
+            onClick={() => setArea(step.tab === 'history' && !step.done ? 'checkout' : step.tab)}
+          >
+            <span>{step.icon}</span>
+            {step.label}
+            {step.done && <small>✓ Done</small>}
+          </button>
+        ))}
+      </div>
       <nav aria-label="Payments areas">
-        <ul className={styles.modes}>
+        <Tabs>
           {[
             { id: 'catalog', label: 'Products & prices' },
             { id: 'offers', label: 'Links & invoices' },
             { id: 'checkout', label: 'Payment attempts' },
             { id: 'history', label: 'Ledger & subscriptions' },
           ].map((a) => (
-            <li key={a.id}>
-              <button
-                type="button"
-                className={styles.mode}
-                aria-current={area === a.id ? 'page' : undefined}
-                onClick={() => setArea(a.id)}
-              >
-                {a.label}
-              </button>
-            </li>
+            <button
+              key={a.id}
+              type="button"
+
+              aria-current={area === a.id ? 'page' : undefined}
+              onClick={() => setArea(a.id)}
+            >
+              {areaIcons[a.id]}
+              {a.label}
+            </button>
           ))}
-        </ul>
+        </Tabs>
       </nav>
       {refusal && (
         <section role="alert">
@@ -107,170 +186,220 @@ export default function PaymentsLab() {
           <>
             <h2>Products & prices</h2>
             <p>
-              A product is what is sold. A price fixes its amount and billing interval. Prices are
-              immutable here so an edit cannot silently change an existing invoice or subscription.
+              You can’t edit a saved price. Create a new one to change the amount or billing
+              interval.
             </p>
-            {Object.keys(account.products).length > 0 && (
-              <ul>
-                {Object.values(account.products).map((p) => (
-                  <li key={p.id}>
-                    <Meta
-                      items={[
-                        { kind: 'text', label: p.name },
-                        { kind: 'text', label: p.id },
-                      ]}
+            <div className={styles.split}>
+              <div className={styles.collection}>
+                {Object.keys(account.products).length > 0 && (
+                  <ul>
+                    {Object.values(account.products).map((p) => (
+                      <li key={p.id}>
+                        <IconRecords size={18} />
+                        <strong>{p.name}</strong>
+                        <Button variant="ghost" size="sm" onClick={() => setProduct(p.id)}>
+                          Edit
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {prices.length > 0 && (
+                  <ul>
+                    {Object.values(catalog.prices).map((p) => (
+                      <li key={p.id}>
+                        <Meta
+                          items={[
+                            { kind: 'text', label: p.name },
+                            { kind: 'text', label: dollars(p.cents) },
+                            { kind: 'text', label: p.interval.replace('_', ' ') },
+                            { kind: 'text', label: account.products[p.product_id]?.name },
+                          ]}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {!prices.length && (
+                  <EmptyState>
+                    No Lab prices yet. Create a product, then add its first price.
+                  </EmptyState>
+                )}
+              </div>
+              <div className={styles.pairedForms}>
+                <SaveForm
+                  key={product}
+                  used={account.products}
+                  editing={product}
+                  onCancel={() => setProduct('')}
+                  title="Save product"
+                  type="PRODUCT_SAVED"
+                  apply={apply}
+                  payload={(d) => ({ id: text(d, 'id'), name: text(d, 'name') })}
+                >
+                  <Entry value={account.products[product]?.name} label="Product name" name="name" />
+                </SaveForm>
+                <SaveForm
+                  used={catalog.prices}
+                  title="Create price"
+                  type="PRICE_CREATED"
+                  apply={apply}
+                  payload={(d) => ({
+                    id: text(d, 'id'),
+                    name: text(d, 'name'),
+                    product_id: text(d, 'product'),
+                    cents: Math.round(Number(text(d, 'amount')) * 100),
+                    interval: text(d, 'interval'),
+                  })}
+                >
+                  <Entry label="Price name" name="name" />
+                  <Choice
+                    label="Product"
+                    name="product"
+                    options={Object.values(account.products)}
+                  />
+                  <Field label="Amount (USD)">
+                    <Input
+                      className={paymentStyles.money}
+                      name="amount"
+                      type="number"
+                      placeholder="25.00"
+                      min="0.01"
+                      step="0.01"
+                      required
                     />
-                  </li>
-                ))}
-              </ul>
-            )}
-            {prices.length > 0 && (
-              <ul>
-                {Object.values(catalog.prices).map((p) => (
-                  <li key={p.id}>
-                    <Meta
-                      items={[
-                        { kind: 'text', label: p.name },
-                        { kind: 'text', label: dollars(p.cents) },
-                        { kind: 'text', label: p.interval.replace('_', ' ') },
-                        { kind: 'text', label: p.id },
-                      ]}
-                    />
-                  </li>
-                ))}
-              </ul>
-            )}
-            {!prices.length && (
-              <p>
-                No Lab prices yet. Existing scenario products need an explicit price before
-                checkout.
-              </p>
-            )}
-            <SaveForm
-              title="Save product"
-              type="PRODUCT_SAVED"
-              apply={apply}
-              payload={(d) => ({ id: text(d, 'id'), name: text(d, 'name') })}
-            >
-              <Entry label="Product identifier (reuse to rename)" name="id" />
-              <Entry label="Product name" name="name" />
-            </SaveForm>
-            <SaveForm
-              title="Create price"
-              type="PRICE_CREATED"
-              apply={apply}
-              payload={(d) => ({
-                id: text(d, 'id'),
-                name: text(d, 'name'),
-                product_id: text(d, 'product'),
-                cents: Number(text(d, 'cents')),
-                interval: text(d, 'interval'),
-              })}
-            >
-              <Entry label="New price identifier" name="id" />
-              <Entry label="Price name" name="name" />
-              <Choice label="Product" name="product" options={Object.values(account.products)} />
-              <Entry label="Amount in US cents (2500 means $25)" name="cents" type="number" />
-              <Choice
-                label="Billing interval"
-                name="interval"
-                options={[
-                  { id: 'one_time', name: 'One-time' },
-                  { id: 'month', name: 'Monthly subscription' },
-                  { id: 'year', name: 'Yearly subscription' },
-                ]}
-              />
-            </SaveForm>
+                  </Field>
+                  <Choice
+                    value="one_time"
+                    label="Billing interval"
+                    name="interval"
+                    options={[
+                      { id: 'one_time', name: 'One-time' },
+                      { id: 'month', name: 'Monthly subscription' },
+                      { id: 'year', name: 'Yearly subscription' },
+                    ]}
+                  />
+                </SaveForm>
+              </div>
+            </div>
           </>
         )}
         {area === 'offers' && (
           <>
             <h2>Links & invoices</h2>
             <p>
-              A payment link selects a price; an invoice also names the customer who owes it. These
-              are local training offers, not public checkout URLs or sent invoices.
+              Choose a payment link for anyone or an invoice for one customer. These are local
+              training offers, not public checkout URLs or sent invoices.
             </p>
-            <ul>
-              {Object.values(catalog.links).map((l) => (
-                <li key={l.id}>
-                  <Meta
-                    items={[
-                      { kind: 'text', label: l.name },
-                      { kind: 'text', label: l.id },
-                      { kind: 'text', label: l.active ? 'active' : 'inactive' },
-                      { kind: 'text', label: l.price_id },
+            <div className={styles.split}>
+              <div className={styles.collection}>
+                {Object.keys(catalog.links).length > 0 && (
+                  <ul>
+                    {Object.values(catalog.links).map((l) => (
+                      <li key={l.id}>
+                        <Meta
+                          items={[
+                            { kind: 'text', label: l.name },
+                            {
+                              kind: 'text',
+                              label: (
+                                <Button variant="ghost" size="sm" onClick={() => setLink(l.id)}>
+                                  Edit
+                                </Button>
+                              ),
+                            },
+                            { kind: 'text', label: l.active ? 'active' : 'inactive' },
+                            { kind: 'text', label: catalog.prices[l.price_id]?.name },
+                          ]}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {Object.keys(catalog.invoices).length > 0 && (
+                  <ul>
+                    {Object.values(catalog.invoices).map((i) => (
+                      <li key={i.id}>
+                        <Meta
+                          items={[
+                            { kind: 'text', label: i.id },
+                            {
+                              kind: 'text',
+                              label: contacts.find((c) => c.id === i.contact_id)?.name,
+                            },
+                            { kind: 'text', label: dollars(i.cents) },
+                            { kind: 'text', label: i.status },
+                          ]}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {!Object.keys(catalog.links).length && !Object.keys(catalog.invoices).length && (
+                  <EmptyState>No payment links or invoices yet.</EmptyState>
+                )}
+              </div>
+              <div className={styles.pairedForms}>
+                <SaveForm
+                  used={catalog.links}
+                  key={link}
+                  editing={link}
+                  onCancel={() => setLink('')}
+                  title="Save payment link"
+                  type="PAYMENT_LINK_SAVED"
+                  apply={apply}
+                  payload={(d) => ({
+                    id: text(d, 'id'),
+                    name: text(d, 'name'),
+                    price_id: text(d, 'price'),
+                    active: text(d, 'active') === 'true',
+                  })}
+                >
+                  <Entry value={catalog.links[link]?.name} label="Link name" name="name" />
+                  <Choice
+                    value={catalog.links[link]?.price_id}
+                    label="Price"
+                    name="price"
+                    options={prices}
+                  />
+                  <Choice
+                    value={String(catalog.links[link]?.active ?? true)}
+                    label="Link status"
+                    name="active"
+                    options={[
+                      { id: 'true', name: 'Active' },
+                      { id: 'false', name: 'Inactive' },
                     ]}
                   />
-                </li>
-              ))}
-            </ul>
-            <ul>
-              {Object.values(catalog.invoices).map((i) => (
-                <li key={i.id}>
-                  <Meta
-                    items={[
-                      { kind: 'text', label: i.id },
-                      { kind: 'text', label: contacts.find((c) => c.id === i.contact_id)?.name },
-                      { kind: 'text', label: dollars(i.cents) },
-                      { kind: 'text', label: i.status },
-                    ]}
+                </SaveForm>
+                <SaveForm
+                  used={catalog.invoices}
+                  title="Create invoice"
+                  type="INVOICE_CREATED"
+                  apply={apply}
+                  payload={(d) => ({
+                    id: text(d, 'id'),
+                    contact_id: text(d, 'contact'),
+                    price_id: text(d, 'price'),
+                  })}
+                >
+                  <Choice label="Customer" name="contact" options={contacts} />
+                  <Choice
+                    label="One-time price"
+                    name="price"
+                    options={prices.filter((p) => catalog.prices[p.id]?.interval === 'one_time')}
                   />
-                </li>
-              ))}
-            </ul>
-            {!Object.keys(catalog.links).length && !Object.keys(catalog.invoices).length && (
-              <p>No payment links or invoices yet.</p>
-            )}
-            <SaveForm
-              title="Save payment link"
-              type="PAYMENT_LINK_SAVED"
-              apply={apply}
-              payload={(d) => ({
-                id: text(d, 'id'),
-                name: text(d, 'name'),
-                price_id: text(d, 'price'),
-                active: text(d, 'active') === 'true',
-              })}
-            >
-              <Entry label="Link identifier (reuse to edit)" name="id" />
-              <Entry label="Link name" name="name" />
-              <Choice label="Price" name="price" options={prices} />
-              <Choice
-                label="Link status"
-                name="active"
-                options={[
-                  { id: 'true', name: 'Active' },
-                  { id: 'false', name: 'Inactive' },
-                ]}
-              />
-            </SaveForm>
-            <SaveForm
-              title="Create invoice"
-              type="INVOICE_CREATED"
-              apply={apply}
-              payload={(d) => ({
-                id: text(d, 'id'),
-                contact_id: text(d, 'contact'),
-                price_id: text(d, 'price'),
-              })}
-            >
-              <Entry label="Invoice identifier" name="id" />
-              <Choice label="Customer" name="contact" options={contacts} />
-              <Choice
-                label="One-time price"
-                name="price"
-                options={prices.filter((p) => catalog.prices[p.id]?.interval === 'one_time')}
-              />
-            </SaveForm>
+                </SaveForm>
+              </div>
+            </div>
           </>
         )}
         {area === 'checkout' && (
           <>
             <h2>Payment attempts</h2>
             <p>
-              Choose a synthetic outcome. Failure records no revenue; a successful retry is a new
-              attempt. Each attempt identifier is accepted once. Subscription charges are explicit
-              events at the account clock, not automatic monthly billing.
+              Choose an offer and test a payment. A failed attempt adds no revenue. Record each
+              retry or renewal separately.
             </p>
             <Field label="Payment source">
               <Select value={source} onChange={(e) => setSource(e.target.value)}>
@@ -281,7 +410,8 @@ export default function PaymentsLab() {
             </Field>
             <SaveForm
               key={source}
-              title="Record synthetic payment"
+              used={account.payments}
+              title="Record test payment"
               type="PAYMENT_CHECKOUT"
               apply={apply}
               payload={(d) => ({
@@ -289,12 +419,13 @@ export default function PaymentsLab() {
                 source,
                 target_id: text(d, 'target'),
                 contact_id: text(d, 'contact'),
-                subscription_id: text(d, 'subscription'),
+                subscription_id:
+                  text(d, 'subscription') ||
+                  recordKey('subscription-' + text(d, 'id'), catalog.subscriptions),
                 outcome: text(d, 'outcome'),
                 reason: text(d, 'reason'),
               })}
             >
-              <Entry label="Unique payment attempt identifier" name="id" />
               <Choice
                 label="Offer or subscription"
                 name="target"
@@ -315,25 +446,23 @@ export default function PaymentsLab() {
               {source === 'payment_link' && (
                 <>
                   <Choice label="Customer" name="contact" options={contacts} />
-                  <Entry
-                    label="New subscription identifier (unused for a one-time price)"
-                    name="subscription"
-                  />
+                  <details>
+                    <summary>Subscription settings</summary>
+                    <Field label="Subscription identifier (optional)">
+                      <Input name="subscription" placeholder="Generated automatically" />
+                    </Field>
+                  </details>
                 </>
               )}
               <Choice
-                label="Synthetic outcome"
+                label="Test outcome"
                 name="outcome"
                 options={[
                   { id: 'success', name: 'Success' },
                   { id: 'failed', name: 'Failed' },
                 ]}
               />
-              <Entry
-                label="Failure reason (unused for success)"
-                name="reason"
-                value="Synthetic decline"
-              />
+              <Entry label="Reason if payment fails" name="reason" value="Synthetic decline" />
             </SaveForm>
             <p>
               Payment Received can filter success or failed events. Refund uses its own workflow
@@ -349,82 +478,85 @@ export default function PaymentsLab() {
               Refunds reverse collected revenue; they do not cancel a subscription or reopen a paid
               invoice. Cancellation stops further subscription attempts. No money moves.
             </p>
-            <ul>
-              {Object.values(account.payments).map((p) => (
-                <li key={p.id}>
-                  <Meta
-                    items={[
-                      { kind: 'text', label: p.id },
-                      { kind: 'text', label: contacts.find((c) => c.id === p.contact_id)?.name },
-                      { kind: 'text', label: dollars(Math.round(p.amount * 100)) },
-                      { kind: 'text', label: p.status },
-                      ...(p.reason ? [{ kind: 'text' as const, label: p.reason }] : []),
-                    ]}
-                  />
-                </li>
-              ))}
-            </ul>
-            {!Object.keys(account.payments).length && <p>No payments recorded yet.</p>}
-            <ul>
-              {Object.values(catalog.subscriptions).map((s) => (
-                <li key={s.id}>
-                  <Meta
-                    items={[
-                      { kind: 'text', label: s.id },
-                      { kind: 'text', label: s.price_id },
-                      { kind: 'text', label: s.status },
-                      { kind: 'text', label: `${s.successful_charges} successful charges` },
-                    ]}
-                  />
-                  <Button
-                    variant="ghost"
-                    disabled={s.status === 'cancelled'}
-                    onClick={() =>
-                      void apply((r) =>
-                        runCommand(r, {
-                          type: 'SUBSCRIPTION_CANCELLED',
-                          payload: { id: s.id },
-                        }),
-                      )
-                    }
-                  >
-                    Cancel {s.id}
-                  </Button>
-                </li>
-              ))}
-            </ul>
-            <SaveForm
-              title="Record full synthetic refund"
-              type="REFUND_ISSUED"
-              apply={apply}
-              payload={(d) => ({ payment_id: text(d, 'payment'), reason: text(d, 'reason') })}
-            >
-              <Choice
-                label="Received payment"
-                name="payment"
-                options={Object.values(account.payments)
-                  .filter((p) => p.status === 'received')
-                  .map((p) => ({
-                    id: p.id,
-                    name: `${p.id} (${dollars(Math.round(p.amount * 100))})`,
-                  }))}
-              />
-              <Entry label="Refund reason" name="reason" />
-            </SaveForm>
+            <div className={styles.split}>
+              <div className={styles.collection}>
+                {Object.keys(account.payments).length > 0 && (
+                  <ul>
+                    {Object.values(account.payments).map((p) => (
+                      <li key={p.id}>
+                        <Meta
+                          items={[
+                            { kind: 'text', label: p.id },
+                            {
+                              kind: 'text',
+                              label: contacts.find((c) => c.id === p.contact_id)?.name,
+                            },
+                            { kind: 'text', label: dollars(Math.round(p.amount * 100)) },
+                            { kind: 'text', label: p.status },
+                            ...(p.reason ? [{ kind: 'text' as const, label: p.reason }] : []),
+                          ]}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {!Object.keys(account.payments).length && (
+                  <EmptyState>No payments recorded yet.</EmptyState>
+                )}
+                {Object.keys(catalog.subscriptions).length > 0 && (
+                  <ul>
+                    {Object.values(catalog.subscriptions).map((s) => (
+                      <li key={s.id}>
+                        <Meta
+                          items={[
+                            { kind: 'text', label: s.id },
+                            { kind: 'text', label: s.price_id },
+                            { kind: 'text', label: s.status },
+                            { kind: 'text', label: `${s.successful_charges} successful charges` },
+                          ]}
+                        />
+                        <Button
+                          variant="ghost"
+                          disabled={s.status === 'cancelled'}
+                          onClick={() =>
+                            void apply((r) =>
+                              runCommand(r, {
+                                type: 'SUBSCRIPTION_CANCELLED',
+                                payload: { id: s.id },
+                              }),
+                            )
+                          }
+                        >
+                          Cancel {s.id}
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              <SaveForm
+                title="Record full test refund"
+                type="REFUND_ISSUED"
+                apply={apply}
+                payload={(d) => ({ payment_id: text(d, 'payment'), reason: text(d, 'reason') })}
+              >
+                <Choice
+                  label="Received payment"
+                  name="payment"
+                  options={Object.values(account.payments)
+                    .filter((p) => p.status === 'received')
+                    .map((p) => ({
+                      id: p.id,
+                      name: `${p.id} (${dollars(Math.round(p.amount * 100))})`,
+                    }))}
+                />
+                <Entry label="Refund reason" name="reason" />
+              </SaveForm>
+            </div>
             <h3>Shared event trail</h3>
-            <ol>
-              {run.state.log
-                .filter((e) =>
-                  [
-                    'PAYMENT_RECEIVED',
-                    'PAYMENT_FAILED',
-                    'REFUND_ISSUED',
-                    'WORKFLOW_ENROLLED',
-                    'SUBSCRIPTION_CANCELLED',
-                  ].includes(e.type),
-                )
-                .slice(-30)
-                .map((e) => (
+            {events.length > 0 ? (
+              <ol>
+                {events.map((e) => (
                   <li key={e.id}>
                     <Meta
                       items={[
@@ -432,19 +564,28 @@ export default function PaymentsLab() {
                           kind: 'text',
                           label: `${e.sequence}: ${e.type.toLowerCase().replaceAll('_', ' ')}`,
                         },
-                        { kind: 'text', label: e.at },
+                        { kind: 'text', label: simulatorTime(e.at, run.state.clock.timezone) },
                       ]}
                     />
                   </li>
                 ))}
-            </ol>
+              </ol>
+            ) : (
+              <EmptyState>Payment and workflow events will appear here.</EmptyState>
+            )}
           </>
         )}
-        <p>
-          Lab limits: USD, one item per invoice, full successful refunds only, no tax, proration,
-          coupons, provider disputes, real invoice delivery or automatic renewal schedule. Training
-          counters are not accounting advice or proof of real payment setup.
-        </p>
+        <details className={paymentStyles.limits}>
+          <summary>
+            <IconInfo size={16} />
+            Test limits
+          </summary>
+          <p>
+            Use USD, one item per invoice and full refunds only. This lab skips taxes, prorated
+            amounts, coupons, disputes, invoice delivery and automatic renewals. Practice totals
+            don’t verify a live payment setup.
+          </p>
+        </details>
       </div>
     </Stack>
   );

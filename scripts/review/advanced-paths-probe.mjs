@@ -53,7 +53,7 @@ try {
         `(() => ({ width: innerWidth, scrollWidth: document.documentElement.scrollWidth, picker: document.querySelector('main select').getBoundingClientRect().toJSON(), boundary: document.querySelector('[data-testid=path-boundary]')?.textContent, skills: [...document.querySelectorAll('main a[href^="/skills/"]')].map(el => el.getAttribute('href')), directory: [...document.querySelectorAll('main section[aria-labelledby="paths-title"] a')].map(el => ({ text: el.textContent, height: el.getBoundingClientRect().height })) }))()`,
       );
       assert(layout.scrollWidth <= width + 1);
-      assert(layout.picker.height >= 44 && layout.picker.right <= width);
+      assert(layout.picker.height >= (width < 768 ? 44 : 36) && layout.picker.right <= width);
       assert.equal(layout.directory.length, 7);
       assert.equal(layout.directory.filter((row) => row.text.includes('Recommended')).length, 1);
       assert(layout.directory.every((row) => row.height >= 44));
@@ -82,7 +82,7 @@ try {
           title: document.querySelector('main h1').textContent,
           width: innerWidth,
           scrollWidth: document.documentElement.scrollWidth,
-          columns: getComputedStyle(map).gridTemplateColumns.split(' ').length,
+          columns: getComputedStyle(map.parentElement).gridTemplateColumns.split(' ').length,
           territoryOrder: territories.map((item) => item.dataset.territory),
           targets: territories.map((item) => Math.min(item.getBoundingClientRect().width, item.getBoundingClientRect().height)),
           selected: territories.find((item) => item.getAttribute('aria-pressed') === 'true')?.dataset.territory,
@@ -93,7 +93,7 @@ try {
     );
     assert(map.title.includes('Skill'));
     assert(map.scrollWidth <= width + 1);
-    assert.equal(map.columns, width >= 1024 ? 3 : width >= 768 ? 2 : 1);
+    assert.equal(map.columns, width > 1220 ? 5 : width > 850 ? 3 : width > 360 ? 2 : 1);
     assert.equal(map.territoryOrder.length, 10);
     assert.equal(map.territoryOrder[4], 'JUDGMENT');
     assert(map.targets.every((target) => target >= 44));

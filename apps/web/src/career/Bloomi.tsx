@@ -1,3 +1,4 @@
+import { displayTime } from '../app/displayTime';
 import { useState } from 'react';
 import {
   assignmentLimit,
@@ -6,7 +7,15 @@ import {
   validMeasurement,
   type CoachingPlan,
 } from '@bloomlab/shared';
-import { IconArrowRight, IconChat } from '@bloomlab/design-system';
+import {
+  IconArrowRight,
+  IconChat,
+  Textarea,
+  Input,
+  Select,
+  Button,
+  Tabs,
+} from '@bloomlab/design-system';
 import { command, nameOf, plus, today, type Context } from './course';
 import { coaching, journal, type Destination, type Focus } from './bloomiModel';
 import { Explain } from '../content/Explain';
@@ -29,7 +38,7 @@ function History({ ctx, plan }: { ctx: Context; plan: CoachingPlan }) {
       {plan.history.map((row, i) => (
         <details key={i} open={i === 0}>
           <summary>
-            {row.date} · {nameOf(row.lead, ctx.course)}
+            {displayTime(row.date, 'UTC', 'day')} · {nameOf(row.lead, ctx.course)}
           </summary>
           <p>{row.action}</p>
           <b>{row.outcome}</b>
@@ -109,7 +118,8 @@ function Editor({
           <p>{value.action}</p>
           <label>
             What happened? What will you try next?
-            <textarea
+            <Textarea
+              standalone
               required
               maxLength={300}
               rows={4}
@@ -126,7 +136,8 @@ function Editor({
         <>
           <label>
             Goal
-            <input
+            <Input
+              standalone
               maxLength={160}
               value={value.goal}
               placeholder="What do you want to improve?"
@@ -135,7 +146,8 @@ function Editor({
           </label>
           <label>
             Skills and strengths
-            <textarea
+            <Textarea
+              standalone
               rows={2}
               maxLength={300}
               placeholder="What can you deliver independently?"
@@ -145,7 +157,8 @@ function Editor({
           </label>
           <label>
             Decisions to remember
-            <textarea
+            <Textarea
+              standalone
               rows={2}
               maxLength={300}
               placeholder="What did you decide, and why?"
@@ -155,7 +168,8 @@ function Editor({
           </label>
           <label>
             Next commitment
-            <textarea
+            <Textarea
+              standalone
               rows={Math.max(3, Math.ceil(value.action.length / 30))}
               required
               maxLength={assignmentLimit}
@@ -166,7 +180,8 @@ function Editor({
           </label>
           <label>
             Check-in date · Manila
-            <input
+            <Input
+              standalone
               type="date"
               required
               min={today()}
@@ -178,7 +193,8 @@ function Editor({
           {team && (
             <label>
               Owner
-              <select
+              <Select
+                standalone
                 value={value.lead}
                 onChange={(e) => change({ lead: e.target.value === 'A' ? 'A' : 'B' })}
               >
@@ -187,12 +203,13 @@ function Editor({
                     {nameOf(k, ctx.course)}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
           )}
           <label>
             Time for a session
-            <select
+            <Select
+              standalone
               value={value.minutes}
               onChange={(e) =>
                 change({ minutes: Number(e.target.value) as CoachingPlan['minutes'] })
@@ -203,7 +220,7 @@ function Editor({
                   {n} minutes
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         </>
       )}
@@ -217,13 +234,14 @@ function Editor({
         </p>
       )}
       <div className="cs-row">
-        <button
-          className="cs-main"
+        <Button
+          type="submit"
+          variant="primary"
           disabled={ctx.busy || stale || incomplete || !(closing ? outcome : value.action).trim()}
         >
           {team ? 'Save for both partners' : 'Save privately'}
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           disabled={ctx.busy}
           onClick={() => {
@@ -232,7 +250,7 @@ function Editor({
           }}
         >
           Cancel edit
-        </button>
+        </Button>
       </div>
     </form>
   );
@@ -302,13 +320,13 @@ function Commitments({
           )}
           <div className="cs-row">
             {plan.action && (
-              <button className="cs-main" onClick={() => begin(true)}>
+              <Button variant="primary" onClick={() => begin(true)}>
                 Check in
-              </button>
+              </Button>
             )}
-            <button onClick={() => begin(false)}>
+            <Button onClick={() => begin(false)}>
               {plan.action ? 'Edit plan' : 'Set a commitment'}
-            </button>
+            </Button>
           </div>
         </>
       )}
@@ -342,9 +360,9 @@ function Exercise({
       <div className={s.action}>
         <Explain>{focus.action}</Explain>
       </div>
-      <button aria-expanded={detail} onClick={() => show(!detail)}>
+      <Button aria-expanded={detail} onClick={() => show(!detail)}>
         {detail ? 'Hide steps' : 'Break it down'}
-      </button>
+      </Button>
       {detail && (
         <ol>
           <li>
@@ -362,9 +380,9 @@ function Exercise({
         <b>How to check</b> · <Explain>{focus.test}</Explain>
       </p>
       {!committed && (
-        <button className="cs-main" onClick={onOpen}>
+        <Button variant="primary" onClick={onOpen}>
           {focus.button} <IconArrowRight size={15} />
-        </button>
+        </Button>
       )}
     </div>
   );
@@ -397,9 +415,9 @@ function Session({ ctx, team, go }: Space) {
     <>
       <div className={s.topics} role="group" aria-label="Coaching focus">
         {Object.keys(options).map((key) => (
-          <button key={key} aria-pressed={topic === key} onClick={() => pick(key)}>
-            {key}
-          </button>
+          <Button key={key} aria-pressed={topic === key} onClick={() => pick(key)}>
+            {key === 'Portfolio' ? 'Work samples' : key}
+          </Button>
         ))}
       </div>
       <div className={s.grid}>
@@ -411,15 +429,15 @@ function Session({ ctx, team, go }: Space) {
             committed={topic === 'Today' && !!plan.action}
             onOpen={() => go(focus.to, focus.day, team)}
           />
-          <BloomiChat
-            focus={focus}
-            plan={plan}
-            team={team}
-            course={ctx.course}
-            schedule={draft || plan.action || ctx.busy ? undefined : schedule}
-          />
+          <Commitments {...{ ctx, team, notes, focus, draft, set }} />
         </div>
-        <Commitments {...{ ctx, team, notes, focus, draft, set }} />
+        <BloomiChat
+          focus={focus}
+          plan={plan}
+          team={team}
+          course={ctx.course}
+          schedule={draft || plan.action || ctx.busy ? undefined : schedule}
+        />
       </div>
     </>
   );
@@ -436,7 +454,7 @@ export function Bloomi({ ctx, go, initialTeam = false }: Props & { initialTeam?:
       share(next);
   }
   return (
-    <article className={s.bloomi} data-review-private aria-label="Bloomi coaching">
+    <section className={s.bloomi} data-review-private aria-label="Bloomi coaching">
       <header className={s.hero}>
         <div className={s.mark} aria-hidden="true">
           {[0, 1, 2, 3, 4, 5].map((n) => (
@@ -453,16 +471,16 @@ export function Bloomi({ ctx, go, initialTeam = false }: Props & { initialTeam?:
               : nameOf(ctx.course.seat, ctx.course) + '’s coaching session'}
           </h2>
         </div>
-        <div className={s.switch} role="group" aria-label="Coaching space">
+        <Tabs variant="segment" role="group" aria-label="Coaching space">
           <button aria-pressed={!team} onClick={() => switchSpace(false)}>
             Just me
           </button>
           <button aria-pressed={team} onClick={() => switchSpace(true)}>
             Bloomwired
           </button>
-        </div>
+        </Tabs>
       </header>
       <Session key={String(team) + ctx.course.seat} {...{ ctx, team, go }} />
-    </article>
+    </section>
   );
 }

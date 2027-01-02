@@ -71,11 +71,11 @@ export function reviewCopy(desk: Desk, labels: string[], fields: string[]) {
   return labels
     .map((label, i) => {
       const value = fields[i]?.trim() || '[unknown]';
-      if (desk === 'Delivery' && i === 1) return label + ' — [use a role]';
-      if (desk === 'Pricing') return label + ' — [enter a sample figure]';
+      if (desk === 'Delivery' && i === 1) return label + ': [use a role]';
+      if (desk === 'Pricing') return label + ': [enter a sample figure]';
       return (
         label +
-        ' — ' +
+        ': ' +
         value
           .replace(/https?:\/\/\S+|\S+@\S+\.\S+/gi, '[removed]')
           .replace(/\+?\d[\d ().-]{7,}\d/g, '[removed]')

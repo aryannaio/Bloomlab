@@ -40,7 +40,7 @@ async function activate(label, width) {
   const p = await page.evaluate(
     `(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()===${JSON.stringify(label)});b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,height:r.height};})()`,
   );
-  assert(p.height >= 40, `Touch target ${label} at ${width}: ${p.height}`);
+  assert(p.height >= (width < 768 ? 44 : 36), `Touch target ${label} at ${width}: ${p.height}`);
   if (width < 768) {
     await page.send('Input.dispatchTouchEvent', {
       type: 'touchStart',

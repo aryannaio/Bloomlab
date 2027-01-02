@@ -84,7 +84,7 @@ async function activate(label, mobile) {
     await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter' });
   }
 }
-async function selectImage() {
+async function selectImage(width) {
   const { root } = await page.send('DOM.getDocument');
   const { nodeId } = await page.send('DOM.querySelector', {
     nodeId: root.nodeId,
@@ -93,6 +93,10 @@ async function selectImage() {
   assert(nodeId, 'File picker remains present');
   await page.send('DOM.setFileInputFiles', { nodeId, files: [file] });
   await wait(has('ready to upload'));
+  assert(
+    await page.evaluate('document.documentElement.scrollWidth <= visualViewport.width + 1'),
+    `Saved screenshot fits the viewport at ${width}px`,
+  );
 }
 async function selectTest(key, value) {
   await page.evaluate(
@@ -168,7 +172,7 @@ try {
     await wait(
       `window.__fieldworkProbe.rows('workspace').then(rows=>rows.find(r=>r.key==='exercise.attempt.${exercise}')?.value?.response?.fieldwork?.tests?.assets_loaded?.status==='failed')`,
     );
-    await selectImage();
+    await selectImage(width);
     const before = await page.evaluate(
       `window.__fieldworkProbe.rows('evidence_assets').then(rows=>rows.filter(r=>r.status==='local').map(r=>({id:r.asset_id,size:r.blob.size,type:r.blob.type})))`,
     );
@@ -176,6 +180,10 @@ try {
     assert(before[0].size > 0);
     await reload();
     await wait(has('ready to upload'));
+    assert(
+      await page.evaluate('document.documentElement.scrollWidth <= visualViewport.width + 1'),
+      `Saved screenshot fits the viewport at ${width}px`,
+    );
     assert(
       await page.evaluate(
         `document.querySelector('[data-proof="configuration.asset_inventory"]').value.includes('Controlled proof')`,
@@ -202,7 +210,7 @@ try {
     await wait(has('Private screenshot saved'));
     await activate('Delete screenshot', mobile);
     await wait(`document.querySelectorAll('input[type=file]').length===2`);
-    await selectImage();
+    await selectImage(width);
     await activate('Upload saved screenshot', mobile);
     await wait(has('Private screenshot saved'));
     await activate('Save proof checkpoint', mobile);

@@ -1,3 +1,4 @@
+import { displayText } from '@bloomlab/design-system';
 import { Fragment, type ReactNode } from 'react';
 import { Link } from 'react-router';
 
@@ -44,7 +45,7 @@ function inline(text: string, keyPrefix: string): ReactNode[] {
 export function Markdown({ text, className }: { text: string; className?: string }) {
   return (
     <div className={className}>
-      {blocksOf(text).map((block, index) => {
+      {blocksOf(displayText(text)).map((block, index) => {
         if (block.kind === 'p') {
           return (
             <p key={index} className={styles.p}>

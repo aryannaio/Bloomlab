@@ -1,12 +1,13 @@
 import {
   Button,
+  Avatar,
+  VisuallyHidden,
   Meta,
   IconCheck,
   IconClock,
   IconGlobe,
   IconPause,
   IconRepeat,
-  StatusPill,
 } from '@bloomlab/design-system';
 import type { AccountState, Calendar, Slot } from '@bloomlab/simulator-core';
 import { useState, type KeyboardEvent } from 'react';
@@ -44,7 +45,7 @@ const tone = (status: string) => {
 
 function moveTime(event: KeyboardEvent<HTMLDivElement>) {
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  const times = Array.from(event.currentTarget.querySelectorAll('button'));
+  const times = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button'));
   const current = times.findIndex((button) => button === event.target);
   if (current < 0) return;
   const last = times.length - 1;
@@ -80,6 +81,9 @@ export function Workspace({
 }) {
   const total = days.reduce((count, day) => count + day.slots.length, 0);
   const [focused, setFocused] = useState<Record<string, string>>({});
+  const hosts = new Set(days.flatMap((day) => day.slots.map((slot) => slot.host_id)));
+  const [visibleDay, showDay] = useState(0);
+  const hostName = (id: Slot['host_id']) => (id ? (account.users[id]?.name ?? id) : 'No host');
   return (
     <div className={styles.workspace}>
       <div className={styles.summary} data-testid="calendar-summary">
@@ -111,6 +115,12 @@ export function Workspace({
           ]}
         />
       </div>
+      {hosts.size === 1 && (
+        <div className={styles.host}>
+          <Avatar name={hostName([...hosts][0]!)} />
+          {hostName([...hosts][0]!)}
+        </div>
+      )}
       {total === 0 && (
         <p className={styles.empty} data-testid="calendar-no-slots">
           Nothing is bookable in the next {days.length} days. The working hours, the duration, the
@@ -122,108 +132,131 @@ export function Workspace({
           Tab between days. Use the up and down arrows to browse times, then press Enter to choose.
         </p>
       )}
+      <div className={styles.dayPicker} aria-label="Choose a day" role="group">
+        {days.map((day, i) => (
+          <button
+            type="button"
+            key={day.date}
+            aria-pressed={visibleDay === i}
+            onClick={() => showDay(i)}
+          >
+            {dayName(day.weekday).slice(0, 2)}
+            <b>{dayLabel(day.date).split(' ')[1]}</b>
+          </button>
+        ))}
+      </div>
       <div className={styles.weekScroll} role="region" aria-label="Seven-day schedule" tabIndex={0}>
         <ol className={styles.week} data-testid="calendar-week">
-          {days.map((day) => {
-            const target = day.slots.findIndex((item) => item.starts_at === focused[day.date]);
+          {days.map((day, dayIndex) => {
+            const entries = [
+              ...day.slots.map((slot) => ({ at: slot.starts_at, slot })),
+              ...day.appointments.map((appointment) => ({
+                at: appointment.starts_at,
+                appointment,
+              })),
+            ].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+            const target = entries.findIndex(
+              (item) => ('slot' in item ? item.at : item.appointment.id) === focused[day.date],
+            );
+            const afternoon = (at: string) => clockTime(at, zone).endsWith('PM');
             return (
-              <li className={styles.day} key={day.date}>
+              <li data-current={visibleDay === dayIndex} className={styles.day} key={day.date}>
                 <h3 className={styles.dayHead}>
-                  <span className={styles.dayName}>{dayName(day.weekday)}</span>
+                  <span className={styles.dayName}>
+                    <span aria-hidden="true" data-day={dayName(day.weekday).slice(0, 3)} />
+                    <VisuallyHidden>{dayName(day.weekday)}</VisuallyHidden>
+                  </span>
                   <span className={styles.dayDate}>{dayLabel(day.date)}</span>
                 </h3>
-                {day.appointments.length > 0 && (
-                  <ul className={styles.booked} data-testid={`booked-${day.date}`}>
-                    {day.appointments.map((appointment) => (
-                      <li key={appointment.id}>
-                        <button
-                          type="button"
-                          className={styles.bookedRow}
-                          aria-pressed={selectedAppointment === appointment.id}
-                          onClick={() => onSelectAppointment(appointment.id)}
-                          data-testid={`appointment-${appointment.id}`}
-                        >
-                          <span className={styles.bookedTime}>
-                            {clockTime(appointment.starts_at, zone)}
-                          </span>
-                          <span className={styles.bookedWho}>
-                            {account.contacts[appointment.contact_id]?.first_name ??
-                              appointment.contact_id}
-                          </span>
-                          <span className={styles.bookedStatus}>
-                            <StatusPill
-                              label={
-                                APPOINTMENT_STATUS_LABELS[appointment.status] ?? appointment.status
-                              }
-                              tone={tone(appointment.status)}
-                            />
-                          </span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {day.slots.length === 0 ? (
-                  <p className={styles.dayEmpty}>No openings</p>
-                ) : (
-                  <div
-                    className={styles.slots}
-                    role="toolbar"
-                    aria-orientation="vertical"
-                    aria-label={`Available times for ${dayName(day.weekday)} ${dayLabel(day.date)}`}
-                    onKeyDown={moveTime}
-                  >
-                    {day.slots.map((slot, index) => {
-                      const picked = chosen?.starts_at === slot.starts_at;
+                <div
+                  className={styles.slots}
+                  role={entries.length ? 'toolbar' : 'group'}
+                  aria-orientation={entries.length ? 'vertical' : undefined}
+                  aria-label={`Schedule for ${dayName(day.weekday)} ${dayLabel(day.date)}`}
+                  onKeyDown={moveTime}
+                >
+                  {entries.map((entry, i) => {
+                    const first = !i || afternoon(entries[i - 1]!.at) !== afternoon(entry.at);
+                    const heading = first ? (
+                      <span className={styles.period}>
+                        {afternoon(entry.at) ? 'Afternoon' : 'Morning'}
+                      </span>
+                    ) : null;
+                    if ('appointment' in entry) {
+                      const { appointment } = entry;
                       return (
-                        <div key={slot.starts_at}>
-                          <Button
-                            tabIndex={index === Math.max(0, target) ? 0 : -1}
+                        <div key={appointment.id}>
+                          {heading}
+                          <button
+                            type="button"
+                            className={styles.bookedRow}
+                            tabIndex={i === Math.max(0, target) ? 0 : -1}
                             onFocus={() =>
-                              setFocused((previous) => ({
-                                ...previous,
-                                [day.date]: slot.starts_at,
-                              }))
+                              setFocused((prev) => ({ ...prev, [day.date]: appointment.id }))
                             }
-                            variant={picked ? 'primary' : 'secondary'}
-                            className={styles.slot}
-                            aria-pressed={picked}
-                            onClick={() => onChoose(slot)}
-                            data-testid={`slot-${slot.starts_at}`}
+                            aria-pressed={selectedAppointment === appointment.id}
+                            onClick={() => onSelectAppointment(appointment.id)}
+                            data-testid={`appointment-${appointment.id}`}
                           >
-                            <span className={styles.slotContent}>
-                              <span className={styles.slotTime}>
-                                {clockTime(slot.starts_at, zone)}
-                              </span>
-                              <span
-                                className={styles.slotHost}
-                                title={
-                                  slot.host_id
-                                    ? (account.users[slot.host_id]?.name ?? slot.host_id)
-                                    : 'No host'
-                                }
-                              >
-                                {slot.host_id
-                                  ? (account.users[slot.host_id]?.name ?? slot.host_id)
-                                  : 'No host'}
-                              </span>
+                            <span className={styles.bookedTime}>
+                              {clockTime(appointment.starts_at, zone)}
                             </span>
-                            {slot.seats_remaining !== undefined && (
-                              <span className={styles.slotDetail}>
-                                {slot.seats_remaining} seats left
-                              </span>
-                            )}
-                            {slot.resource_id && (
-                              <span className={styles.slotDetail}>
-                                {account.resources?.[slot.resource_id]?.name}
-                              </span>
-                            )}
-                          </Button>
+                            <span className={styles.bookedWho}>
+                              {account.contacts[appointment.contact_id]?.first_name ??
+                                appointment.contact_id}
+                            </span>
+                            <span
+                              className={styles.bookedStatus}
+                              data-tone-status={tone(appointment.status)}
+                            >
+                              {APPOINTMENT_STATUS_LABELS[appointment.status] ?? appointment.status}
+                            </span>
+                          </button>
                         </div>
                       );
-                    })}
-                  </div>
-                )}
+                    }
+                    const { slot } = entry;
+                    const picked = chosen?.starts_at === slot.starts_at;
+                    return (
+                      <div key={slot.starts_at}>
+                        {heading}
+                        <Button
+                          tabIndex={i === Math.max(0, target) ? 0 : -1}
+                          onFocus={() =>
+                            setFocused((previous) => ({
+                              ...previous,
+                              [day.date]: slot.starts_at,
+                            }))
+                          }
+                          variant={picked ? 'primary' : 'secondary'}
+                          className={styles.slot}
+                          aria-pressed={picked}
+                          onClick={() => onChoose(slot)}
+                          data-testid={`slot-${slot.starts_at}`}
+                        >
+                          <span className={styles.slotContent}>
+                            <span className={styles.slotTime}>
+                              {clockTime(slot.starts_at, zone)}
+                            </span>
+                            {hosts.size > 1 && <Avatar name={hostName(slot.host_id)} />}
+                            <VisuallyHidden>{hostName(slot.host_id)}</VisuallyHidden>
+                          </span>
+                          {slot.seats_remaining !== undefined && (
+                            <span className={styles.slotDetail}>
+                              {slot.seats_remaining} seats left
+                            </span>
+                          )}
+                          {slot.resource_id && (
+                            <span className={styles.slotDetail}>
+                              {account.resources?.[slot.resource_id]?.name}
+                            </span>
+                          )}
+                        </Button>
+                      </div>
+                    );
+                  })}
+                </div>
+                {!day.slots.length && <p className={styles.dayEmpty}>No openings</p>}
               </li>
             );
           })}
@@ -234,8 +267,8 @@ export function Workspace({
           {clockTime(chosen.starts_at, zone)} to {clockTime(chosen.ends_at, zone)},{' '}
           {duration(chosen.duration_minutes)}
           {chosen.host_id
-            ? ` with ${account.users[chosen.host_id]?.name ?? chosen.host_id} — ${HOST_REASONS[chosen.host_reason]}`
-            : ' — this calendar has no host'}
+            ? ` with ${account.users[chosen.host_id]?.name ?? chosen.host_id}, ${HOST_REASONS[chosen.host_reason]}`
+            : ', no host'}
           {chosen.eligible_staff_ids.length > 1
             ? `. ${chosen.eligible_staff_ids.length} of the team could take it.`
             : ''}

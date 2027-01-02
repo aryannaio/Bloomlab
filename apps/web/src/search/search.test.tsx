@@ -95,18 +95,27 @@ describe('INF-017 / CNT-010 one private local search', () => {
     expect(screen.getByLabelText('Location')).toHaveTextContent('/search#q=no-matches-canary');
     fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
     expect(screen.getByRole('searchbox')).toHaveValue('');
-    fireEvent.change(screen.getByLabelText('Look in'), { target: { value: 'glossary' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Glossary' }));
+    expect(screen.getByRole('button', { name: 'Glossary' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     await waitFor(() =>
       expect(screen.getByText(`${content.glossary.length} results`)).toBeInTheDocument(),
     );
     expect(fetch).not.toHaveBeenCalled();
+  });
+  it('formats punctuation in results before opening a definition', async () => {
+    mount('/search#q=booking');
+    await screen.findByText(/An account-wide setting referenced as a merge field/);
+    expect(document.body.textContent).not.toContain('\u2014');
   });
   it('opens the actual glossary definition and related skills/features, preserving the query and focus', async () => {
     const term = content.glossary.find((g) => g.related_skills.length && g.ghl_features.length)!;
     mount(`/search#q=${encodeURIComponent(term.term)}`);
     fireEvent.click(screen.getByRole('link', { name: term.term }));
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(term.term);
-    expect(screen.getByText(term.definition)).toBeInTheDocument();
+    expect(screen.getByText(term.definition.replaceAll(' — ', ', '))).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
     expect(
       screen

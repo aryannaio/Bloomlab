@@ -1,4 +1,4 @@
-import { PricingScopeItem, formatCurrency } from '@bloomlab/design-system';
+import { PricingScopeItem, formatCurrency, Input } from '@bloomlab/design-system';
 import type { Exercise } from '@bloomlab/content-schema';
 
 import {
@@ -114,7 +114,8 @@ export function DealDesk({
               {!item.locked && (
                 <label className={styles.field}>
                   <span className={styles.fieldLabel}>Your quoted portion: {item.name}</span>
-                  <input
+                  <Input
+                    standalone
                     className={styles.input}
                     type="number"
                     min={0}
@@ -145,7 +146,8 @@ export function DealDesk({
         )}
         <label className={styles.field}>
           <span className={styles.fieldLabel}>Rounds of revisions included</span>
-          <input
+          <Input
+            standalone
             className={styles.input}
             type="number"
             min={0}
@@ -172,7 +174,8 @@ export function DealDesk({
         <div className={styles.dealFields}>
           <label className={styles.field}>
             <span className={styles.fieldLabel}>Project fee</span>
-            <input
+            <Input
+              standalone
               className={styles.input}
               type="number"
               min={0}
@@ -186,7 +189,8 @@ export function DealDesk({
           </label>
           <label className={styles.field}>
             <span className={styles.fieldLabel}>Rush fee</span>
-            <input
+            <Input
+              standalone
               className={styles.input}
               type="number"
               min={0}
@@ -253,7 +257,8 @@ export function DealDesk({
           <span className={styles.fieldLabel}>
             {pricing.deposit?.kind === 'amount' ? 'Deposit amount' : 'Deposit percentage'}
           </span>
-          <input
+          <Input
+            standalone
             className={styles.input}
             type="number"
             min={0}
@@ -294,7 +299,8 @@ export function DealDesk({
         </h3>
         <label className={styles.field}>
           <span className={styles.fieldLabel}>Delivery, in working days</span>
-          <input
+          <Input
+            standalone
             className={styles.input}
             type="number"
             min={1}
@@ -325,7 +331,8 @@ export function DealDesk({
         </h3>
         <label className={styles.field}>
           <span className={styles.fieldLabel}>Monthly fee</span>
-          <input
+          <Input
+            standalone
             className={styles.input}
             type="number"
             min={0}
@@ -361,7 +368,8 @@ export function DealDesk({
             <div key={index} className={styles.exclusion}>
               <label className={styles.field}>
                 <span className={styles.fieldLabel}>Not included {index + 1}</span>
-                <input
+                <Input
+                  standalone
                   className={styles.input}
                   type="text"
                   value={line}

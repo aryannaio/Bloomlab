@@ -188,6 +188,7 @@
 }
 
 .funnelStage {
+  row-gap: 8px;
   display: grid;
   grid-template-columns: 5.5rem minmax(0, 1fr);
   grid-template-areas:
@@ -286,7 +287,7 @@
 
 .pathNode {
   display: grid;
-  gap: 2px;
+  gap: 8px;
   padding: var(--bl-space-3) var(--bl-space-4);
   border: 1px solid var(--bl-color-border-strong);
   border-radius: var(--bl-radius-md);
@@ -430,6 +431,7 @@
 }
 
 .slider input {
+  font-size: 16px;
   width: 100%;
   min-height: 44px;
   margin: 0;
@@ -453,7 +455,7 @@
 
 .resultLine {
   display: grid;
-  gap: 2px;
+  gap: 8px;
   margin: 0;
 }
 
@@ -528,4 +530,15 @@
   list-style: none;
   border-radius: var(--bl-radius-md);
   background: var(--bl-color-surface);
+}
+.practice[data-palette] {
+  border-left: 4px solid var(--bl-area-ink);
+  background: var(--bl-area-soft);
+  padding: 20px;
+  border-radius: 16px;
+  display: grid;
+  gap: 12px;
+}
+.practice[data-palette] > * {
+  margin: 0;
 }

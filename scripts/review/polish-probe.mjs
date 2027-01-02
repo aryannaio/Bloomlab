@@ -83,10 +83,10 @@ try {
         const requestedEyebrow = e => e.matches('[data-testid="campaign-eyebrow"]') && e.parentElement.querySelector('#continue-title') && getComputedStyle(e).fontSize === '11.5px' && getComputedStyle(e).fontWeight === '600' && getComputedStyle(e).color === 'rgb(62, 57, 84)';
         const eyebrows = [...document.querySelectorAll('main *')].filter(e => visible(e) && [...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()) && getComputedStyle(e).textTransform === 'uppercase' && parseFloat(getComputedStyle(e).fontSize) < 13 && !requestedEyebrow(e)).map(name);
         const territoryAlignment = [...document.querySelectorAll('main button[data-territory]')].map(e => {
-          const material=e.querySelector('[data-variant]'), progress=e.querySelector('[class*="progress"]'), inner=progress?.parentElement;
+          const material=e.querySelector('[role="progressbar"]'), progress=e.querySelector('small'), inner=e;
           if (!material || !progress || !inner) return { territory:e.dataset.territory, passed:false };
           const card=e.getBoundingClientRect(), surface=material.getBoundingClientRect(), footer=progress.getBoundingClientRect();
-          return { territory:e.dataset.territory, passed:Math.abs(card.height-surface.height)<1 && Math.abs(card.y-surface.y)<1 && Math.abs(card.bottom-footer.bottom-parseFloat(getComputedStyle(inner).paddingBottom))<1 };
+          return { territory:e.dataset.territory, passed:surface.width>0 && surface.left>=card.left && surface.right<=card.right && surface.top>=card.top && surface.bottom<=footer.top && footer.left>=card.left && footer.right<=card.right && Math.abs(card.bottom-footer.bottom-parseFloat(getComputedStyle(inner).paddingBottom)-parseFloat(getComputedStyle(inner).borderBottomWidth))<1 };
         });
         const factSeparators = [...document.querySelectorAll('main *')].filter(e => visible(e) && !e.matches('script,style,option')).flatMap(e=>[...e.childNodes].filter(n=>n.nodeType===3&&/[·•]|\\s\\|\\s/.test(n.textContent)).map(n=>n.textContent.trim().slice(0,150)));
         const headings = [...document.querySelectorAll('main h1, main h2, main h3')].filter(visible);

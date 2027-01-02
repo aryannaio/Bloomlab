@@ -1,3 +1,18 @@
+import { ResetAction } from '../simulator/ResetAction';
+import {
+  IconClients,
+  IconFunnel,
+  IconCalendar,
+  IconCheck,
+  IconReceipt,
+  IconRecords,
+  IconReport,
+  IconChat,
+  IconClock,
+  IconGlobe,
+  StageBadge,
+  EmptyState,
+} from '@bloomlab/design-system';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 
@@ -9,6 +24,8 @@ import {
   StatusPill,
   Surface,
   cx,
+  PageHeader,
+  Select,
 } from '@bloomlab/design-system';
 import {
   buildReport,
@@ -24,17 +41,7 @@ import { content } from '../content/bundle';
 import { EvidenceDrawer } from './EvidenceDrawer';
 import { useReportingRun } from './useReportingRun';
 import { pendingCount } from './window';
-import {
-  NOT_ENOUGH,
-  basisWords,
-  count,
-  duration,
-  lossWords,
-  money,
-  percent,
-  reading,
-  workings,
-} from './words';
+import { basisWords, count, duration, lossWords, money, percent, reading, workings } from './words';
 import styles from './reporting.module.css';
 
 /**
@@ -72,9 +79,7 @@ export default function ReportingLab() {
   if (loading || !run || !scenario || !report || !state) {
     return (
       <Stack as="section" gap={3} className={styles.screen} aria-labelledby="reporting-title">
-        <h1 id="reporting-title" className={styles.title}>
-          Reporting
-        </h1>
+        <PageHeader id="reporting-title">Reporting</PageHeader>
         <p className={styles.muted}>{problem ?? 'Opening the account…'}</p>
       </Stack>
     );
@@ -85,17 +90,29 @@ export default function ReportingLab() {
   return (
     <Stack as="article" gap={6} className={styles.screen} aria-labelledby="reporting-title">
       <header className={styles.header}>
-        <h1 id="reporting-title" className={styles.title}>
+        <PageHeader
+          actions={
+            <ResetAction
+              lab="reporting"
+              onReset={() => {
+                void reset();
+              }}
+            />
+          }
+          id="reporting-title"
+          intro={
+            <>
+              Follow visits through to sales for {state.account.account.name.replace(/ — .*/, '')}.
+            </>
+          }
+        >
           Reporting
-        </h1>
-        <p className={styles.lead}>
-          {scenario.title}. Every number here is worked out from what this run actually did, and
-          every one of them opens.
-        </p>
+        </PageHeader>
         {runs.length > 1 && (
           <label className={styles.runPicker}>
             <span className={styles.fieldLabel}>Account</span>
-            <select
+            <Select
+              standalone
               value={run.state.run_id}
               onChange={(event) => void switchRun(event.target.value)}
               data-testid="reporting-run"
@@ -105,7 +122,7 @@ export default function ReportingLab() {
                   {row.run_id}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         )}
       </header>
@@ -119,11 +136,10 @@ export default function ReportingLab() {
       {pending > 0 && (
         <Surface padding="md" tone="mist" className={styles.window} data-testid="reporting-window">
           <p className={styles.windowTitle}>
-            {report.empty ? 'Nothing has happened yet.' : 'There is more history to run.'}
+            {report.empty ? 'Ready to test' : 'Continue the simulation'}
           </p>
           <p className={styles.muted}>
-            {pending} {pending === 1 ? 'thing is' : 'things are'} still queued for this account.
-            Running the window moves the clock through them, the same way the Time Machine does.
+            {pending} {pending === 1 ? 'event' : 'events'} left in this simulation.
           </p>
           <Button
             variant="primary"
@@ -131,18 +147,20 @@ export default function ReportingLab() {
             onClick={() => void advance()}
             data-testid="run-window"
           >
-            Run the window
+            Run 3 weeks of traffic
           </Button>
         </Surface>
       )}
 
       {report.empty ? (
         <Surface padding="lg" className={styles.emptyState} data-testid="reporting-empty">
-          <p className={styles.windowTitle}>Nothing to report on.</p>
-          <p className={styles.muted}>
-            No visits, no leads, no bookings and no money. There are no rates here because there is
-            nothing to divide — a report on an empty account is empty, not zero.
-          </p>
+          <EmptyState>
+            <p className={styles.windowTitle}>Nothing to report on.</p>
+            <p className={styles.muted}>
+              Until there are visits, there’s nothing to divide sales by. Run the simulation to see
+              conversion rates.
+            </p>
+          </EmptyState>
         </Surface>
       ) : (
         <>
@@ -176,19 +194,6 @@ export default function ReportingLab() {
         </>
       )}
 
-      <section aria-labelledby="reset-title" className={styles.resetArea}>
-        <h2 id="reset-title" className={styles.panelHeading}>
-          Start again
-        </h2>
-        <p className={styles.muted}>
-          Everything this run has done goes back to where the scenario starts, and the report goes
-          back with it. It is derived, so there is nothing else to clear.
-        </p>
-        <Button variant="secondary" onClick={() => void reset()} data-testid="reporting-reset">
-          Reset account
-        </Button>
-      </section>
-
       <EvidenceDrawer
         state={state}
         metric={openMetric ? report.metrics[openMetric] : null}
@@ -220,61 +225,90 @@ function StageChain({
       <h2 id="chain-title" className={styles.panelHeading}>
         Visitor to sale
       </h2>
-      <div className={styles.tableWrap}>
-        <table className={styles.table}>
-          <caption className={styles.caption}>
-            Each stage over the one before it. Counts are people and bookings, never estimates.
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Stage</th>
-              <th scope="col">Reached</th>
-              <th scope="col">Of the stage before</th>
-              <th scope="col">Lost here</th>
-            </tr>
-          </thead>
-          <tbody>
-            {report.stages.map((row) => (
-              <tr
-                key={row.id}
-                className={cx(styles.row, selected === row.id && styles.rowSelected)}
-              >
-                <th scope="row">
-                  <button
-                    type="button"
-                    className={styles.rowButton}
-                    aria-pressed={selected === row.id}
-                    onClick={() => onSelect(row.id)}
-                    data-testid={`stage-${row.id}`}
-                  >
-                    {row.label}
-                  </button>
-                </th>
-                <td className={styles.numeric}>{row.count}</td>
-                <td className={styles.numeric}>
-                  {row.rate === null ? (
-                    <span className={styles.muted}>—</span>
-                  ) : (
-                    <>
-                      {percent(row.rate, { precise: true })}
-                      <span className={styles.workings}>
-                        {row.count} of {row.from}
-                      </span>
-                    </>
-                  )}
-                </td>
-                <td className={styles.numeric}>
-                  {row.lost === null ? <span className={styles.muted}>—</span> : row.lost}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className={styles.funnel}>
+        {report.stages.map((row, i) => (
+          <div key={row.id}>
+            {row.lost !== null && (
+              <div className={styles.loss} data-largest={biggest === row && row.lost > 0}>
+                ↓ {row.lost} lost{' '}
+                {row.rate !== null && ' · ' + percent(row.rate, { precise: true }) + ' continued'}
+              </div>
+            )}
+            <button
+              type="button"
+              data-funnel={row.id}
+              aria-pressed={selected === row.id}
+              onClick={() => onSelect(row.id)}
+              style={{ width: 100 - i * 11 + '%' }}
+            >
+              <span>{row.label}</span>
+              <strong>{row.count}</strong>
+            </button>
+          </div>
+        ))}
       </div>
-      {biggest && biggest.lost !== null && (
+
+      {biggest && biggest.lost !== null && biggest.lost > 0 && (
         <p className={styles.observation} data-testid="largest-loss">
-          Largest single loss: {biggest.lost} between {beforeOf(report, biggest)} and{' '}
-          {biggest.label.toLowerCase()}. That is an observation about this window, not a verdict
+          Largest single loss: {biggest.lost} between {beforeOf(report, biggest)}
+          <details>
+            <summary>Show as table</summary>
+            <div className={styles.tableWrap}>
+              <table className={`${styles.table} ${styles.responsive}`}>
+                <caption className={styles.caption}>
+                  Each stage over the one before it. Counts are people and bookings, never
+                  estimates.
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Stage</th>
+                    <th scope="col">Reached</th>
+                    <th scope="col">Of the stage before</th>
+                    <th scope="col">Lost here</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {report.stages.map((row) => (
+                    <tr
+                      key={row.id}
+                      className={cx(styles.row, selected === row.id && styles.rowSelected)}
+                    >
+                      <th scope="row">
+                        <button
+                          type="button"
+                          className={styles.rowButton}
+                          aria-pressed={selected === row.id}
+                          onClick={() => onSelect(row.id)}
+                          data-testid={`stage-${row.id}`}
+                        >
+                          <StageBadge stage={row.label} />
+                        </button>
+                      </th>
+                      <td data-column="Reached" className={styles.numeric}>
+                        {row.count}
+                      </td>
+                      <td data-column="Conversion" className={styles.numeric}>
+                        {row.rate === null ? (
+                          <span className={styles.muted}>N/A</span>
+                        ) : (
+                          <>
+                            {percent(row.rate, { precise: true })}
+                            <span className={styles.workings}>
+                              {row.count} of {row.from}
+                            </span>
+                          </>
+                        )}
+                      </td>
+                      <td data-column="Lost" className={styles.numeric}>
+                        {row.lost === null ? <span className={styles.muted}>N/A</span> : row.lost}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>{' '}
+          and {biggest.label.toLowerCase()}. That is an observation about this window, not a verdict
           about the business.
         </p>
       )}
@@ -317,6 +351,18 @@ function MetricTable({
   );
 }
 
+const metricIcons = {
+  leads: IconClients,
+  conversion: IconFunnel,
+  booking_rate: IconCalendar,
+  show_rate: IconCheck,
+  close_rate: IconReport,
+  revenue: IconReceipt,
+  pipeline_value: IconRecords,
+  source_performance: IconGlobe,
+  response_rate: IconChat,
+  time_to_contact: IconClock,
+};
 function MetricRow({
   metric,
   open,
@@ -326,12 +372,15 @@ function MetricRow({
   open: boolean;
   onInspect: () => void;
 }) {
-  const [showCalculation, setShowCalculation] = useState(false);
+  const MetricIcon = metricIcons[metric.id];
   const detail = workings(metric);
   return (
     <li className={styles.metric} data-testid={`metric-${metric.id}`}>
       <div className={styles.metricHead}>
-        <span className={styles.metricLabel}>{metric.label}</span>
+        <span className={styles.metricLabel}>
+          <MetricIcon size={18} />
+          {metric.label}
+        </span>
         <span
           className={cx(styles.metricValue, metric.status === 'no_data' && styles.metricAbsent)}
           data-testid={`metric-value-${metric.id}`}
@@ -339,39 +388,19 @@ function MetricRow({
           {reading(metric)}
         </span>
       </div>
-      {detail && <p className={styles.workingsLine}>{detail}</p>}
-      <p className={styles.metricBasis}>{basisWords(metric)}</p>
-      <div className={styles.metricActions}>
-        <button
-          type="button"
-          className={styles.disclosure}
-          aria-expanded={showCalculation}
-          onClick={() => setShowCalculation((current) => !current)}
-          data-testid={`calculation-${metric.id}`}
-        >
-          Show calculation
-        </button>
-        <button
-          type="button"
-          className={styles.disclosure}
-          aria-expanded={open}
-          onClick={onInspect}
-          data-testid={`evidence-${metric.id}`}
-        >
-          Open the evidence
-        </button>
-      </div>
-      {showCalculation && (
-        <div className={styles.calculation} data-testid={`calculation-body-${metric.id}`}>
-          <p>{metric.definition}</p>
-          {metric.denominator_note && <p className={styles.muted}>{metric.denominator_note}</p>}
-          {metric.status === 'no_data' && (
-            <p className={styles.muted}>
-              There is nothing to divide, so there is no number. {NOT_ENOUGH}.
-            </p>
-          )}
-        </div>
-      )}
+      <p className={styles.metricBasis}>
+        {metric.id === 'revenue' ? basisWords(metric) : detail || basisWords(metric)}
+      </p>
+      <button
+        type="button"
+        className={styles.disclosure}
+        aria-label={'Details for ' + metric.label}
+        aria-expanded={open}
+        onClick={onInspect}
+        data-testid={`calculation-${metric.id}`}
+      >
+        <span data-testid={`evidence-${metric.id}`}>Details →</span>
+      </button>
     </li>
   );
 }
@@ -389,13 +418,17 @@ function SourceTable({
 }) {
   if (report.sources.length === 0) return null;
   const chosen = report.sources.find((row) => row.source === selected) ?? null;
+  const peak = Math.max(
+    1,
+    ...report.sources.flatMap((r) => [r.visits, r.leads, r.booked, r.showed, r.sold]),
+  );
   return (
     <section aria-labelledby="sources-title" className={styles.panel}>
       <h2 id="sources-title" className={styles.panelHeading}>
         Where they came from
       </h2>
       <div className={styles.tableWrap}>
-        <table className={styles.table}>
+        <table className={`${styles.table} ${styles.responsive}`}>
           <caption className={styles.caption}>
             Every row carries its own sample size. A source with two visits is not a better source
             than one with twenty; it is a source with two visits.
@@ -425,15 +458,22 @@ function SourceTable({
                     onClick={() => onSelect(row.source)}
                     data-testid={`source-${row.source}`}
                   >
-                    {row.source}
+                    <IconGlobe size={16} /> {row.source}
                   </button>
                 </th>
-                <td className={styles.numeric}>{row.visits}</td>
-                <td className={styles.numeric}>{row.leads}</td>
-                <td className={styles.numeric}>{row.booked}</td>
-                <td className={styles.numeric}>{row.showed}</td>
-                <td className={styles.numeric}>{row.sold}</td>
-                <td className={styles.numeric}>{money(row.revenue)}</td>
+                {(['visits', 'leads', 'booked', 'showed', 'sold'] as const).map((key) => (
+                  <td data-column={key} key={key} className={styles.numeric}>
+                    <span
+                      className={styles.countBar}
+                      style={{ backgroundSize: Math.min(100, (row[key] * 100) / peak) + '% 100%' }}
+                    >
+                      {row[key]}
+                    </span>
+                  </td>
+                ))}
+                <td data-column="Revenue" className={styles.numeric}>
+                  {money(row.revenue)}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -450,7 +490,7 @@ function SourceDetail({ row }: { row: SourceRow }) {
       <p className={styles.detailTitle}>{row.source}</p>
       <p className={styles.muted}>
         {row.visits} {row.visits === 1 ? 'visit' : 'visits'} became {row.leads}{' '}
-        {row.leads === 1 ? 'lead' : 'leads'} — {percent(row.conversion, { precise: true })}.
+        {row.leads === 1 ? 'lead' : 'leads'}, {percent(row.conversion, { precise: true })}.
         {row.visits < 10 && ' On a sample this small, one more visit moves that a long way.'}
       </p>
       {row.contact_ids.length > 0 && (
@@ -469,6 +509,7 @@ function Speed({ report }: { report: Report }) {
       <h2 id="speed-title" className={styles.panelHeading}>
         How fast, and who was reached
       </h2>
+      <h3 className={styles.speed}>Speed</h3>
       <dl className={styles.definitions}>
         <div className={styles.definition}>
           <dt>Median time to first contact</dt>
@@ -500,6 +541,7 @@ function Speed({ report }: { report: Report }) {
             up. The median is the one that describes the usual case.
           </p>
         )}
+      <h3 className={styles.attendance}>Attendance</h3>
       <dl className={styles.definitions}>
         <div className={styles.definition}>
           <dt>Appointments booked</dt>
@@ -562,7 +604,7 @@ function Diagnosis({
             onClick={() => onSelect(stage === row.id ? null : row.id)}
             data-testid={`diagnose-${row.id}`}
           >
-            {row.label}
+            <StageBadge stage={row.label} />
           </button>
         ))}
       </div>

@@ -43,20 +43,19 @@ describe('the Playground exposes every unlocked feature without an exercise (SIM
       expect.stringContaining('/workflow?scenario='),
     );
 
-    fireEvent.change(screen.getByLabelText('Scenario'), {
-      target: { value: 'SC-glowhaus-no-show' },
-    });
+    const scenarioChoice = screen
+      .getByLabelText('Scenario')
+      .querySelector('[data-scenario="SC-glowhaus-no-show"]')!;
+    fireEvent.click(scenarioChoice);
+    expect(scenarioChoice).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByTestId('open-run'));
     const list = await screen.findByRole('list', { name: 'Unlocked features' }, { timeout: 8000 });
     await waitFor(() => expect(within(list).getByText('Send SMS')).toBeInTheDocument());
     const sms = list.querySelector('[data-feature="GHL-WF-SEND-SMS"]') as HTMLElement;
     expect(within(sms).getByText('Simulated')).toBeInTheDocument();
     const encounter = within(sms).getByText(/Met in/);
-    expect(encounter).toHaveAttribute('title', encounter.textContent);
-    const scenarioChoice = screen.getByLabelText('Scenario') as HTMLSelectElement;
-    expect(scenarioChoice).toHaveAttribute(
-      'title',
-      scenarioChoice.selectedOptions.item(0)?.textContent,
+    expect(encounter.getAttribute('title')).toContain(
+      encounter.textContent?.replace('Met in ', ''),
     );
     expect(screen.getByLabelText('Feature columns')).toHaveTextContent(
       'FeatureAreaModeWhere you met it',

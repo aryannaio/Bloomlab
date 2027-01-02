@@ -136,6 +136,18 @@ describe('the Workflow Lab opens on the real account (WFL-001)', () => {
     expect(document.body.textContent).not.toMatch(GAMIFICATION);
   });
 
+  it('filters actions without changing the graph and switches to an empty run', async () => {
+    await openLab();
+    const search = screen.getByRole('searchbox', { name: 'Filter steps' });
+    const palette = screen.getByTestId('palette');
+    fireEvent.change(search, { target: { value: 'wait' } });
+    expect(within(palette).queryByText('Send SMS')).toBeNull();
+    expect(within(palette).getByText('Wait')).toBeVisible();
+    expect(node('n1')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('What happened'));
+    expect(screen.getByTestId('timeline')).toBeVisible();
+    expect(screen.getByTestId('test-panel')).not.toBeVisible();
+  });
   it('generates the palette from the registry and never makes a non-running feature look runnable', async () => {
     await openLab();
     const palette = screen.getByTestId('palette');

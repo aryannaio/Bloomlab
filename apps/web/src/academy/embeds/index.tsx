@@ -1,4 +1,16 @@
-import { ContentTitle, Meta, IconClock } from '@bloomlab/design-system';
+import { displayTime, eventTime } from '../../app/displayTime';
+import {
+  displayText,
+  ContentTitle,
+  Meta,
+  IconClock,
+  buttonClass,
+  IconMap,
+  IconSearch,
+  IconBolt,
+  IconChat,
+  IconBook,
+} from '@bloomlab/design-system';
 import { useId, useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router';
 
@@ -9,7 +21,6 @@ import {
   createRun,
   initialAccount,
   processEvent,
-  toZone,
   type SimulatorScenario,
 } from '@bloomlab/simulator-core';
 
@@ -93,12 +104,12 @@ export function Feature({ id }: { id: string }) {
         ]}
       />
       {feature.approximation_note && (
-        <p className={styles.featureText}>{feature.approximation_note}</p>
+        <p className={styles.featureText}>{feature.approximation_note.replaceAll(' — ', ', ')}</p>
       )}
       {feature.known_limitations.length > 0 && (
         <ul className={styles.featureList}>
           {feature.known_limitations.slice(0, 2).map((limitation) => (
-            <li key={limitation}>{limitation}</li>
+            <li key={limitation}>{limitation.replaceAll(' — ', ', ')}</li>
           ))}
         </ul>
       )}
@@ -126,13 +137,27 @@ export function Exercise({ id }: { id: string }) {
   const exercise = content.exercises.find((candidate) => candidate.id === id);
   const headingId = useId();
   if (!exercise) return null;
+  const Icon = /audit|fix|autopsy/i.test(exercise.type)
+    ? IconSearch
+    : /build|assembly|run/i.test(exercise.type)
+      ? IconBolt
+      : /say|explain|negotiate/i.test(exercise.type)
+        ? IconChat
+        : /decision|price/i.test(exercise.type)
+          ? IconMap
+          : IconBook;
   return (
-    <aside className={styles.practice} aria-labelledby={headingId} data-embed="exercise">
+    <aside
+      className={styles.practice}
+      data-palette={exercise.difficulty >= 4 ? 'rose' : exercise.difficulty >= 3 ? 'yellow' : 'sky'}
+      aria-labelledby={headingId}
+      data-embed="exercise"
+    >
       <Meta
         className={styles.embedLabel}
         items={[
-          { kind: 'chip', label: 'Practice' },
-          { kind: 'text', label: EXERCISE_LABELS[exercise.type as ExerciseType] },
+          { kind: 'chip', label: 'Difficulty ' + exercise.difficulty + ' of 5' },
+          { kind: 'text', icon: <Icon />, label: EXERCISE_LABELS[exercise.type as ExerciseType] },
           { kind: 'text', icon: <IconClock />, label: `${exercise.estimated_minutes} min` },
           { kind: 'badge', label: modeWord(exercise.mode) },
         ]}
@@ -141,13 +166,9 @@ export function Exercise({ id }: { id: string }) {
         <ContentTitle title={exercise.title} />
       </h3>
       <p className={styles.practiceText}>
-        Finishing this unit records that you read it. The exercise is where the capability gets
-        demonstrated.
-      </p>
-      <p className={styles.practiceText}>
         <Link
           to={`/exercise/${exercise.id}?skill=${exercise.skills[0] ?? ''}`}
-          className={styles.featureLink}
+          className={buttonClass('secondary')}
         >
           Open this exercise
         </Link>
@@ -190,12 +211,12 @@ export function Simulation({
   return (
     <aside className={styles.simulation} aria-labelledby={headingId} data-embed="simulation">
       <h3 id={headingId} className={styles.simulationTitle}>
-        {workflow ? `Run ${workflow.name}` : scenario.title}
+        {workflow ? `Run ${displayText(workflow.name)}` : displayText(scenario.title)}
         {contact ? ` for ${contact.first_name} ${contact.last_name}` : ''}
       </h3>
       <p className={styles.simulationText}>
-        This is the starting state the simulator actually loads, at{' '}
-        {toZone(scenario.simulation_time, scenario.timezone)} in {scenario.timezone}.
+        The simulation starts on {displayTime(scenario.simulation_time, scenario.timezone)} in{' '}
+        {scenario.timezone}.
         {compiled && (
           <>
             {' '}
@@ -203,7 +224,7 @@ export function Simulation({
             {compiled.tags.length > 0 ? compiled.tags.join(', ') : 'no tags'};{' '}
             {compiled.phone ? 'a phone number is on file' : 'there is no phone number on file'}
             {compiled.dnd ? ' and the contact is on do-not-disturb' : ''}
-            {starts ? `; the appointment starts ${starts.starts_at}` : ''}.
+            {starts ? `, appointment at ${eventTime(starts.starts_at)}` : ''}.
           </>
         )}
       </p>

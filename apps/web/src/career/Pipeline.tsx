@@ -1,3 +1,4 @@
+import { Avatar, stageColor, StageBadge, Button, Tabs } from '@bloomlab/design-system';
 import { useState } from 'react';
 import { stages, won, type Deal } from '@bloomlab/shared';
 import { command, money, nameOf, today, type Context } from './course';
@@ -87,7 +88,8 @@ function Opportunity({
     <div className={s.deal}>
       <div>
         <small>
-          {d.stage} · {owner}
+          <StageBadge stage={d.stage} /> · <Avatar name={owner} />
+          {owner}
         </small>
         <strong>{d.label}</strong>
         <p>{d.problem}</p>
@@ -109,9 +111,9 @@ function Opportunity({
       </div>
       <div className={s.end}>
         <b>{d.amount === null ? 'Unpriced' : money(d.amount)}</b>
-        <button aria-label={'Edit ' + d.label} onClick={edit}>
+        <Button aria-label={'Edit ' + d.label} onClick={edit}>
           Edit
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -138,13 +140,13 @@ function List({
   return (
     <>
       {view === 'Open' && <Summary rows={groups.Open} />}
-      <div className="cs-row" role="group" aria-label="Pipeline views">
+      <Tabs variant="segment" role="group" aria-label="Pipeline views">
         {views.map((v) => (
           <button key={v} aria-pressed={v === view} onClick={() => show(v)}>
             {v} · {v === 'Offer tests' ? tests.length : groups[v].length}
           </button>
         ))}
-      </div>
+      </Tabs>
       {view === 'Offer tests' ? (
         <Tests tests={tests} />
       ) : (
@@ -277,7 +279,7 @@ function Header({
           <small>Win clients · Philippine time</small>
           <h2>Client pipeline</h2>
         </div>
-        <div role="group" aria-label="Pipeline workspace" className="cs-row">
+        <Tabs variant="segment" role="group" aria-label="Pipeline workspace">
           {['My pipeline', 'Bloomwired'].map((label, i) => (
             <button
               key={label}
@@ -292,11 +294,11 @@ function Header({
               {label}
             </button>
           ))}
-        </div>
+        </Tabs>
         {!edit && (
-          <button className="cs-main" onClick={() => start()}>
+          <Button variant="primary" onClick={() => start()}>
             Add opportunity
-          </button>
+          </Button>
         )}
       </div>
       <p>
@@ -314,9 +316,9 @@ function Summary({ rows }: { rows: Row[] }) {
     <>
       <div className={s.flow} role="group" aria-label="Open opportunities by stage">
         {stages.slice(0, 5).map((stage) => (
-          <div key={stage}>
+          <div key={stage} data-palette={stageColor(stage)}>
             <b>{rows.filter((r) => r.deal.stage === stage).length}</b>
-            <span>{stage}</span>
+            <StageBadge stage={stage} />
           </div>
         ))}
       </div>

@@ -41,9 +41,7 @@
 
 .name {
   font-weight: var(--bl-font-weight-semibold);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .channels {
@@ -60,6 +58,8 @@
 
 .tags {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--bl-space-1);
   min-width: 0;
   overflow: hidden;
@@ -78,16 +78,14 @@
 
 .owner {
   color: var(--bl-color-text-soft);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .activity {
+  white-space: normal;
   color: var(--bl-color-text-soft);
   font-variant-numeric: tabular-nums;
   font-size: var(--bl-font-size-xs);
-  white-space: nowrap;
 }
 
 .mobileLabel {
@@ -95,9 +93,9 @@
 }
 
 /* Mobile recomposition: two-line row instead of five columns (spec §83). */
-@media (max-width: 767px) {
+@media (max-width: 1099px) {
   .row {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
       'name activity'
       'channels channels'
@@ -120,6 +118,7 @@
   .owner {
     grid-area: owner;
     display: flex;
+    flex-wrap: wrap;
     gap: var(--bl-space-1);
     align-items: baseline;
     text-align: right;
@@ -128,6 +127,7 @@
   .activity {
     grid-area: activity;
     display: flex;
+    flex-wrap: wrap;
     gap: var(--bl-space-1);
     align-items: baseline;
   }
@@ -143,4 +143,17 @@
   .mobileLabel::after {
     content: ':';
   }
+}
+
+.channels span:has(svg) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.channels svg {
+  color: var(--bl-area-strong);
+}
+.channels .missing svg {
+  color: var(--bl-color-text-soft);
 }

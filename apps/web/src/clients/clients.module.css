@@ -1,50 +1,22 @@
 .page {
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: clamp(20px, 4vw, 64px);
   overflow-wrap: anywhere;
 }
-.page h1 {
-  font-family: var(--bl-font-display);
-  font-size: clamp(30px, 4vw, 52px);
-  line-height: 1.1;
-  margin: 24px 0;
+.page
+  > :where(p, ul, ol, form, label, details, h2, h3, button, progress, div, section, a)
+  + :where(p, ul, ol, form, label, details, h2, h3, button, progress, div, section, a) {
+  margin-top: 16px;
 }
-.page p {
-  max-width: 72ch;
-  line-height: 1.65;
-}
-.page h2 {
-  margin: 20px 0 12px;
-  font-size: 24px;
-}
-.page h3 {
-  font-size: 18px;
+.page > :is(h1, h2, h3) + :is(p, a, div, ul, ol) {
+  margin-top: 8px;
 }
 .page a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
 }
 .page label {
   display: grid;
-  gap: 8px;
-  margin: 20px 0;
-}
-.page input,
-.page select,
-.page textarea {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 680px;
-  min-height: 44px;
-  padding: 12px;
-  font: inherit;
-  font-size: 16px;
-  color: inherit;
-  background: var(--bl-color-surface);
-  border: 1px solid var(--bl-color-border);
-  border-radius: 6px;
+  gap: 6px;
+  margin-block: 0;
 }
 .page :is(a, button, input, select, textarea, summary):focus-visible {
   outline: 2px solid var(--bl-color-lavender);
@@ -52,8 +24,8 @@
 }
 .section {
   border-top: 1px solid var(--bl-color-border);
-  padding: 24px 0;
-  margin-top: 28px;
+  padding-top: 20px;
+  margin-top: 32px;
 }
 .directory,
 .stages,
@@ -82,7 +54,7 @@
   padding: 14px 0;
 }
 .selection {
-  max-width: 680px;
+  min-width: 0;
 }
 .consequence {
   border-left: 3px solid var(--bl-color-lavender);
@@ -104,9 +76,6 @@
   .work {
     margin-left: 0;
   }
-  .page {
-    padding: 20px;
-  }
 }
 
 .certificate {
@@ -124,4 +93,175 @@
 .certificate li {
   padding: 8px 0;
   line-height: 1.6;
+}
+
+.directory,
+.work,
+.profile {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 285px), 1fr));
+  gap: 14px;
+  margin: 12px 0;
+}
+.directory > li,
+.work > li,
+.profile .section {
+  min-width: 0;
+  border: 1px solid var(--bl-color-border);
+  background: white;
+  border-radius: 16px;
+  padding: 18px;
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+.directory a {
+  color: inherit;
+  text-decoration: none;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 650;
+}
+.directory a:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.directory li:is(:hover, :focus-within) {
+  border-color: var(--bl-area-ink);
+}
+.directory small,
+.filters button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: var(--bl-area-soft);
+  color: var(--bl-area-ink);
+  font-size: 13px;
+  text-transform: capitalize;
+}
+.directory p {
+  font-size: 14px;
+  margin: 0;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.filters button {
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+.filters [aria-pressed='true'] {
+  background: var(--bl-area-ink);
+  color: white;
+}
+.profile {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.profile .section {
+  margin: 0 0 14px;
+}
+.profile ol {
+  list-style: none;
+  padding: 0 0 0 12px;
+  border-left: 2px solid var(--bl-area-strong);
+}
+.profile li {
+  padding: 6px;
+}
+.profile .directory > li {
+  padding: 14px;
+}
+.stages > li {
+  border: 0;
+  padding: 0 0 12px 18px;
+  border-left: 2px solid var(--bl-area-soft);
+}
+.stages summary {
+  font-size: 19px;
+  font-weight: 650;
+  list-style: none;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.stages b {
+  background: var(--bl-area-soft);
+  color: var(--bl-area-ink);
+  padding: 6px 13px;
+  border-radius: 50%;
+  margin-left: -36px;
+}
+.stages {
+  margin-left: 20px;
+}
+.stages p {
+  margin-block: 8px;
+}
+.work a {
+  justify-self: start;
+}
+.work h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.work p {
+  margin: 0;
+  font-size: 14px;
+}
+.work .selection {
+  display: grid;
+  gap: 8px;
+}
+.page .work label {
+  margin: 0;
+}
+@media (max-width: 850px) {
+  .profile {
+    grid-template-columns: 1fr;
+  }
+}
+.profile form {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.profile form label {
+  width: 100%;
+}
+.stages summary small {
+  font-size: 13px;
+  color: var(--bl-color-text-soft);
+}
+.work {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+.section > h2 {
+  margin-top: 0;
+}
+.section ul,
+.section ol {
+  margin-block: 8px;
+}
+.page .backLink {
+  margin-block: 12px;
+}
+.page .backLink + p {
+  margin: 0;
+}
+.directory [data-palette] {
+  flex: none;
+}
+
+@media (max-width: 767px), (any-pointer: coarse) {
+  .filters button {
+    min-height: 44px;
+    min-width: 44px;
+  }
 }

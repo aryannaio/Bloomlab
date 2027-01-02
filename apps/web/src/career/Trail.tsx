@@ -1,3 +1,4 @@
+import { Button } from '@bloomlab/design-system';
 import { Link } from 'react-router';
 import { content } from '../content/bundle';
 import { done, months, monthOf, weeks, type Course } from './course';
@@ -12,7 +13,10 @@ export function Trail({ course, go }: { course: Course; go: (day: number) => voi
       </p>
       <div className="cs-map-grid">
         {months.map((label, m) => (
-          <section key={label}>
+          <section
+            key={label}
+            data-palette={['lavender', 'sky', 'yellow', 'peach', 'pink', 'teal'][m]}
+          >
             <small>Month {m + 1}</small>
             <h3>{label}</h3>
             <div>
@@ -22,7 +26,7 @@ export function Trail({ course, go }: { course: Course; go: (day: number) => voi
                 const open = flags.indexOf(false);
                 const n = flags.filter(Boolean).length;
                 return (
-                  <button
+                  <Button
                     key={week.id}
                     title={week.name}
                     aria-label={'Week ' + (w + 1) + ' · ' + week.name + ', ' + n + ' of 5 complete'}
@@ -35,7 +39,7 @@ export function Trail({ course, go }: { course: Course; go: (day: number) => voi
                       ))}
                     </span>
                     <span>{n}/5</span>
-                  </button>
+                  </Button>
                 );
               })}
             </div>

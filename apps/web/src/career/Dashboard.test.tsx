@@ -172,8 +172,27 @@ it('opens the actual reporting week without moving the personal study cursor', (
   );
   fireEvent.click(screen.getByText('Log results'));
   expect(screen.getByLabelText('Training week')).toHaveValue('5');
+  fireEvent.click(screen.getByRole('button', { name: 'Today' }));
   fireEvent.click(screen.getByRole('button', { name: 'Day plan' }));
   expect(screen.getByLabelText('Study week')).toHaveValue('0');
   const assignment = within(screen.getByLabelText('Your assignment'));
   expect(assignment.getByRole('heading', { name: weeks[0]!.days[0]![0] })).toBeVisible();
+});
+
+it('shows the partner link only on the dashboard and keeps all four quote examples together', () => {
+  render(
+    <MemoryRouter>
+      <Board
+        course={{ ...course, members: course.members.slice(0, 1) }}
+        busy={false}
+        update={vi.fn()}
+      />
+    </MemoryRouter>,
+  );
+  expect(screen.getByRole('link', { name: /Partner sign-in/ })).toHaveAttribute('href', '/career');
+  const groups = within(screen.getByRole('group', { name: 'Career Studio areas' }));
+  fireEvent.click(groups.getByRole('button', { name: 'Clients' }));
+  expect(screen.queryByRole('link', { name: /Partner sign-in/ })).not.toBeInTheDocument();
+  expect(screen.getByRole('group', { name: 'Example project prices' }).children).toHaveLength(4);
+  expect(screen.getByRole('region', { name: 'Quote practice' })).toBeVisible();
 });

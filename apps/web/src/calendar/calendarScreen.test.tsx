@@ -110,21 +110,36 @@ describe('the Lab opens on the shared account', () => {
     expect(summary.textContent).not.toMatch(/[·•]| \| /);
     const days = within(screen.getByTestId('calendar-week')).getAllByRole('heading');
     expect(days.map((day) => day.textContent)).toEqual([
-      'Tuesday8 Sep',
-      'Wednesday9 Sep',
-      'Thursday10 Sep',
-      'Friday11 Sep',
-      'Saturday12 Sep',
-      'Sunday13 Sep',
-      'Monday14 Sep',
+      'TuesdaySep 8',
+      'WednesdaySep 9',
+      'ThursdaySep 10',
+      'FridaySep 11',
+      'SaturdaySep 12',
+      'SundaySep 13',
+      'MondaySep 14',
     ]);
     expect(screen.getByRole('button', { name: 'Reset account' })).toBeInTheDocument();
     expect(within(screen.getByTestId('calendar-save-state')).getByText('v1')).toBeInTheDocument();
+    expect(screen.getByTestId('slot-2026-09-10T13:00:00-05:00')).toHaveTextContent('1:00 PM');
     fireEvent.click(screen.getByTestId('slot-2026-09-10T13:00:00-05:00'));
     expect(screen.getByTestId('booking-what').textContent).not.toMatch(/[·•]| \| /);
     expect(screen.getByTestId('appointments').textContent).not.toMatch(/[·•]| \| /);
   });
 
+  it('shows appointments in time order and restores disabled hours', async () => {
+    await openLab();
+    const day = within(screen.getByTestId('calendar-week')).getAllByRole('toolbar')[0]!;
+    const times = within(day).getAllByRole('button');
+    expect(times[0]?.textContent).toContain('9:00 AM');
+    expect(times[4]).toHaveAttribute('data-testid', 'appointment-appt-nadia');
+    fireEvent.click(screen.getByTestId('group-availability'));
+    const monday = screen.getByRole('switch', { name: 'Monday' });
+    fireEvent.change(screen.getByTestId('window-start-0'), { target: { value: '08:00' } });
+    fireEvent.click(monday);
+    expect(monday).toHaveAttribute('aria-checked', 'false');
+    fireEvent.click(monday);
+    expect(screen.getByTestId('window-start-0')).toHaveValue('08:00');
+  });
   it('says nothing about points, stars or levels', async () => {
     await openLab();
     expect(document.body.textContent ?? '').not.toMatch(GAMIFICATION);

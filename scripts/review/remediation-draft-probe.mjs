@@ -71,7 +71,7 @@ for (const width of (process.env.REVIEW_WIDTHS ?? '1440,1024,768,390,320').split
       assert(
         await page.evaluate(`(() => {
           const add = [...document.querySelectorAll('[data-palette="GHL-WF-WAIT"] button')]
-            .find(button => button.textContent.trim() === 'Add');
+            .find(button => button.getAttribute('aria-label') === 'Add');
           if (!add) return false;
           add.click();
           return true;

@@ -1,3 +1,5 @@
+import { StatusPill } from './StatusPill';
+import { Avatar, Tag } from '../layout/Visuals';
 import type { ComponentPropsWithRef } from 'react';
 
 import { cx } from '../utils/cx';
@@ -36,15 +38,41 @@ export function ContactRow({
   const more = tags.length - shown.length;
   return (
     <button type={type} className={cx(styles.row, className)} aria-pressed={selected} {...rest}>
-      <span className={styles.name}>{name}</span>
+      <span className={styles.name}>
+        <Avatar name={name} />
+        {name}
+      </span>
       <span className={styles.channels}>
         <span className={styles.mobileLabel} data-contact-field-label>
           Reach
         </span>
         <span className={hasPhone ? undefined : styles.missing}>
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
+            <path d="M4 3h5l2 5-3 3q1 3 5 5l3-3 5 2v5q-1 3-8-1Q5 15 3 6Z" />
+          </svg>
           {hasPhone ? 'Phone' : 'No phone'}
         </span>
         <span className={hasEmail ? undefined : styles.missing}>
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
+            <rect x="2" y="4" width="20" height="16" rx="3" />
+            <path d="m2 6 10 7 10-7" />
+          </svg>
           {hasEmail ? 'Email' : 'No email'}
         </span>
       </span>
@@ -56,9 +84,7 @@ export function ContactRow({
           Tags
         </span>
         {shown.map((tag) => (
-          <span key={tag} className={styles.tag} title={tag}>
-            {tag}
-          </span>
+          <Tag name={tag} key={tag} />
         ))}
         {more > 0 && <span className={cx(styles.tag, styles.more)}>+{more}</span>}
       </span>
@@ -66,13 +92,20 @@ export function ContactRow({
         <span className={styles.mobileLabel} data-contact-field-label>
           Owner
         </span>
-        {owner ?? 'Unassigned'}
+        <span>
+          {owner && <Avatar name={owner} />}
+          {owner ?? 'Unassigned'}
+        </span>
       </span>
       <span className={styles.activity}>
         <span className={styles.mobileLabel} data-contact-field-label>
           {activityLabel}
         </span>
-        {lastActivity ?? '—'}
+        {lastActivity === 'Do not disturb' ? (
+          <StatusPill label={lastActivity} tone="warning" />
+        ) : (
+          (lastActivity ?? (activityLabel === 'Status' ? 'Available' : 'None'))
+        )}
       </span>
     </button>
   );

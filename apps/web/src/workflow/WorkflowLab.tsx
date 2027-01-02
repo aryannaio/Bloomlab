@@ -1,3 +1,6 @@
+import { displayTime as savedAt } from '../app/displayTime';
+import { ResetAction } from '../simulator/ResetAction';
+import { IconPlus, IconClock, IconBolt, IconPlay } from '@bloomlab/design-system';
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'react-router';
 
@@ -5,12 +8,13 @@ import {
   Button,
   Field,
   Meta,
-  Popover,
   Select,
   Sheet,
   Stack,
   Surface,
   ToolPanel,
+  PageHeader,
+  Tabs,
 } from '@bloomlab/design-system';
 import { validateWorkflowGraph, type Workflow } from '@bloomlab/simulator-core';
 
@@ -33,7 +37,8 @@ import {
   type DraftHistory,
 } from './draft';
 import * as graph from './graphEdit';
-import { actions, type PaletteEntry } from './palette';
+import { StepPalette } from './StepPalette';
+import type { PaletteEntry } from './palette';
 import { useWorkflowRun, DEFAULT_WORKFLOW_SCENARIO_ID, scenarioFor } from './useWorkflowRun';
 import { simulatorTime } from './words';
 import styles from './workflow.module.css';
@@ -59,19 +64,6 @@ function subscribeNarrow(onChange: () => void) {
   return () => query.removeEventListener('change', onChange);
 }
 const isNarrow = () => typeof window.matchMedia === 'function' && window.matchMedia(NARROW).matches;
-
-const savedAt = (iso: string): string => {
-  try {
-    return new Intl.DateTimeFormat('en-GB', {
-      day: 'numeric',
-      month: 'short',
-      hour: 'numeric',
-      minute: '2-digit',
-    }).format(new Date(iso));
-  } catch {
-    return iso;
-  }
-};
 
 type LowerTab = 'test' | 'timeline' | 'history';
 
@@ -129,7 +121,6 @@ export default function WorkflowLab() {
     settled: boolean;
   }>({ index: null, trail: [], settled: true });
   const [lowerTab, setLowerTab] = useState<LowerTab>('test');
-  const [confirmingReset, setConfirmingReset] = useState(false);
   const [sheet, setSheet] = useState<'inspector' | 'palette' | null>(null);
   const [addTarget, setAddTarget] = useState<{
     afterId: string | null;
@@ -297,15 +288,12 @@ export default function WorkflowLab() {
   );
   // A test just started a run: watch it and play its recorded trace (WFL-012). The engine has
   // finished by now; only the presentation moves.
-  const onRan = useCallback(
-    (id: string) => {
-      void playSound('execution');
-      setWatchedId(id);
-      setAutoplay((current) => ({ runId: id, token: (current?.token ?? 0) + 1 }));
-      if (narrow) setLowerTab('timeline');
-    },
-    [narrow],
-  );
+  const onRan = useCallback((id: string) => {
+    void playSound('execution');
+    setWatchedId(id);
+    setAutoplay((current) => ({ runId: id, token: (current?.token ?? 0) + 1 }));
+    setLowerTab('timeline');
+  }, []);
 
   const draftId = draft?.id ?? null;
   const runsOfThis = useMemo(
@@ -321,9 +309,7 @@ export default function WorkflowLab() {
   if (loading || !run || !scenario || !account || !draft || !history) {
     return (
       <Stack as="section" gap={3} className={styles.screen} aria-labelledby="workflow-title">
-        <h1 id="workflow-title" className={styles.title}>
-          Workflow Lab
-        </h1>
+        <PageHeader id="workflow-title">Workflow Lab</PageHeader>
         <p className={styles.lead}>
           {checkpoint.readError
             ? 'The local workflow draft could not be read. Retry before editing so saved work is not replaced.'
@@ -360,96 +346,75 @@ export default function WorkflowLab() {
       />
     ) : null;
 
+  const newWorkflow = () => {
+    const fresh = blankWorkflow();
+    setStored({
+      key: workflowDraftKey(run.state.run_id, run.generation, fresh.id),
+      version: 0,
+      history: startHistory(fresh),
+    });
+    setWatchedId(null);
+    setParam({ workflow: fresh.id, node: 'trigger' });
+  };
   const palette = (
-    <ToolPanel title="Add a step" density="high" data-testid="palette">
-      <p className={styles.muted}>
-        {addTarget?.afterId || (selectedId && selectedId !== 'trigger' && selectedId !== 'settings')
-          ? 'Placed after the selected step.'
-          : 'Placed at the end.'}
-      </p>
-      <ul className={styles.paletteList}>
-        {actions().map((entry) => (
-          <li
-            key={entry.id}
-            className={styles.paletteItem}
-            data-palette={entry.id}
-            data-runnable={entry.runnable}
-          >
-            <span className={`${styles.paletteName} ${styles.paletteHeading}`}>
-              {entry.name}
-              {(entry.approximation || entry.practised) && (
-                <Popover
-                  label={`About ${entry.name}`}
-                  trigger={(props) => (
-                    <button
-                      {...props}
-                      type="button"
-                      className={styles.paletteHelp}
-                      aria-label={`About ${entry.name}`}
-                    >
-                      i
-                    </button>
-                  )}
-                >
-                  <p>{entry.approximation ?? entry.practised}</p>
-                </Popover>
-              )}
-            </span>
-            {entry.runnable ? (
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() =>
-                  addStep(entry, addTarget?.afterId ?? null, addTarget?.branch ?? null)
-                }
-              >
-                Add
-              </Button>
-            ) : (
-              <span className={styles.practised}>Practised in GHL</span>
-            )}
-          </li>
-        ))}
-        <li className={styles.paletteItem} data-palette="end">
-          <span className={styles.paletteName}>End</span>
-          <Button
-            size="sm"
-            variant="secondary"
-            onClick={() => addEnd(addTarget?.afterId ?? null, addTarget?.branch ?? null)}
-          >
-            Add
-          </Button>
-        </li>
-      </ul>
-    </ToolPanel>
+    <StepPalette
+      afterSelection={
+        !!(
+          addTarget?.afterId ||
+          (selectedId && selectedId !== 'trigger' && selectedId !== 'settings')
+        )
+      }
+      onAdd={(entry) => addStep(entry, addTarget?.afterId ?? null, addTarget?.branch ?? null)}
+      onEnd={() => addEnd(addTarget?.afterId ?? null, addTarget?.branch ?? null)}
+    />
   );
-
   const lower = (
-    <>
-      <TestPanel
-        run={run}
-        scenario={scenario}
-        workflow={saved}
-        issues={savedIssues}
-        dirty={dirty || !saved}
-        busy={busy}
-        perform={perform}
-        onRan={onRan}
-      />
-      <Timeline
-        workflow={saved ?? draft}
-        account={account}
-        timezone={run.state.clock.timezone}
-        runs={runsOfThis}
-        watchedId={watchedId}
-        onWatch={setWatchedId}
-        records={run.state.execution}
-        autoplay={autoplay}
-        onPlayhead={onPlayhead}
-      />
-    </>
+    <div className={styles.lower}>
+      <Tabs variant="segment" aria-label="Workflow testing">
+        <button
+          type="button"
+          aria-pressed={lowerTab !== 'timeline'}
+          aria-current={lowerTab !== 'timeline' ? 'page' : undefined}
+          onClick={() => setLowerTab('test')}
+        >
+          Test
+        </button>
+        <button
+          type="button"
+          aria-pressed={lowerTab === 'timeline'}
+          aria-current={lowerTab === 'timeline' ? 'page' : undefined}
+          onClick={() => setLowerTab('timeline')}
+        >
+          What happened
+        </button>
+      </Tabs>
+      <div hidden={lowerTab === 'timeline'}>
+        <TestPanel
+          run={run}
+          scenario={scenario}
+          workflow={saved}
+          issues={savedIssues}
+          dirty={dirty || !saved}
+          busy={busy}
+          perform={perform}
+          onRan={onRan}
+        />
+      </div>
+      <div hidden={lowerTab !== 'timeline'}>
+        <Timeline
+          workflow={saved ?? draft}
+          account={account}
+          timezone={run.state.clock.timezone}
+          runs={runsOfThis}
+          watchedId={watchedId}
+          onWatch={setWatchedId}
+          records={run.state.execution}
+          autoplay={autoplay}
+          onPlayhead={onPlayhead}
+        />
+      </div>
+    </div>
   );
-
   const historyPanel = (
     <ToolPanel title="History" density="high" data-testid="history">
       {versions.length === 0 ? (
@@ -489,56 +454,47 @@ export default function WorkflowLab() {
   return (
     <Stack as="section" gap={4} className={styles.screen} aria-labelledby="workflow-title">
       <div className={styles.header}>
-        <h1 id="workflow-title" className={styles.title}>
+        <PageHeader
+          actions={
+            <ResetAction
+              lab="workflow"
+              onReset={() => {
+                checkpoint.clearMemory();
+                setWatchedId(null);
+                void reset();
+              }}
+            />
+          }
+          facts={
+            <dl className={styles.facts}>
+              <div>
+                <dt>
+                  <IconClock size={16} />
+                  Account time
+                </dt>
+                <dd>{simulatorTime(run.state.clock.now, run.state.clock.timezone)}</dd>
+              </div>
+              <div>
+                <dt>
+                  <IconBolt size={16} />
+                  Workflows
+                </dt>
+                <dd>{workflows.length}</dd>
+              </div>
+              <div>
+                <dt>
+                  <IconPlay size={16} />
+                  Runs
+                </dt>
+                <dd>{Object.keys(account.workflow_runs).length}</dd>
+              </div>
+            </dl>
+          }
+          id="workflow-title"
+          intro={<>Build a workflow and test it with a practice contact.</>}
+        >
           Workflow Lab
-        </h1>
-        <p className={styles.lead}>
-          {account.account.name}. Build a workflow, run a real contact through it, and read what the
-          account did.
-        </p>
-      </div>
-
-      <div className={styles.accountBar}>
-        <dl className={styles.facts}>
-          <div>
-            <dt>Account time</dt>
-            <dd>{simulatorTime(run.state.clock.now, run.state.clock.timezone)}</dd>
-          </div>
-          <div>
-            <dt>Workflows</dt>
-            <dd>{workflows.length}</dd>
-          </div>
-          <div>
-            <dt>Runs</dt>
-            <dd>{Object.keys(account.workflow_runs).length}</dd>
-          </div>
-        </dl>
-        <div className={styles.barActions}>
-          {confirmingReset ? (
-            <>
-              <span className={styles.muted}>Reset the account to how it started?</span>
-              <Button
-                size="sm"
-                variant="danger"
-                onClick={() => {
-                  setConfirmingReset(false);
-                  checkpoint.clearMemory();
-                  setWatchedId(null);
-                  void reset();
-                }}
-              >
-                Reset account
-              </Button>
-              <Button size="sm" variant="ghost" onClick={() => setConfirmingReset(false)}>
-                Keep my work
-              </Button>
-            </>
-          ) : (
-            <Button size="sm" variant="secondary" onClick={() => setConfirmingReset(true)}>
-              Reset account
-            </Button>
-          )}
-        </div>
+        </PageHeader>
       </div>
 
       {runs.length > 1 && (
@@ -565,20 +521,16 @@ export default function WorkflowLab() {
       )}
 
       <div className={styles.workflowBar}>
-        <Field label="Workflow" id="wf-choice" className={styles.workflowChoice}>
-          <div className={styles.workflowPicker}>
+        <div className={styles.workflowPicker}>
+          <label>
+            Workflow
             <Select
+              standalone
+              id="wf-choice"
               value={workflows.some((row) => row.id === draft.id) ? draft.id : '__new__'}
               onChange={(event) => {
                 if (event.target.value === '__new__') {
-                  const fresh = blankWorkflow();
-                  setStored({
-                    key: workflowDraftKey(run.state.run_id, run.generation, fresh.id),
-                    version: 0,
-                    history: startHistory(fresh),
-                  });
-                  setWatchedId(null);
-                  setParam({ workflow: fresh.id, node: 'trigger' });
+                  newWorkflow();
                 } else {
                   setWatchedId(null);
                   setParam({ workflow: event.target.value, node: null });
@@ -596,45 +548,66 @@ export default function WorkflowLab() {
                   : `${draft.name} (unsaved)`}
               </option>
             </Select>
-            {saved && <Meta items={[{ kind: 'chip', label: `v${saved.version}` }]} />}
-          </div>
-        </Field>
+          </label>
+          <Button variant="secondary" onClick={newWorkflow}>
+            <IconPlus size={16} />
+            New workflow
+          </Button>
+        </div>
         <div className={styles.toolbar} role="toolbar" aria-label="Editing">
+          {dirty && <span className={styles.dirty}>Unsaved draft</span>}
+          {saved && <Meta items={[{ kind: 'chip', label: `v${saved.version}` }]} />}
           <Button
-            size="sm"
             variant="ghost"
             onClick={() => setHistory(undo)}
             disabled={!canUndo(history)}
             data-testid="undo"
+            title="Undo"
+            aria-label="Undo"
           >
-            Undo
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
+              <path transform="" d="M9 5 3 11l6 6M4 11h10q6 0 6 8" />
+            </svg>
           </Button>
           <Button
-            size="sm"
             variant="ghost"
             onClick={() => setHistory(redo)}
             disabled={!canRedo(history)}
             data-testid="redo"
+            title="Redo"
+            aria-label="Redo"
           >
-            Redo
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
+              <path transform="translate(24 0) scale(-1 1)" d="M9 5 3 11l6 6M4 11h10q6 0 6 8" />
+            </svg>
           </Button>
-          <Button size="sm" variant="ghost" onClick={() => setParam({ node: 'settings' })}>
+          <Button variant="ghost" onClick={() => setParam({ node: 'settings' })}>
             Settings
           </Button>
           {narrow && (
-            <Button size="sm" variant="secondary" onClick={() => setSheet('palette')}>
+            <Button variant="secondary" onClick={() => setSheet('palette')}>
               Add step
             </Button>
           )}
-          <Button
-            size="sm"
-            onClick={() => void save()}
-            disabled={!dirty || busy}
-            data-testid="save"
-          >
+          <Button onClick={() => void save()} disabled={!dirty || busy} data-testid="save">
             {saved ? 'Save changes' : 'Save workflow'}
           </Button>
-          {dirty && <span className={styles.dirty}>Unsaved draft</span>}
         </div>
       </div>
 
@@ -685,20 +658,20 @@ export default function WorkflowLab() {
             trail={playhead.trail}
             settled={playhead.settled}
           />
-          <div role="tablist" aria-label="Test, timeline and history" className={styles.tabs}>
+          <Tabs variant="segment" role="tablist" aria-label="Test, timeline and history">
             {(['test', 'timeline', 'history'] as LowerTab[]).map((tab) => (
               <button
                 key={tab}
                 type="button"
                 role="tab"
                 aria-selected={lowerTab === tab}
-                className={styles.tab}
+
                 onClick={() => setLowerTab(tab)}
               >
                 {tab === 'test' ? 'Test' : tab === 'timeline' ? 'Timeline' : 'History'}
               </button>
             ))}
-          </div>
+          </Tabs>
           {lowerTab === 'test' && (
             <TestPanel
               run={run}
@@ -746,6 +719,10 @@ export default function WorkflowLab() {
         <>
           <div className={styles.workspaceFrame}>
             <div className={styles.workspace}>
+              <div className={styles.sideColumn}>
+                {inspector}
+                {palette}
+              </div>
               <div className={styles.canvasColumn}>
                 <Canvas
                   workflow={draft}
@@ -767,12 +744,8 @@ export default function WorkflowLab() {
                   are set in the inspector.
                 </p>
               </div>
-              <div className={styles.sideColumn}>
-                {inspector ?? palette}
-                {inspector && palette}
-              </div>
+              {lower}
             </div>
-            <div className={styles.lower}>{lower}</div>
           </div>
           {historyPanel}
         </>

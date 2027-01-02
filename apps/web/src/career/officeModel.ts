@@ -156,11 +156,11 @@ export function draft(desk: Desk, values: string[], shared: boolean) {
         (a || '[buyer]') +
         '\n\n' +
         (b
-          ? 'Observation to verify — ' + b
+          ? 'Observation to verify: ' + b
           : 'Start with one specific observation you can verify.') +
         '\n\nHow does this work today?\nWhere does ' +
         (c || '[possible friction]') +
-        ' come up, if at all?\nHow often does that happen, and who fixes it?\nHow would you know the change worked?\n\nPossible next step — ' +
+        ' come up, if at all?\nHow often does that happen, and who fixes it?\nHow would you know the change worked?\n\nPossible next step: ' +
         (d || '[agree on a small next step]')
       );
     case 'Pricing':
@@ -170,25 +170,25 @@ export function draft(desk: Desk, values: string[], shared: boolean) {
         (a || '[event]') +
         ' → ' +
         (c || '[expected behavior]') +
-        '\n\nOwner — ' +
+        '\n\nOwner: ' +
         (b || '[unassigned]') +
-        '\nAlso test — ' +
+        '\nAlso test: ' +
         (d || '[exception]') +
-        '\nObserved — ' +
+        '\nObserved: ' +
         (e || 'No test recorded yet.') +
         '\n\nCheck the normal path and the exception with fictional data. Ask a reviewer to compare both results before release.'
       );
     case 'Portfolio':
       return (
-        'Private evidence notes\n\nProblem — ' +
+        'Private evidence notes\n\nProblem: ' +
         (a || '[define the problem]') +
-        '\nMy contribution — ' +
+        '\nMy contribution: ' +
         (b || '[add your own work]') +
-        '\nVerified by — ' +
+        '\nVerified by: ' +
         (c || '[record a check]') +
-        '\nResult — ' +
+        '\nResult: ' +
         (d || 'Leave unverified benefits out of public copy.') +
-        '\nProof — ' +
+        '\nProof: ' +
         (e || 'No shareable evidence recorded.') +
         '\n\n' +
         (b && c
@@ -200,13 +200,13 @@ export function draft(desk: Desk, values: string[], shared: boolean) {
       return (
         'Weekly review · ' +
         (a || '[focus]') +
-        '\n\nCompleted — ' +
+        '\n\nCompleted: ' +
         (b || '[add one outcome]') +
-        '\nChecked — ' +
+        '\nChecked: ' +
         (c || '[name a real check]') +
-        '\nDecision — ' +
+        '\nDecision: ' +
         (d || 'None recorded') +
-        '\nNext — ' +
+        '\nNext: ' +
         (e || '[choose one priority]') +
         '\n\n' +
         (!b

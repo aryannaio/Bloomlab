@@ -28,7 +28,7 @@
 
 .top {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--bl-space-3);
 }
@@ -45,9 +45,27 @@
 }
 
 .meta {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  justify-items: start;
   gap: var(--bl-space-2) var(--bl-space-3);
   color: var(--bl-color-text-soft);
   font-size: var(--bl-font-size-xs);
+}
+
+.inColumn .top {
+  flex-direction: column;
+  align-items: start;
+  gap: 8px;
+}
+.inColumn .name,
+.inColumn .meta span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.inColumn .value {
+  font-weight: 600;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }

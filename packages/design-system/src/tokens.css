@@ -93,12 +93,12 @@
     'Bricolage Grotesque Variable', 'Bricolage Grotesque', 'Inter Variable', sans-serif;
   --bl-font-ui: 'Inter Variable', Inter, system-ui, sans-serif;
   --bl-font-size-xs: 0.75rem;
-  --bl-font-size-sm: 0.875rem;
-  --bl-font-size-md: 1rem;
-  --bl-font-size-lg: 1.125rem;
-  --bl-font-size-xl: 1.5rem;
+  --bl-font-size-sm: 0.8125rem;
+  --bl-font-size-md: 0.9375rem;
+  --bl-font-size-lg: 1rem;
+  --bl-font-size-xl: 1.25rem;
   --bl-font-size-2xl: 2rem;
-  --bl-font-size-3xl: 2.75rem;
+  --bl-font-size-3xl: 2.25rem;
   --bl-font-leading-tight: 1.15;
   --bl-font-leading-normal: 1.5;
   --bl-font-leading-relaxed: 1.65;
@@ -179,4 +179,67 @@
     --bl-holo-track: 0;
     --bl-holo-spectral-opacity: 0.2;
   }
+}
+
+/* Scope the palette to a route, or override it for a stage, tag or person. */
+[data-palette='lavender'] {
+  --bl-area-soft: #eae6ff;
+  --bl-area-ink: #4b3aa8;
+  --bl-area-strong: #6a55d9;
+  --bl-area-on-strong: #fff;
+}
+[data-palette='yellow'] {
+  --bl-area-soft: #fff5cf;
+  --bl-area-ink: #6b5200;
+  --bl-area-strong: #f2c530;
+  --bl-area-on-strong: #3a2c00;
+}
+[data-palette='sky'] {
+  --bl-area-soft: #def2ff;
+  --bl-area-ink: #0f5a8a;
+  --bl-area-strong: #1f7ab5;
+  --bl-area-on-strong: #fff;
+}
+[data-palette='pink'] {
+  --bl-area-soft: #ffe4f2;
+  --bl-area-ink: #9c2767;
+  --bl-area-strong: #c93a86;
+  --bl-area-on-strong: #fff;
+}
+[data-palette='teal'] {
+  --bl-area-soft: #dcf8f5;
+  --bl-area-ink: #0f6460;
+  --bl-area-strong: #14807b;
+  --bl-area-on-strong: #fff;
+}
+[data-palette='peach'] {
+  --bl-area-soft: #ffe9e1;
+  --bl-area-ink: #8f3d1f;
+  --bl-area-strong: #b54d27;
+  --bl-area-on-strong: #fff;
+}
+[data-palette='mint'] {
+  --bl-area-soft: #def4ec;
+  --bl-area-ink: #1d6450;
+  --bl-area-strong: #25806a;
+  --bl-area-on-strong: #fff;
+}
+[data-palette='rose'] {
+  --bl-area-soft: #fde7eb;
+  --bl-area-ink: #9f2f46;
+  --bl-area-strong: #c43c57;
+  --bl-area-on-strong: #fff;
+}
+:root,
+[data-palette='slate'] {
+  --bl-area-soft: #e9e8f2;
+  --bl-area-ink: #3d3a55;
+  --bl-area-strong: #31235a;
+  --bl-area-on-strong: #fff;
+}
+[data-palette='apricot'] {
+  --bl-area-soft: #ffebce;
+  --bl-area-ink: #854312;
+  --bl-area-strong: #ae551b;
+  --bl-area-on-strong: #fff;
 }

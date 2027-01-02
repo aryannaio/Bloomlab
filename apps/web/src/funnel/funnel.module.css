@@ -19,16 +19,6 @@
 .header {
   display: grid;
   gap: var(--bl-space-2);
-  max-width: 44rem;
-}
-
-.title {
-  margin: 0;
-  font-family: var(--bl-font-display);
-  font-size: var(--bl-font-size-2xl);
-  font-weight: var(--bl-font-weight-bold);
-  letter-spacing: var(--bl-font-tracking-display);
-  line-height: var(--bl-font-leading-tight);
 }
 
 .lead,
@@ -115,48 +105,6 @@
   gap: var(--bl-space-3);
 }
 
-.modes,
-.devices {
-  display: flex;
-  gap: 2px;
-  padding: 2px;
-  border: 1px solid var(--bl-color-border);
-  border-radius: var(--bl-radius-md);
-  background: var(--bl-color-surface-2);
-}
-
-.mode,
-.device {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-height: 44px;
-  padding: var(--bl-space-2) var(--bl-space-3);
-  border: 0;
-  border-radius: calc(var(--bl-radius-md) - 2px);
-  background: transparent;
-  color: var(--bl-color-text-soft);
-  font: inherit;
-  font-weight: var(--bl-font-weight-medium);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.mode[aria-pressed='true'],
-.device[aria-pressed='true'] {
-  background: var(--bl-color-surface);
-  color: var(--bl-color-text);
-  box-shadow: var(--bl-shadow-sm);
-}
-
-.mode:focus-visible,
-.device:focus-visible {
-  outline: 2px solid var(--bl-color-focus);
-  outline-offset: -2px;
-}
-
 .deviceWidth {
   font-size: var(--bl-font-size-xs);
   color: var(--bl-color-text-soft);
@@ -228,7 +176,7 @@
 .stepButton,
 .blockButton {
   display: grid;
-  gap: 2px;
+  gap: var(--bl-space-2);
   width: 100%;
   min-height: 44px;
   padding: var(--bl-space-1) 0;
@@ -540,7 +488,6 @@
   margin: 0;
   color: var(--bl-color-text-soft);
   font-size: var(--bl-font-size-sm);
-  max-width: 46rem;
 }
 
 .visitorFrame {
@@ -567,7 +514,6 @@
   display: grid;
   gap: var(--bl-space-3);
   width: 100%;
-  max-width: 32rem;
   padding: var(--bl-space-3);
   border: 1px solid var(--bl-color-border);
   border-radius: var(--bl-radius-md);
@@ -600,7 +546,7 @@
 .chainRow {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 2px;
+  gap: var(--bl-space-2);
   padding: var(--bl-space-2);
   border: 1px solid var(--bl-color-border);
   border-radius: var(--bl-radius-sm);
@@ -769,4 +715,118 @@
 .autopsyWorst > td {
   background: var(--bl-color-surface-2);
   font-weight: var(--bl-font-weight-medium);
+}
+.screen .funnelBar,
+.screen .saveArea {
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.empty {
+  padding: 20px;
+  background: white;
+  border-radius: 16px;
+  border: 1px solid var(--bl-color-border);
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+.empty > * {
+  margin: 0;
+}
+.templates {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.templates button {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 12px;
+  padding: 20px 12px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  color: var(--bl-area-ink);
+  background: var(--bl-area-soft);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.templates button:hover {
+  border-color: currentColor;
+}
+.templates strong {
+  font-size: 18px;
+}
+.wire {
+  display: grid;
+  justify-items: center;
+  grid-template-rows: 14px 6px 6px 24px 20px;
+  gap: 10px;
+  background: white;
+  border: 1px solid currentColor;
+  border-top: 12px solid;
+  padding: 18px;
+  width: min(100%, 210px);
+  border-radius: 9px;
+  box-shadow: 4px 5px 0 #20193b18;
+}
+.wire > * {
+  background: var(--bl-area-soft);
+  width: 100%;
+  border-radius: 5px;
+}
+.wire b,
+.wire em {
+  background: var(--bl-area-ink);
+  width: 60%;
+}
+.wire em {
+  width: 42%;
+}
+.wire i:nth-child(4) {
+  border: 1px solid currentColor;
+  background: white;
+}
+@media (max-width: 850px) {
+  .templates {
+    grid-template-columns: 1fr;
+  }
+}
+.screen .funnelBar {
+  align-items: flex-end;
+}
+.funnelBar .saveArea {
+  min-height: 40px;
+}
+.funnelBar .funnelChooser {
+  margin: 0;
+  max-width: 100%;
+}
+.funnelBar :is(button, select) {
+  min-height: 40px;
+}
+.funnelBar [role='group'] {
+  align-self: end;
+}
+@media (max-width: 680px) {
+  .funnelBar .saveArea {
+    margin: 0;
+  }
+}
+.screen .funnelBar [role='group'] {
+  padding-block: 0;
+  min-height: 40px;
+}
+.screen .funnelBar [role='group'] button {
+  min-height: 40px;
+}
+
+@media (max-width: 767px), (any-pointer: coarse) {
+  .screen .funnelBar :is(button, select),
+  .screen .funnelBar [role='group'] button {
+    min-height: 44px;
+  }
 }

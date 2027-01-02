@@ -9,9 +9,8 @@
   flex-wrap: wrap;
 }
 .banner {
-  background:
-    radial-gradient(ellipse at 100% 100%, #ffa9de, transparent 45%),
-    linear-gradient(110deg, #eeeaff, #dce6ff 57%, #abd9ff);
+  background: white;
+  border-inline-start: 4px solid var(--bl-area-strong);
   padding: clamp(18px, 2.4vw, 28px);
   border-radius: 18px;
   justify-content: space-between;
@@ -58,7 +57,6 @@
   margin: 14px 0;
 }
 .empty {
-  max-width: 68ch;
   padding: 8px 0 0;
 }
 .find {

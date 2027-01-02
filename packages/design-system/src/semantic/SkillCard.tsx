@@ -1,3 +1,4 @@
+import { displayText } from './displayText';
 import type { ComponentPropsWithRef } from 'react';
 
 import { HoloMaterial, type HoloVariant } from '../holo/HoloMaterial';
@@ -44,7 +45,7 @@ export function SkillCard({
         <span className={styles.title}>{title}</span>
         <MasteryBadge state={state} />
       </span>
-      {summary && <span className={styles.summary}>{summary}</span>}
+      {summary && <span className={styles.summary}>{displayText(summary)}</span>}
       <Meta
         className={styles.meta}
         items={[

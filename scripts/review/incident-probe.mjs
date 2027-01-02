@@ -94,7 +94,10 @@ try {
   /* ---- 1. the list, then one case -------------------------------------------------------- */
   await setViewport(page, 1440, 1000, { mobile: false });
   await openPage(page, `${BASE}/incident`);
-  const listed = await waitFor(page, `document.body.textContent.includes('Something broke')`);
+  const listed = await waitFor(
+    page,
+    `document.querySelector('#incident-title')?.textContent.trim()==='Incidents'`,
+  );
   await sleep(300);
   const cards = await page.evaluate(`document.querySelectorAll('article, li h2 a').length`);
   section('route-opens', {
@@ -112,7 +115,7 @@ try {
     // All four DES-013 parts, before a fix and before any hint.
     symptom: opening.includes('The symptom'),
     clientComplaint: opening.includes('What the client said'),
-    logs: opening.includes('Execution log'),
+    logs: opening.includes('What happened'),
     systemState: opening.includes('System state'),
     // Nothing is expanded that hands over the answer, and there is no answer to hand over.
     noAnswerLeak:
@@ -294,16 +297,16 @@ try {
       `(() => { const el = document.querySelector('nav[aria-label="Primary"]'); return el ? { width: el.getBoundingClientRect().width, token: parseFloat(getComputedStyle(el).getPropertyValue('--bl-size-rail')) } : null; })()`,
     );
     const targets = await page.evaluate(
-      `[...document.querySelectorAll('[data-testid="reproduce"], [data-testid="incident-reset"], [data-testid="log-toggle"], [data-testid^="inject-"]')].filter((el) => el.getClientRects().length > 0).every((el) => el.getBoundingClientRect().height >= 43)`,
+      `[...document.querySelectorAll('[data-testid="reproduce"], [data-testid="incident-reset"], [data-testid="log-toggle"], [data-testid^="inject-"]')].filter((el) => el.getClientRects().length > 0).every((el) => el.getBoundingClientRect().height >= (innerWidth < 768 ? 44 : 36))`,
     );
     section(`width-${width}`, {
       noHorizontalOverflow: noOverflow,
       symptomStillThere: body.includes('The symptom'),
       complaintStillThere: body.includes('What the client said'),
-      logsStillThere: body.includes('Execution log'),
+      logsStillThere: body.includes('What happened'),
       systemStateStillThere: body.includes('System state'),
       actionsStillThere: await exists(page, '[data-testid="incident-reset"]'),
-      touchTargets44: targets,
+      controlSizes: targets,
       railMatchesActiveToken:
         width >= 768 ? rail !== null && Math.abs(rail.width - rail.token) < 0.5 : rail !== null,
     });

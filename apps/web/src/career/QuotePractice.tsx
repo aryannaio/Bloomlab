@@ -1,3 +1,4 @@
+import { Select, Input } from '@bloomlab/design-system';
 import { useState } from 'react';
 import { money } from './course';
 
@@ -43,87 +44,94 @@ export function QuotePractice({ fees }: { fees: Fees }) {
         Estimate both people’s time, including testing and handoff. Then try a buyer asking for one
         more revision. These practice numbers reset when you leave this tab.
       </p>
-      <label>
-        Example project
-        <select value={scope} onChange={(e) => select(e.target.value as Scope)}>
-          {scopes.map(([id, name]) => (
-            <option key={id} value={id}>
-              {name} · {money(fees[id])}
-            </option>
-          ))}
-        </select>
-      </label>
-      <div className="cs-pair">
-        <label>
-          Systems hours
-          <input
-            type="number"
-            min="0"
-            step="any"
-            value={systems}
-            onChange={(e) => setSystems(e.target.value)}
-          />
-        </label>
-        <label>
-          Creative hours
-          <input
-            type="number"
-            min="0"
-            step="any"
-            value={creative}
-            onChange={(e) => setCreative(e.target.value)}
-          />
-        </label>
-      </div>
-      <label>
-        Extra hours for both of you combined
-        <input
-          type="number"
-          min="0"
-          step="any"
-          value={extra}
-          onChange={(e) => setExtra(e.target.value)}
-        />
-      </label>
-      <div role="status">
-        {quote ? (
-          <>
-            <dl>
-              <div>
-                <dt>Original · {hours} hours</dt>
-                <dd>{money(quote.originalRate)}/hr</dd>
-              </div>
-              <div>
-                <dt>With revision · {revised} hours</dt>
-                <dd>{money(quote.revisedRate)}/hr</dd>
-              </div>
-              <div>
-                <dt>{DEPOSIT_SHARE * 100}% deposit</dt>
-                <dd>{money(quote.deposit)}</dd>
-              </div>
-            </dl>
-            <p>Gross fee per combined hour, before expenses. A deposit is part of the fee.</p>
-            {(over || change) && (
-              <p className="cs-caution">
-                {over
-                  ? 'The original scope exceeds the four-hour review cap.'
-                  : 'The revision takes you over the four-hour review cap.'}{' '}
-                Keep the review to one path and quote additional work separately.
-              </p>
-            )}
-            {Number(extra) > 0 && (
-              <p>
-                To keep your original hourly rate, the extra time would cost{' '}
-                <strong>{money(quote.revisionFee)}</strong>. Agree on the change before starting.
-              </p>
-            )}
-          </>
-        ) : (
-          <p>
-            Fill in all three estimates. Use zero for unused time and allow some time for the
-            original work.
-          </p>
-        )}
+      <div className="cs-calc">
+        <div>
+          <label>
+            Example project
+            <Select standalone value={scope} onChange={(e) => select(e.target.value as Scope)}>
+              {scopes.map(([id, name]) => (
+                <option key={id} value={id}>
+                  {name} · {money(fees[id])}
+                </option>
+              ))}
+            </Select>
+          </label>
+          <div className="cs-pair">
+            <label>
+              Systems hours
+              <Input
+                standalone
+                type="number"
+                min="0"
+                step="any"
+                value={systems}
+                onChange={(e) => setSystems(e.target.value)}
+              />
+            </label>
+            <label>
+              Creative hours
+              <Input
+                standalone
+                type="number"
+                min="0"
+                step="any"
+                value={creative}
+                onChange={(e) => setCreative(e.target.value)}
+              />
+            </label>
+          </div>
+          <label>
+            Extra hours for both of you combined
+            <Input
+              standalone
+              type="number"
+              min="0"
+              step="any"
+              value={extra}
+              onChange={(e) => setExtra(e.target.value)}
+            />
+          </label>
+        </div>
+        <div role="status">
+          {quote ? (
+            <>
+              <dl>
+                <div>
+                  <dt>Original · {hours} hours</dt>
+                  <dd>{money(quote.originalRate)}/hr</dd>
+                </div>
+                <div>
+                  <dt>With revision · {revised} hours</dt>
+                  <dd>{money(quote.revisedRate)}/hr</dd>
+                </div>
+                <div>
+                  <dt>{DEPOSIT_SHARE * 100}% deposit</dt>
+                  <dd>{money(quote.deposit)}</dd>
+                </div>
+              </dl>
+              <p>Gross fee per combined hour, before expenses. A deposit is part of the fee.</p>
+              {(over || change) && (
+                <p className="cs-caution">
+                  {over
+                    ? 'The original scope exceeds the four-hour review cap.'
+                    : 'The revision takes you over the four-hour review cap.'}{' '}
+                  Keep the review to one path and quote additional work separately.
+                </p>
+              )}
+              {Number(extra) > 0 && (
+                <p>
+                  To keep your original hourly rate, the extra time would cost{' '}
+                  <strong>{money(quote.revisionFee)}</strong>. Agree on the change before starting.
+                </p>
+              )}
+            </>
+          ) : (
+            <p>
+              Fill in all three estimates. Use zero for unused time and allow some time for the
+              original work.
+            </p>
+          )}
+        </div>
       </div>
       <details>
         <summary>Practise the reply</summary>

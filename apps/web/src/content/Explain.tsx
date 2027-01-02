@@ -1,3 +1,4 @@
+import { displayText } from '@bloomlab/design-system';
 import { Children, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { definition, termPattern } from './terms';
@@ -93,21 +94,22 @@ export function Explain({ children }: { children: ReactNode }) {
     <>
       {Children.map(children, (child) => {
         if (typeof child !== 'string') return child;
+        const label = displayText(child);
         const pieces: ReactNode[] = [];
         let start = 0;
-        for (const match of child.matchAll(termPattern)) {
+        for (const match of label.matchAll(termPattern)) {
           if (used.size >= 2) break;
           const key = match[1]!.toLowerCase();
           const meaning = definition(key);
           if (!meaning || used.has(key)) continue;
           used.add(key);
           pieces.push(
-            child.slice(start, match.index),
+            label.slice(start, match.index),
             <Term key={match.index} word={match[0]} meaning={meaning} />,
           );
           start = match.index! + match[0].length;
         }
-        return [...pieces, child.slice(start)];
+        return [...pieces, label.slice(start)];
       })}
     </>
   );

@@ -1,3 +1,5 @@
+import { displayText } from '@bloomlab/design-system';
+import { useState } from 'react';
 import { Button, Field, Input, Meta, Select, Stack } from '@bloomlab/design-system';
 import {
   ASSIGNMENT_STRATEGIES,
@@ -166,59 +168,113 @@ function Availability({
   draft: Calendar;
   onChange: (next: Calendar) => void;
 }) {
+  const [extra, setExtra] = useState(1);
+  const [paused, setPaused] = useState<Record<number, Calendar['availability']>>({});
+  function toggle(day: number) {
+    const rows = draft.availability.filter((row) => row.day === day);
+    if (rows.length) {
+      setPaused((prev) => ({ ...prev, [day]: rows }));
+      onChange({ ...draft, availability: draft.availability.filter((row) => row.day !== day) });
+    } else {
+      const restored = paused[day] ?? [{ day, start: '09:00', end: '17:00' }];
+      onChange(restored.reduce((next, row) => edit.addWindow(next, row), draft));
+    }
+  }
   return (
     <Stack gap={4}>
-      <div className={styles.rows} data-testid="availability-rows">
+      <div className={styles.hoursList} data-testid="availability-rows">
         {draft.availability.length === 0 && (
           <p className={styles.muted}>No working hours yet. Nobody can book until there are.</p>
         )}
-        {draft.availability.map((hours, index) => (
-          <div className={styles.row} key={`${hours.day}-${hours.start}-${index}`}>
-            <Field label="Day">
-              <Select
-                value={String(hours.day)}
-                onChange={(e) =>
-                  onChange(edit.editWindow(draft, index, { day: number(e.target.value, 1) }))
-                }
-                data-testid={`window-day-${index}`}
+        <div className={styles.hoursHead} aria-hidden="true">
+          <span>Day</span>
+          <span>Opens</span>
+          <span>Closes</span>
+        </div>
+        {DAYS.map((day) => {
+          const rows = draft.availability
+            .map((hours, index) => ({ hours, index }))
+            .filter((r) => r.hours.day === day);
+          const name = dayName(day);
+          return (
+            <div key={day} className={styles.hours}>
+              <button
+                className={styles.toggle}
+                type="button"
+                role="switch"
+                aria-label={name}
+                aria-checked={!!rows.length}
+                onClick={() => toggle(day)}
               >
-                {DAYS.map((day) => (
-                  <option key={day} value={day}>
-                    {dayName(day)}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            <Field label="Opens">
-              <Input
-                type="time"
-                value={hours.start}
-                onChange={(e) => onChange(edit.editWindow(draft, index, { start: e.target.value }))}
-                data-testid={`window-start-${index}`}
-              />
-            </Field>
-            <Field label="Closes">
-              <Input
-                type="time"
-                value={hours.end}
-                onChange={(e) => onChange(edit.editWindow(draft, index, { end: e.target.value }))}
-                data-testid={`window-end-${index}`}
-              />
-            </Field>
-            <Button
-              variant="ghost"
-              onClick={() => onChange(edit.removeWindow(draft, index))}
-              data-testid={`window-remove-${index}`}
-            >
-              Remove
-            </Button>
-          </div>
-        ))}
+                {name.slice(0, 3)}
+              </button>
+              {!rows.length && <span className={styles.closed}>Closed</span>}
+              {rows.map(({ hours, index }) => (
+                <div key={index} className={styles.times}>
+                  <Input
+                    standalone
+                    aria-label={name + ' opens'}
+                    type="time"
+                    value={hours.start}
+                    onChange={(e) =>
+                      onChange(edit.editWindow(draft, index, { start: e.target.value }))
+                    }
+                    data-testid={`window-start-${index}`}
+                  />
+                  <Input
+                    standalone
+                    aria-label={name + ' closes'}
+                    type="time"
+                    value={hours.end}
+                    onChange={(e) =>
+                      onChange(edit.editWindow(draft, index, { end: e.target.value }))
+                    }
+                    data-testid={`window-end-${index}`}
+                  />
+                  <button
+                    className={styles.trash}
+                    type="button"
+                    aria-label={'Remove ' + name + ' hours ' + hours.start}
+                    title="Remove hours"
+                    onClick={() => onChange(edit.removeWindow(draft, index))}
+                    data-testid={`window-remove-${index}`}
+                  >
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      aria-hidden="true"
+                    >
+                      <path d="M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15M10 10v7m4-7v7" />
+                    </svg>
+                  </button>
+                </div>
+              ))}
+            </div>
+          );
+        })}
       </div>
       <div className={styles.buttons}>
+        <Select
+          standalone
+          aria-label="Day for additional hours"
+          value={extra}
+          onChange={(e) => setExtra(Number(e.target.value))}
+        >
+          {DAYS.map((day) => (
+            <option key={day} value={day}>
+              {dayName(day)}
+            </option>
+          ))}
+        </Select>
         <Button
           variant="secondary"
-          onClick={() => onChange(edit.addWindow(draft))}
+          onClick={() =>
+            onChange(edit.addWindow(draft, { day: extra, start: '09:00', end: '17:00' }))
+          }
           data-testid="window-add"
         >
           Add hours
@@ -484,7 +540,7 @@ function ServiceAndLocation({
             {draft.locations.map((location) => (
               <option key={location.id} value={location.id}>
                 {LOCATION_LABELS[location.kind]}
-                {location.value ? ` — ${location.value}` : ''}
+                {location.value ? `, ${displayText(location.value)}` : ''}
               </option>
             ))}
           </Select>
@@ -507,7 +563,7 @@ function ServiceAndLocation({
             {draft.services.map((service) => (
               <div className={styles.row} key={service.id}>
                 <fieldset className={styles.resourceChoices}>
-                  <legend>Equivalent resources — reserve one</legend>
+                  <legend>Reserve one of these resources</legend>
                   {Object.values(account.resources ?? {}).map((resource) => (
                     <label key={resource.id}>
                       <input
@@ -581,7 +637,7 @@ function ServiceAndLocation({
                     {draft.locations.map((location) => (
                       <option key={location.id} value={location.id}>
                         {LOCATION_LABELS[location.kind]}
-                        {location.value ? ` — ${location.value}` : ''}
+                        {location.value ? `, ${displayText(location.value)}` : ''}
                       </option>
                     ))}
                   </Select>

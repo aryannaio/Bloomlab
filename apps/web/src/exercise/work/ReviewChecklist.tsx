@@ -1,3 +1,4 @@
+import { Select, Textarea } from '@bloomlab/design-system';
 import { emptyReview, type ReviewResponse } from '../review';
 import styles from '../ExerciseRunner.module.css';
 export function ReviewChecklist({
@@ -32,7 +33,8 @@ export function ReviewChecklist({
             <p>{check.prompt}</p>
             <label className={styles.field}>
               <span>Test status</span>
-              <select
+              <Select
+                standalone
                 aria-label={`${check.key.replaceAll('_', ' ')} test status`}
                 value={row.status}
                 onChange={(event) => update({ status: event.target.value as typeof row.status })}
@@ -41,11 +43,12 @@ export function ReviewChecklist({
                 <option value="passed">Passed</option>
                 <option value="failed">Failed</option>
                 <option value="blocked">Blocked</option>
-              </select>
+              </Select>
             </label>
             <label className={styles.field}>
               <span>Expected result, observation and evidence</span>
-              <textarea
+              <Textarea
+                standalone
                 className={styles.response}
                 aria-label={`${check.key.replaceAll('_', ' ')} expected result, observation and evidence`}
                 rows={3}
@@ -58,7 +61,8 @@ export function ReviewChecklist({
       })}
       <label className={styles.field}>
         <span>Release decision</span>
-        <select
+        <Select
+          standalone
           value={current.decision}
           onChange={(event) =>
             onChange({ ...current, decision: event.target.value as ReviewResponse['decision'] })
@@ -67,7 +71,7 @@ export function ReviewChecklist({
           <option value="">Choose a decision</option>
           <option value="hold">Hold for resolution</option>
           <option value="release">Release</option>
-        </select>
+        </Select>
       </label>
     </fieldset>
   );

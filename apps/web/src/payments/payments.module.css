@@ -1,0 +1,87 @@
+.paymentPath {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  background: var(--bl-color-snow);
+  padding: 16px 8px;
+  border: 1px solid var(--bl-color-border);
+  border-radius: 16px;
+}
+.paymentPath button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: inherit;
+  cursor: pointer;
+}
+.paymentPath span {
+  display: grid;
+  place-items: center;
+  background: var(--bl-color-mist);
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+}
+.paymentPath button[data-done='true'] span,
+.paymentPath button:hover span {
+  background: var(--bl-area-soft);
+  color: var(--bl-area-strong);
+}
+.paymentPath small {
+  color: #106958;
+}
+.paymentPath button + button:before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 19px;
+  width: 12%;
+  transform: translateX(-50%);
+  border-top: 2px solid var(--bl-color-border);
+}
+@media (max-width: 1140px) {
+  .paymentPath button {
+    justify-content: flex-start;
+    flex-direction: column;
+    font-size: 12px;
+    padding-inline: 0;
+    line-height: 1.3;
+  }
+  .paymentPath button + button:before {
+    width: 40%;
+  }
+}
+input.money {
+  max-inline-size: 160px;
+  padding-left: 26px;
+}
+:has(> input.money) {
+  position: relative;
+}
+:has(> input.money):before {
+  content: '$';
+  position: absolute;
+  inset-inline-start: 11px;
+  bottom: 9px;
+}
+
+.limits summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  width: fit-content;
+  font-weight: 600;
+}
+.limits p {
+  margin: 8px 0 0;
+  max-width: 74ch;
+}

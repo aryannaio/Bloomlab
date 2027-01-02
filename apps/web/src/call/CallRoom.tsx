@@ -1,6 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Exercise } from '@bloomlab/content-schema';
-import { ContentTitle, Meta, Sheet } from '@bloomlab/design-system';
+import {
+  ContentTitle,
+  displayText,
+  Meta,
+  Sheet,
+  PageHeader,
+  Button,
+  Textarea,
+  Select,
+} from '@bloomlab/design-system';
 import {
   CALL_LIMITS,
   type CallPhase,
@@ -42,7 +51,7 @@ const PHASE_LABEL: Record<CallPhase, string> = {
   evaluating: 'Evaluating your confirmed turn',
   resolving: 'Saving the next turn',
   tts_loading: 'Loading client audio',
-  text_fallback: 'Client audio unavailable — text is ready',
+  text_fallback: 'Audio unavailable. Use the text below.',
   complete: 'Call complete',
   recoverable_error: 'Your call needs attention',
 };
@@ -445,9 +454,9 @@ export default function CallRoom({
     >
       <header className={styles.header}>
         <div>
-          <h1 id="call-title">
+          <PageHeader id="call-title">
             <ContentTitle title={exercise.title} />
-          </h1>
+          </PageHeader>
         </div>
         <div className={styles.clock}>
           <span>Elapsed</span>
@@ -524,7 +533,7 @@ export default function CallRoom({
               )}
               {snapshot &&
                 ['text_fallback', 'client_speaking', 'tts_loading'].includes(call.phase) && (
-                  <button
+                  <Button
                     className={styles.primary}
                     type="button"
                     disabled={busy}
@@ -536,7 +545,7 @@ export default function CallRoom({
                     }
                   >
                     Continue with client text
-                  </button>
+                  </Button>
                 )}
               {snapshot &&
                 !transcribing &&
@@ -565,7 +574,7 @@ export default function CallRoom({
                 </CallAction>
               )}
               {call.phase === 'recording' && (
-                <button
+                <Button
                   className={styles.stop}
                   type="button"
                   onClick={() => {
@@ -573,7 +582,7 @@ export default function CallRoom({
                   }}
                 >
                   Stop recording
-                </button>
+                </Button>
               )}
               {call.recording_id &&
                 !call.pending_turn &&
@@ -613,7 +622,7 @@ export default function CallRoom({
           )}
           {!readOnly && !snapshot?.complete && (
             <div>
-              <button
+              <Button
                 type="button"
                 disabled={!canRestart}
                 onClick={() => {
@@ -622,7 +631,7 @@ export default function CallRoom({
                 }}
               >
                 Start fresh call
-              </button>
+              </Button>
             </div>
           )}
           {restartOpen && (
@@ -648,9 +657,9 @@ export default function CallRoom({
               </p>
               {error && <p role="alert">{error}</p>}
               <div className={styles.controls}>
-                <button type="button" disabled={busy} onClick={() => setRestartOpen(false)}>
+                <Button type="button" disabled={busy} onClick={() => setRestartOpen(false)}>
                   Keep this call
-                </button>
+                </Button>
                 <CallAction
                   loading={busy}
                   disabled={!canRestart}
@@ -680,7 +689,8 @@ export default function CallRoom({
                     : 'Correct any transcription mistakes. Corrections carry no score penalty.'}
               </p>
               <label htmlFor="call-transcript">Transcript to confirm</label>
-              <textarea
+              <Textarea
+                standalone
                 id="call-transcript"
                 ref={transcript}
                 value={reviewText}
@@ -696,7 +706,8 @@ export default function CallRoom({
               {node && !call.pending_turn && !confirming && (
                 <label>
                   My intended move (optional)
-                  <select
+                  <Select
+                    standalone
                     disabled={busy}
                     value={call.move ?? ''}
                     onChange={(e) => void patch({ move: e.target.value || null }).catch(failure)}
@@ -707,7 +718,7 @@ export default function CallRoom({
                         {move.label}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </label>
               )}
               {snapshot && !call.pending_turn && !confirming && (
@@ -762,18 +773,19 @@ export default function CallRoom({
         <aside className={styles.side}>
           <section>
             <h2>Your notes</h2>
-            <button
+            <Button
               type="button"
               aria-expanded={notesOpen}
               aria-controls="call-notes-panel"
               onClick={() => setNotesOpen((value) => !value)}
             >
               {notesOpen ? 'Close notes' : 'Open notes'}
-            </button>
+            </Button>
             {notesOpen && (
               <div id="call-notes-panel" className={styles.notes}>
                 <label htmlFor="call-notes">Call notes</label>
-                <textarea
+                <Textarea
+                  standalone
                   id="call-notes"
                   rows={7}
                   maxLength={6000}
@@ -787,7 +799,7 @@ export default function CallRoom({
           </section>
           <details>
             <summary>Call brief</summary>
-            <p>{exercise.instructions}</p>
+            <p>{displayText(exercise.instructions)}</p>
           </details>
           {['guided', 'practice'].includes(exercise.mode) && exercise.call!.anchors.length > 0 && (
             <details data-testid="call-anchors">

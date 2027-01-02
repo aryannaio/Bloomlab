@@ -1,3 +1,4 @@
+import { PageHeader, Select, Input, Button } from '@bloomlab/design-system';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import type { AiMode, AiSettings } from '@bloomlab/shared';
@@ -46,11 +47,16 @@ export default function AiSettingsScreen() {
   }
   return (
     <section className={styles.screen} aria-labelledby="ai-settings-title">
-      <h1 id="ai-settings-title">AI settings</h1>
-      <p>AI helps evaluate reasoning. Your Labs and deterministic exercises work with AI Off.</p>
+      <PageHeader
+        id="ai-settings-title"
+        intro="Choose how much help you want from AI when you practise."
+      >
+        AI settings
+      </PageHeader>
       <label>
         AI Coaching
-        <select
+        <Select
+          standalone
           value={mode}
           disabled={busy}
           onChange={(e) => {
@@ -65,7 +71,7 @@ export default function AiSettingsScreen() {
           <option>Off</option>
           <option>Limited</option>
           <option>Full</option>
-        </select>
+        </Select>
       </label>
       <p>
         Limited evaluates submitted rubrics and interprets negotiation language. Full also permits
@@ -73,7 +79,8 @@ export default function AiSettingsScreen() {
       </p>
       <label>
         Personal monthly limit in dollars
-        <input
+        <Input
+          standalone
           type="number"
           min="0"
           max="1000"
@@ -82,7 +89,8 @@ export default function AiSettingsScreen() {
           onChange={(e) => setLimit(e.target.value)}
         />
       </label>
-      <button
+      <Button
+        type="submit"
         disabled={
           busy ||
           limit === '' ||
@@ -93,7 +101,7 @@ export default function AiSettingsScreen() {
         onClick={() => void save()}
       >
         {busy ? 'Saving…' : 'Save AI settings'}
-      </button>
+      </Button>
       {message && <p role="status">{message}</p>}
       {settings ? (
         <>
@@ -111,13 +119,15 @@ export default function AiSettingsScreen() {
           {settings.reserved_usd > 0 && (
             <p>${settings.reserved_usd.toFixed(2)} reserved for pending or unconfirmed requests.</p>
           )}
-          <ul>
-            {settings.categories.map((c) => (
-              <li key={c.category}>
-                {c.category.replaceAll('_', ' ')}: ${c.cost_usd.toFixed(2)}
-              </li>
-            ))}
-          </ul>
+          {settings.categories.length > 0 && (
+            <ul>
+              {settings.categories.map((c) => (
+                <li key={c.category}>
+                  {c.category.replaceAll('_', ' ')}: ${c.cost_usd.toFixed(2)}
+                </li>
+              ))}
+            </ul>
+          )}
         </>
       ) : (
         <p>Link this device to see account usage and save server settings.</p>

@@ -1,3 +1,4 @@
+import { IconCalendar, IconRepeat } from '@bloomlab/design-system';
 import { memo, useState } from 'react';
 
 import { Button, Field, Input, Meta, Select, ToolPanel } from '@bloomlab/design-system';
@@ -663,7 +664,7 @@ function TestPanelInner({
       {chosen && (
         <div className={styles.formGrid} style={{ marginTop: 'var(--bl-space-4)' }}>
           <form
-            className={styles.row}
+            className={styles.reply}
             onSubmit={(event) => {
               event.preventDefault();
               if (!reply.trim()) return;
@@ -679,7 +680,7 @@ function TestPanelInner({
             >
               <Input value={reply} onChange={(event) => setReply(event.target.value)} />
             </Field>
-            <Button type="submit" size="sm" variant="secondary" disabled={busy || !reply.trim()}>
+            <Button type="submit" variant="secondary" disabled={busy || !reply.trim()}>
               Send reply
             </Button>
           </form>
@@ -695,21 +696,24 @@ function TestPanelInner({
               }}
             >
               <ZonedDateTime
+                compact
                 label={`${chosen.first_name} books on ${calendar.name}`}
                 value={bookingAt}
                 zone={calendarZone(account, calendar)}
                 onChange={setBookingAt}
               />
-              <Button type="submit" size="sm" variant="secondary" disabled={busy || !bookingAt}>
+              <Button type="submit" variant="secondary" disabled={busy || !bookingAt}>
                 Book
               </Button>
             </form>
           )}
           {(scenario.injectable_events ?? []).length > 0 && (
             <div className={styles.actions} role="group" aria-label="Scenario events">
+              <h3>Try a situation</h3>
               {(scenario.injectable_events ?? []).map((action) => (
                 <Button
                   key={action.id}
+                  className={styles.situation}
                   size="sm"
                   variant="ghost"
                   disabled={busy}
@@ -717,6 +721,11 @@ function TestPanelInner({
                     void perform((current) => injectScenarioAction(current, scenario, action.id))
                   }
                 >
+                  {/cancel/i.test(action.description ?? '') ? (
+                    <IconCalendar size={16} />
+                  ) : (
+                    <IconRepeat size={16} />
+                  )}
                   {action.description ?? action.id}
                 </Button>
               ))}

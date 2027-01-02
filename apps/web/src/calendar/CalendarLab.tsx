@@ -1,3 +1,5 @@
+import { ResetAction } from '../simulator/ResetAction';
+import { displayText, IconClock, IconBriefcase, IconCalendar } from '@bloomlab/design-system';
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'react-router';
 
@@ -10,6 +12,11 @@ import {
   Sheet,
   StatusPill,
   ToolPanel,
+  PageHeader,
+  IconClients,
+  IconRecords,
+  IconChevronDown,
+  IconPlus,
 } from '@bloomlab/design-system';
 import { calendarZone, validateCalendar, type Calendar, type Slot } from '@bloomlab/simulator-core';
 
@@ -109,7 +116,6 @@ export default function CalendarLab() {
   const [pickedContact, setPickedContact] = useState<string | null>(null);
   const [bookedBy, setBookedBy] = useState<'customer' | 'staff'>('customer');
   const [watermark, setWatermark] = useState<number | null>(null);
-  const [confirmingReset, setConfirmingReset] = useState(false);
 
   const account = run?.state.account ?? null;
   const saved: Calendar | null =
@@ -256,7 +262,7 @@ export default function CalendarLab() {
   if (!scenario || !run || !account || !draft) {
     return (
       <div className={styles.screen}>
-        <h1 className={styles.title}>Calendar Lab</h1>
+        <PageHeader>Calendar Lab</PageHeader>
         <p className={styles.muted}>{problem ?? 'This scenario is not available.'}</p>
       </div>
     );
@@ -265,35 +271,81 @@ export default function CalendarLab() {
   const calendars = Object.values(account.calendars).sort((a, b) => a.name.localeCompare(b.name));
   const dirty = !saved || !sameDefinition(saved, draft);
 
+  const icons = {
+    basics: IconCalendar,
+    availability: IconClock,
+    staff: IconClients,
+    service: IconBriefcase,
+    rules: IconRecords,
+  };
   const settings = (
-    <>
-      <div className={styles.groupTabs} role="tablist" aria-label="Calendar settings">
-        {GROUPS.map((name) => (
-          <button
-            key={name}
-            type="button"
-            role="tab"
-            aria-selected={group === name}
-            className={group === name ? `${styles.groupTab} ${styles.groupTabOn}` : styles.groupTab}
-            onClick={() => setGroup(name)}
-            data-testid={`group-${name}`}
-          >
-            {GROUP_LABELS[name]}
-          </button>
-        ))}
-      </div>
-      <div role="tabpanel" aria-label={GROUP_LABELS[group]}>
-        <Settings group={group} draft={draft} account={account} onChange={change} />
-        {group === 'service' && (
-          <Resources
-            busy={busy}
-            onSave={(resource) => act((current) => saveResource(current, scenario, resource))}
-          />
-        )}
-      </div>
-    </>
+    <div className={styles.sections}>
+      {GROUPS.map((name) => {
+        const Icon = icons[name];
+        return (
+          <div key={name} className={styles.setting}>
+            <button
+              type="button"
+              data-testid={`group-${name}`}
+              aria-expanded={group === name}
+              onClick={() => setGroup(name)}
+            >
+              <Icon size={16} />
+              {GROUP_LABELS[name]}
+              <IconChevronDown size={16} />
+            </button>
+            {group === name && (
+              <div className={styles.settingBody} role="region" aria-label={GROUP_LABELS[name]}>
+                <Settings
+                  key={draft.id}
+                  group={group}
+                  draft={draft}
+                  account={account}
+                  onChange={change}
+                />
+                {group === 'service' && (
+                  <Resources
+                    busy={busy}
+                    onSave={(resource) =>
+                      act((current) => saveResource(current, scenario, resource))
+                    }
+                  />
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
   );
-
+  const booking = (
+    <ToolPanel title="Test a booking" className={styles.bookingPanel} density="high">
+      {saved && errors.length === 0 ? (
+        <BookingPanel
+          account={account}
+          calendar={saved}
+          zone={zone}
+          slot={selectedAppointment ? null : chosen}
+          contactId={contactId}
+          serviceId={serviceId}
+          staffId={staffId}
+          bookedBy={bookedBy}
+          busy={busy}
+          onContact={setPickedContact}
+          onService={(id) => inScope({ serviceId: id, chosen: null, selected: null })}
+          onStaff={(id) => inScope({ staffId: id, chosen: null, selected: null })}
+          onBookedBy={setBookedBy}
+          onBook={() => void book()}
+        />
+      ) : (
+        <p className={styles.muted} data-testid="booking-blocked">
+          {saved
+            ? 'Fix the errors above before booking against this calendar.'
+            : 'Save this calendar first.'}
+        </p>
+      )}
+    </ToolPanel>
+  );
   return (
     <div
       className={styles.screen}
@@ -302,28 +354,51 @@ export default function CalendarLab() {
       aria-busy={busy}
     >
       <header className={styles.header}>
-        <h1 className={styles.title}>Calendar Lab</h1>
-        <p className={styles.lead}>
-          Scheduling for {scenario.title}. Set what the appointment is, when it can happen and who
-          takes it, then book one and watch the same account react.
-        </p>
+        <PageHeader
+          actions={
+            <ResetAction
+              lab="calendar"
+              busy={busy}
+              onReset={() => {
+                setStored(null);
+                setScope({ key: '', chosen: null, selected: null, serviceId: '', staffId: '' });
+                setWatermark(null);
+                void reset();
+              }}
+            />
+          }
+          facts={
+            <dl className={styles.facts}>
+              <div>
+                <dt>
+                  <IconBriefcase size={16} />
+                  Account
+                </dt>
+                <dd>{displayText(account.account.name)}</dd>
+              </div>
+              <div>
+                <dt>
+                  <IconClock size={16} />
+                  Simulator time
+                </dt>
+                <dd>{clockTime(run.state.clock.now, run.state.clock.timezone)}</dd>
+              </div>
+              <div>
+                <dt>
+                  <IconCalendar size={16} />
+                  Appointments
+                </dt>
+                <dd>{Object.keys(account.appointments).length}</dd>
+              </div>
+            </dl>
+          }
+          intro="Set your hours and test a booking."
+        >
+          Calendar Lab
+        </PageHeader>
       </header>
 
       <div className={styles.accountBar}>
-        <dl className={styles.facts}>
-          <div>
-            <dt>Account</dt>
-            <dd>{account.account.name}</dd>
-          </div>
-          <div>
-            <dt>Simulator time</dt>
-            <dd>{clockTime(run.state.clock.now, run.state.clock.timezone)}</dd>
-          </div>
-          <div>
-            <dt>Appointments</dt>
-            <dd>{Object.keys(account.appointments).length}</dd>
-          </div>
-        </dl>
         <div className={styles.runControls}>
           {runs.length > 1 && (
             <Field label="Saved run">
@@ -340,37 +415,6 @@ export default function CalendarLab() {
               </Select>
             </Field>
           )}
-          {confirmingReset ? (
-            <>
-              <span className={styles.rowNote}>Reset the whole account?</span>
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  setConfirmingReset(false);
-                  setStored(null);
-                  setScope({ key: '', chosen: null, selected: null, serviceId: '', staffId: '' });
-                  setWatermark(null);
-                  void reset();
-                }}
-                disabled={busy}
-                data-testid="calendar-reset-confirm"
-              >
-                Reset account
-              </Button>
-              <Button variant="ghost" onClick={() => setConfirmingReset(false)}>
-                Keep it
-              </Button>
-            </>
-          ) : (
-            <Button
-              variant="secondary"
-              onClick={() => setConfirmingReset(true)}
-              disabled={busy}
-              data-testid="calendar-reset"
-            >
-              Reset account
-            </Button>
-          )}
         </div>
       </div>
 
@@ -382,8 +426,10 @@ export default function CalendarLab() {
       {problem && <p className={styles.refusal}>{problem}</p>}
 
       <div className={styles.calendarBar}>
-        <Field label="Calendar">
+        <label className={styles.pick}>
+          Calendar
           <Select
+            standalone
             value={calendarId ?? ''}
             onChange={(event) => setParam({ calendar: event.target.value })}
             data-testid="calendar-picker"
@@ -395,8 +441,13 @@ export default function CalendarLab() {
               </option>
             ))}
           </Select>
-        </Field>
-        <Button variant="secondary" onClick={addCalendar} data-testid="calendar-add">
+        </label>
+        <Button
+          icon={<IconPlus size={16} />}
+          variant="secondary"
+          onClick={addCalendar}
+          data-testid="calendar-add"
+        >
           New calendar
         </Button>
         <div className={styles.saveState} data-testid="calendar-save-state">
@@ -444,7 +495,7 @@ export default function CalendarLab() {
         <ToolPanel
           title={
             saved
-              ? `${saved.name} — the next ${VISIBLE_DAYS} days`
+              ? `${saved.name}, next ${VISIBLE_DAYS} days`
               : 'Save this calendar to see its times'
           }
           className={styles.schedulePanel}
@@ -463,7 +514,16 @@ export default function CalendarLab() {
                 calendar={saved}
                 zone={zone}
                 chosen={chosen}
-                onChoose={(slot) => inScope({ chosen: slot })}
+                onChoose={(slot) => {
+                  inScope({ chosen: slot });
+                  if (!selectedAppointment)
+                    requestAnimationFrame(() =>
+                      document
+                        .querySelector('[data-testid="booking-contact"]')
+                        ?.closest('section')
+                        ?.scrollIntoView?.({ block: 'nearest' }),
+                    );
+                }}
                 selectedAppointment={selected}
                 onSelectAppointment={(id) => inScope({ selected: id })}
               />
@@ -475,41 +535,18 @@ export default function CalendarLab() {
           )}
         </ToolPanel>
 
-        {!narrow && (
-          <ToolPanel title="Configuration" className={styles.settingsPanel} density="high">
-            {settings}
-          </ToolPanel>
-        )}
+        <div className={styles.side}>
+          {chosen && !selectedAppointment && booking}
+          {!narrow && (
+            <ToolPanel title="Configuration" className={styles.settingsPanel} density="high">
+              {settings}
+            </ToolPanel>
+          )}
+          {(!chosen || selectedAppointment) && booking}
+        </div>
       </div>
 
       <div className={styles.lower}>
-        <ToolPanel title="Test a booking" className={styles.bookingPanel} density="high">
-          {saved && errors.length === 0 ? (
-            <BookingPanel
-              account={account}
-              calendar={saved}
-              zone={zone}
-              slot={selectedAppointment ? null : chosen}
-              contactId={contactId}
-              serviceId={serviceId}
-              staffId={staffId}
-              bookedBy={bookedBy}
-              busy={busy}
-              onContact={setPickedContact}
-              onService={(id) => inScope({ serviceId: id, chosen: null, selected: null })}
-              onStaff={(id) => inScope({ staffId: id, chosen: null, selected: null })}
-              onBookedBy={setBookedBy}
-              onBook={() => void book()}
-            />
-          ) : (
-            <p className={styles.muted} data-testid="booking-blocked">
-              {saved
-                ? 'Fix the errors above before booking against this calendar.'
-                : 'Save this calendar first.'}
-            </p>
-          )}
-        </ToolPanel>
-
         <ToolPanel title="Appointments" className={styles.appointmentPanel} density="high">
           {saved && (
             <Appointments

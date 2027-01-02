@@ -1,3 +1,4 @@
+import { eventTime } from '../app/displayTime';
 import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Meta, Button, Surface, usePrefersReducedMotion } from '@bloomlab/design-system';
@@ -100,7 +101,8 @@ export function Replay({ replay, fresh = false }: { replay: RunReplay; fresh?: b
               key={event.index}
               aria-current={!reduced && event === replay.events[index] ? 'step' : undefined}
             >
-              <time>{event.at}</time> — {event.type.replaceAll('.', ' ')}
+              <time dateTime={event.at}>{eventTime(event.at)}</time> ·{' '}
+              {event.type.replaceAll('.', ' ')}
               {typeof event.fields.body === 'string' && <p>{event.fields.body}</p>}
               {typeof event.fields.tag === 'string' && <p>Tag: {event.fields.tag}</p>}
             </li>

@@ -52,7 +52,8 @@ const page = {
   ...connection,
   async send(method, params) {
     // Includes navigations issued by the semantic fixture helpers. Held imports are not jobs.
-    if (method === 'Page.navigate') await interceptions.drain();
+    if (method === 'Page.navigate')
+      await interceptions.beforeNavigation(() => sleep(CONTROLLED_STATE_POLL_MS));
     return connection.send(method, params);
   },
 };
@@ -117,7 +118,7 @@ const SPECIAL = {
   skills: { selector: 'main button[aria-pressed="false"]', outcome: 'pressed' },
   crm: { label: 'Pipeline', outcome: 'current-area' },
   workflow: { label: 'Settings', outcome: 'workflow-settings' },
-  funnel: { selector: '[data-testid="funnel-mode-preview"]', outcome: 'pressed' },
+  funnel: { selector: '[data-testid="funnel-new"]', outcome: 'funnel-draft' },
   calendar: { selector: '[data-testid="calendar-add"]', outcome: 'calendar-draft' },
   reporting: { selector: '[data-testid="run-window"]', outcome: 'reporting-result' },
   'exercise-say-it': { label: 'Open notes', outcome: 'call-notes' },
@@ -211,6 +212,7 @@ async function nativeAction(screen, state) {
     pressed: `document.querySelector('[data-exact-action]')?.getAttribute('aria-pressed')==='true'`,
     'current-area': `document.querySelector('[data-exact-action]')?.getAttribute('aria-current')==='page'`,
     'workflow-settings': `new URLSearchParams(location.search).get('node')==='settings'`,
+    'funnel-draft': `document.querySelector('[data-testid="funnel-mode-build"]')?.getAttribute('aria-pressed')==='true' && !!document.querySelector('[data-testid="funnel-mode-preview"]')`,
     'calendar-draft': `document.querySelector('[data-testid="calendar-save"]')?.disabled===false`,
     'reporting-result': `!!document.querySelector('[data-testid="largest-loss"]')`,
     'call-notes': `!!document.querySelector('#call-notes-panel textarea')`,
@@ -290,7 +292,7 @@ async function routeState(screen, state) {
     const recovery = screen.path === '/' ? '/campaign' : '/';
     await click(page, `nav a[href="${recovery}"]`);
     await wait(
-      `location.pathname===${JSON.stringify(recovery)}&&!!document.querySelector('main h1')`,
+      `location.pathname===${JSON.stringify(recovery)}&&!!document.querySelector('main h1')&&!document.querySelector('main [role="alert"] h1')`,
       'Failure recovery navigation',
     );
   }
@@ -301,6 +303,8 @@ try {
   await page.send('Network.enable');
   await page.send('Network.setCacheDisabled', { cacheDisabled: true });
   await page.send('Network.setBypassServiceWorker', { bypass: true });
+  page.on('Network.requestWillBeSent', interceptions.requestStarted);
+  page.on('Network.loadingFinished', interceptions.loadingFinished);
   page.on('Network.loadingFailed', interceptions.loadingFailed);
   await page.send('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] });
   page.on('Fetch.requestPaused', (event) => {

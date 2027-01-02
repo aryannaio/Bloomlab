@@ -1,3 +1,4 @@
+import { displayTime } from '../app/displayTime';
 import {
   calendarSlots,
   calendarZone,
@@ -85,27 +86,8 @@ export function nextDate(date: string): string {
   return `${pad(next.getUTCFullYear(), 4)}-${pad(next.getUTCMonth() + 1)}-${pad(next.getUTCDate())}`;
 }
 
-const TIME = new Map<string, Intl.DateTimeFormat>();
-
-function timeFormatter(zone: string): Intl.DateTimeFormat {
-  const held = TIME.get(zone);
-  if (held) return held;
-  const made = new Intl.DateTimeFormat('en-GB', {
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone: zone,
-  });
-  TIME.set(zone, made);
-  return made;
-}
-
-/** A time of day in the calendar's zone — never the device's, which is not the account's. */
 export function clockTime(iso: string, zone: string): string {
-  try {
-    return timeFormatter(zone).format(new Date(instant(iso)));
-  } catch {
-    return iso;
-  }
+  return displayTime(iso, zone, 'time');
 }
 
 const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -115,7 +97,7 @@ export const dayName = (weekday: number): string => DAY_NAMES[weekday - 1] ?? ''
 
 export function dayLabel(date: string): string {
   const [, month, day] = date.split('-').map(Number);
-  return `${day} ${MONTHS[(month ?? 1) - 1] ?? ''}`;
+  return `${MONTHS[(month ?? 1) - 1] ?? ''} ${day}`;
 }
 
 /** Minutes as a person would say them: "45 minutes", "1 hour", "1 hour 30". */

@@ -19,10 +19,8 @@
   padding: var(--pad);
   border: 1px solid #d0ccf9;
   border-radius: 22px;
-  background:
-    radial-gradient(ellipse at 64% 145%, #ffb5e7, transparent 42%),
-    radial-gradient(ellipse at 76% -20%, #98d5ff, transparent 58%),
-    linear-gradient(117deg, #f3f0ff, #cdc6ff 65%, #e5e8ff);
+  background: white;
+  border-inline-start: 4px solid var(--bl-area-strong);
 }
 .dashboard header > div:last-child {
   display: grid;
@@ -30,7 +28,7 @@
   font-size: 14px;
 }
 .dashboard header h2 {
-  font-size: clamp(28px, 4cqi, 44px);
+  font-size: var(--bl-font-size-3xl);
   margin: 0;
 }
 .dashboard header small {
@@ -67,7 +65,7 @@
 .dashboard .row h2,
 .dashboard h3 {
   margin: 0;
-  font-size: clamp(20px, 2.3cqi, 25px);
+  font-size: var(--bl-font-size-xl);
 }
 .dashboard p {
   font-size: 15px;
@@ -96,6 +94,9 @@
 .steps i[data-done='true'] {
   background: var(--accent);
 }
+.move + .move {
+  margin-top: 8px;
+}
 .move {
   border-top: 1px solid var(--edge);
   padding: 8px 0;
@@ -105,7 +106,7 @@
   border-radius: 15px;
   background: #f5f3ff;
   padding: 9px 12px;
-  margin: 10px -12px;
+  margin: 10px 0;
 }
 .move[data-first='true'] + .move {
   border-top: 0;
@@ -139,6 +140,7 @@
   color: var(--accent);
 }
 .move > div {
+  margin-top: 8px;
   margin-left: 33px;
 }
 .dashboard .move p {
@@ -185,7 +187,8 @@
 }
 .amount b {
   display: block;
-  font: 700 clamp(25px, 3.2cqi, 39px)/1.2 var(--bl-font-display);
+  font: 700 28px/1.2 var(--bl-font-display);
+  font-variant-numeric: tabular-nums;
   letter-spacing: -0.04em;
   margin-bottom: 4px;
 }
@@ -263,8 +266,32 @@
   padding: 12px;
   border-radius: 12px;
 }
-.metrics > div:nth-child(5) {
-  background: #dff3ff;
+.metrics > div[data-palette] {
+  background: var(--bl-area-soft);
+  color: var(--bl-area-ink);
+  margin: 0;
+}
+.metrics dt svg {
+  display: block;
+  margin-bottom: 8px;
+}
+.metrics dt {
+  color: inherit;
+}
+.metrics {
+  container-type: inline-size;
+}
+.metrics > div {
+  min-width: 0;
+}
+.dashboard .card {
+  padding: 20px;
+}
+.dashboard .card > :first-child {
+  margin-top: 0;
+}
+.dashboard .card > :last-child {
+  margin-bottom: 0;
 }
 .metrics dt {
   color: var(--muted);
@@ -272,7 +299,8 @@
   font-size: 14px;
 }
 .metrics dd {
-  font: 700 24px/1.2 var(--bl-font-display);
+  font: 700 28px/1.2 var(--bl-font-display);
+  font-variant-numeric: tabular-nums;
   margin: 0;
 }
 @container (max-width:850px) {
@@ -305,4 +333,8 @@
     margin-inline: -6px;
     padding-inline: 8px;
   }
+}
+.moneyCard .capacity {
+  margin-top: 8px;
+  padding-top: 12px;
 }

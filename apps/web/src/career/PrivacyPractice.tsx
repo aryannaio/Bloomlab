@@ -1,3 +1,4 @@
+import { Button } from '@bloomlab/design-system';
 import { useState } from 'react';
 import { privacyCases } from './privacyCases';
 import styles from './SkillsLab.module.css';
@@ -34,14 +35,14 @@ export function PrivacyPractice() {
             <p>{current.scenario}</p>
             <strong>{current.question}</strong>
             {current.options.map(([label], i) => (
-              <button
+              <Button
                 key={label}
                 style={{ display: 'block', textAlign: 'left', width: '100%', marginTop: 8 }}
                 aria-pressed={choice === i}
                 onClick={() => pick(i)}
               >
                 {label}
-              </button>
+              </Button>
             ))}
             <div role="status">
               {choice !== undefined && (
@@ -56,9 +57,9 @@ export function PrivacyPractice() {
               )}
             </div>
             {correct && (
-              <button className="cs-main" onClick={() => go(index + 1)}>
+              <Button variant="primary" onClick={() => go(index + 1)}>
                 {index + 1 === privacyCases.length ? 'Finish practice' : 'Next decision'}
-              </button>
+              </Button>
             )}
           </>
         ) : (
@@ -68,7 +69,7 @@ export function PrivacyPractice() {
               Swap roles with a partner. Explain which reminder you paused, what you verified and
               who handles a possible disclosure. Use a fictional record.
             </p>
-            <button onClick={() => go(0)}>Practice again</button>
+            <Button onClick={() => go(0)}>Practice again</Button>
           </div>
         )}
       </div>

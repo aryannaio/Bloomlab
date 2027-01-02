@@ -1,8 +1,22 @@
+import { displayText } from '@bloomlab/design-system';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 
-import { Button, Field, Select, Stack, StatusPill, Surface } from '@bloomlab/design-system';
+import {
+  Button,
+  BandArt,
+  IconBolt,
+  IconCalendar,
+  IconChat,
+  IconClients,
+  IconMap,
+  IconRecords,
+  Stack,
+  StatusPill,
+  Surface,
+  PageHeader,
+} from '@bloomlab/design-system';
 import { validateScenario, type SimulatorScenario } from '@bloomlab/simulator-core';
 
 import { content } from '../content/bundle';
@@ -63,30 +77,34 @@ export default function Playground() {
   return (
     <Stack as="section" gap={4} className={styles.screen} aria-labelledby="playground-title">
       <div className={styles.header}>
-        <h1 id="playground-title" className={styles.title}>
+        <PageHeader
+          id="playground-title"
+          intro="Choose a scenario and try your unlocked tools without a grade."
+        >
           Playground
-        </h1>
-        <p className={styles.lead}>
-          Try things with no exercise attached. Pick a scenario, open it in a Lab, and use whatever
-          you have unlocked. Nothing here is graded.
-        </p>
+        </PageHeader>
       </div>
 
       <Surface tone="snow" padding="md">
         <div className={styles.scenarioRow}>
-          <Field label="Scenario" id="playground-scenario" className={styles.scenarioChoice}>
-            <Select
-              value={scenario?.id ?? ''}
-              title={scenario?.title ?? scenario?.id ?? ''}
-              onChange={(event) => setScenarioId(event.target.value)}
-            >
-              {scenarios.map((row) => (
-                <option key={row.id} value={row.id}>
-                  {row.title ?? row.id}
-                </option>
-              ))}
-            </Select>
-          </Field>
+          <div role="group" aria-label="Scenario" className={styles.choices}>
+            {scenarios.map((row, i) => (
+              <button
+                type="button"
+                key={row.id}
+                data-scenario={row.id}
+                aria-pressed={row.id === scenarioId}
+                data-palette={['sky', 'lavender', 'peach', 'teal'][i % 4]}
+                onClick={() => setScenarioId(row.id)}
+              >
+                <BandArt
+                  area={/book|show/i.test(row.title ?? '') ? 'calendar' : 'playground'}
+                  icon={/message|text/i.test(row.title ?? '') ? IconChat : IconMap}
+                />
+                {displayText(row.title ?? row.id)}
+              </button>
+            ))}
+          </div>
           <p className={styles.muted}>
             {runsOfChosen.length === 0
               ? 'Not opened yet. The first Lab you open starts a run and keeps it.'
@@ -149,23 +167,34 @@ export default function Playground() {
                   via === 'skill'
                     ? `From ${content.skills.find((skill) => skill.id === by)?.title ?? by}`
                     : `Met in ${scenarios.find((row) => row.id === by)?.title ?? by}`;
+                const Icon = /calendar/i.test(feature.area)
+                  ? IconCalendar
+                  : /contact|crm/i.test(feature.area)
+                    ? IconClients
+                    : /message|sms|email/i.test(feature.official_name)
+                      ? IconChat
+                      : /workflow/i.test(feature.area)
+                        ? IconBolt
+                        : IconRecords;
                 return (
                   <li key={feature.id} className={styles.feature} data-feature={feature.id}>
-                    <span className={styles.featureName}>{feature.official_name}</span>
+                    <span className={styles.featureName}>
+                      <Icon size={17} /> {feature.official_name}
+                    </span>
                     <span className={styles.featureArea}>{feature.area}</span>
                     <StatusPill
                       label={
                         feature.simulation_fidelity === 'A'
                           ? 'Simulated'
                           : feature.simulation_fidelity === 'B'
-                            ? 'Training approximation'
+                            ? 'Close to GHL'
                             : 'Practised in GHL'
                       }
                       tone={simulated ? 'success' : 'neutral'}
                       glyph={simulated ? 'check' : 'dash'}
                     />
-                    <span className={styles.featureVia} title={encounter}>
-                      {encounter}
+                    <span className={styles.featureVia} title={displayText(encounter)}>
+                      {encounter.replace(/^Met in .+? — /, 'Met in ').replaceAll(' — ', ' · ')}
                     </span>
                   </li>
                 );
