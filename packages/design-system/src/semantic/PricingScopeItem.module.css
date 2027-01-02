@@ -26,7 +26,7 @@
 .label {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 8px;
   min-width: 0;
   cursor: pointer;
 }
@@ -62,4 +62,8 @@
   color: var(--bl-color-text-soft);
   font-family: var(--bl-font-ui);
   font-size: var(--bl-font-size-xs);
+}
+
+.none {
+  color: var(--bl-ink-muted, #54546c);
 }

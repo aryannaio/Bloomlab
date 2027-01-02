@@ -1,3 +1,4 @@
+import { Select, Button, Textarea } from '@bloomlab/design-system';
 import { useState } from 'react';
 import { command, lookup, type Context } from './course';
 
@@ -20,7 +21,8 @@ export function Rehearsal({ ctx }: { ctx: Context }) {
     >
       <div className="cs-rolehead">
         <h2>Practise a buyer conversation</h2>
-        <select
+        <Select
+          standalone
           aria-label="Buyer objection"
           value={index}
           disabled={ctx.busy}
@@ -37,7 +39,7 @@ export function Rehearsal({ ctx }: { ctx: Context }) {
               {lookup(ctx.course, 'rehearsal-' + i) ? ' ✓' : ''}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
       <p>
         Try it in writing or aloud. Switch roles after each round. Checkmarks mean you saved a
@@ -49,14 +51,14 @@ export function Rehearsal({ ctx }: { ctx: Context }) {
       </div>
       <div className="cs-moves">
         {scene.moves.map((v, i) => (
-          <button
+          <Button
             key={v}
             aria-pressed={i === move}
             disabled={ctx.busy || reply !== undefined}
             onClick={() => pick(i)}
           >
             {v}
-          </button>
+          </Button>
         ))}
       </div>
       {move !== undefined && (
@@ -75,7 +77,8 @@ export function Rehearsal({ ctx }: { ctx: Context }) {
           <p>{scene.close}</p>
           <label>
             Your reply and one next question
-            <textarea
+            <Textarea
+              standalone
               rows={3}
               maxLength={1200}
               readOnly={ctx.busy}
@@ -92,8 +95,8 @@ export function Rehearsal({ ctx }: { ctx: Context }) {
                 Saved elsewhere. Copy your draft before loading the latest reply.
               </span>
             ) : (
-              <button
-                className="cs-main"
+              <Button
+                variant="primary"
                 disabled={ctx.busy || !reply?.trim()}
                 onClick={async () => {
                   if (reply && (await ctx.update(command(field, reply.trim(), item))))
@@ -101,12 +104,12 @@ export function Rehearsal({ ctx }: { ctx: Context }) {
                 }}
               >
                 Save private reply
-              </button>
+              </Button>
             )}
             {reply !== undefined ? (
-              <button disabled={ctx.busy} onClick={() => write(undefined)}>
+              <Button disabled={ctx.busy} onClick={() => write(undefined)}>
                 {stale ? 'Load latest' : 'Discard changes'}
-              </button>
+              </Button>
             ) : (
               item && <span>Saved privately</span>
             )}

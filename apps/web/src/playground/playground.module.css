@@ -7,16 +7,6 @@
 .header {
   display: grid;
   gap: var(--bl-space-2);
-  max-width: 44rem;
-}
-
-.title {
-  margin: 0;
-  font-family: var(--bl-font-display);
-  font-size: var(--bl-font-size-2xl);
-  font-weight: var(--bl-font-weight-bold);
-  letter-spacing: var(--bl-font-tracking-display);
-  line-height: var(--bl-font-leading-tight);
 }
 
 .lead,
@@ -34,7 +24,6 @@
 .scenarioChoice {
   min-width: 0;
   width: 100%;
-  max-width: 480px;
 }
 
 .actions {
@@ -70,14 +59,6 @@
   margin: var(--bl-space-2) 0 0;
   padding-left: var(--bl-space-2);
   border-left: 3px solid var(--bl-color-warning, var(--bl-color-ink));
-}
-
-.scenarioChoice select {
-  width: 100%;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .section {
@@ -163,5 +144,91 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+}
+.screen .scenarioRow {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr;
+  min-width: 0;
+}
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 10px;
+
+  padding: 5px;
+}
+.choices button {
+  background: var(--bl-area-soft);
+  color: var(--bl-area-ink);
+  border: 2px solid transparent;
+  border-radius: 12px;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  padding: 12px;
+  font-size: 14px;
+  cursor: pointer;
+  text-align: center;
+}
+.choices svg {
+  height: 64px;
+  width: 100px;
+}
+.choices button[aria-pressed='true'],
+.choices button:hover {
+  border-color: currentColor;
+}
+.featureTable {
+  background: white;
+  border: 1px solid var(--bl-color-border);
+  border-radius: 16px;
+  padding: 10px;
+}
+.features {
+  gap: 0;
+}
+.features .feature {
+  border: 0;
+  border-top: 1px solid var(--bl-color-border);
+  border-radius: 0;
+}
+.featureName {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.featureName svg {
+  flex: none;
+}
+.feature .featureVia {
+  white-space: normal;
+  overflow: visible;
+  background: var(--bl-area-soft);
+  color: var(--bl-area-ink);
+  padding: 4px 8px;
+  font-size: 12px;
+  justify-self: start;
+  border-radius: 8px;
+}
+.featureTable .features {
+  margin-top: 8px;
+}
+.choices {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+}
+@media (max-width: 760px) {
+  .choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .choices button {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    padding: 8px;
+  }
+  .choices svg {
+    width: 75px;
+    height: 46px;
   }
 }

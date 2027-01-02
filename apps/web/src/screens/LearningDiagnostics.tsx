@@ -35,7 +35,7 @@ import styles from './LearningDiagnostics.module.css';
 import shared from './SystemDiagnostics.module.css';
 
 const skillTitle = (id: string) => content.skills.find((s) => s.id === id)?.title ?? id;
-const day = (iso: string | null) => (iso ? iso.slice(0, 10) : '—');
+const day = (iso: string | null) => (iso ? iso.slice(0, 10) : 'None');
 
 const KIND_LABELS: Record<EvidenceKind, string> = {
   exposure: 'Instructional exposure (read a unit)',
@@ -133,8 +133,8 @@ function CampaignRows() {
                       </>
                     ),
                   },
-                  { kind: 'text', label: <>next {row.next_required.join(', ') || '—'}</> },
-                  { kind: 'text', label: <>work ahead {row.work_ahead.join(', ') || '—'}</> },
+                  { kind: 'text', label: <>next {row.next_required.join(', ') || 'None'}</> },
+                  { kind: 'text', label: <>work ahead {row.work_ahead.join(', ') || 'None'}</> },
                 ]}
               />
             </p>
@@ -304,7 +304,7 @@ function EvidenceForm() {
           value={exerciseId}
           onChange={(event) => setExerciseId(event.target.value)}
         >
-          <option value="">— none —</option>
+          <option value="">None</option>
           {exercises.map((e) => (
             <option key={e.id} value={e.id}>
               {e.id} ({e.mode})

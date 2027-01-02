@@ -1,4 +1,4 @@
-import { Meta } from '@bloomlab/design-system';
+import { Meta, Textarea, Input } from '@bloomlab/design-system';
 import type { EvidenceItem, Exercise } from '@bloomlab/content-schema';
 
 import { wordCount } from '../sales';
@@ -71,7 +71,8 @@ export function WrittenAnswer({
               : []),
           ]}
         />
-        <textarea
+        <Textarea
+          standalone
           className={styles.textarea}
           rows={field.rows}
           value={value}
@@ -95,7 +96,8 @@ export function WrittenAnswer({
       {field.next_step && (
         <label className={styles.field}>
           <span className={styles.fieldLabel}>The one thing you are asking them to do</span>
-          <input
+          <Input
+            standalone
             type="text"
             className={styles.input}
             value={nextStep}

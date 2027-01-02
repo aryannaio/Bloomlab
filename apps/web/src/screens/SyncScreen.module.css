@@ -1,5 +1,14 @@
+.screen > section:has(> h2) {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.screen > section > button,
+.screen > section > label {
+  margin-block: 8px;
+}
 .screen {
-  max-width: 40rem;
+  min-width: 0;
 }
 
 .back {
@@ -7,20 +16,8 @@
   font-size: var(--bl-font-size-sm);
 }
 
-.title {
-  margin: 0 0 var(--bl-space-2);
-  font-family: var(--bl-font-display);
-  font-size: var(--bl-font-size-2xl);
-  font-weight: var(--bl-font-weight-bold);
-  letter-spacing: var(--bl-font-tracking-display);
-  line-height: var(--bl-font-leading-tight);
-}
-
 .heading {
-  margin: 0;
-  color: var(--bl-color-text-soft);
-  font-size: var(--bl-font-size-sm);
-  font-weight: var(--bl-font-weight-semibold);
+  font: 700 var(--bl-font-size-xl)/1.2 var(--bl-font-display);
 }
 
 .lede,
@@ -151,7 +148,7 @@
 .deviceText {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--bl-space-2);
   min-width: 0;
 }
 
@@ -177,4 +174,62 @@
   text-decoration: underline;
   text-decoration-color: rgba(22, 20, 43, 0.3);
   text-underline-offset: 3px;
+}
+.settings {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 20px;
+}
+.settings nav,
+.tiles > section {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  padding: 20px;
+  border: 1px solid var(--bl-color-border);
+  background: white;
+  border-radius: 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tiles > section > * {
+  margin: 0;
+  min-width: 0;
+}
+.settings nav {
+  align-self: start;
+  background: var(--bl-area-soft);
+}
+.tiles {
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.tiles > .statusCard {
+  grid-column: 1/-1;
+}
+.tiles > section > button {
+  justify-self: start;
+}
+.revoked {
+  color: var(--bl-color-text-soft);
+}
+.tiles h2 {
+  font-size: 21px;
+}
+@media (max-width: 1080px) {
+  .settings {
+    grid-template-columns: 1fr;
+  }
+  .settings nav {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 800px) {
+  .tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

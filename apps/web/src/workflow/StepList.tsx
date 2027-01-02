@@ -1,11 +1,6 @@
 import { memo } from 'react';
 
-import {
-  Button,
-  InkSurface,
-  WorkflowNode as NodeCard,
-  type WorkflowNodeStatus,
-} from '@bloomlab/design-system';
+import { Button, WorkflowNode as NodeCard, type WorkflowNodeStatus } from '@bloomlab/design-system';
 import type {
   AccountState,
   ExecutionRecord,
@@ -56,7 +51,7 @@ function StepListInner({
   const steps = orderedSteps(workflow);
   const trigger = paletteEntry(workflow.trigger.ghl_feature_id);
   return (
-    <InkSurface depth="deep" padding="none">
+    <div className={styles.canvas}>
       <ol className={styles.steps} aria-label="Workflow steps, in order">
         <li className={styles.step}>
           <NodeCard
@@ -136,7 +131,7 @@ function StepListInner({
           );
         })}
       </ol>
-    </InkSurface>
+    </div>
   );
 }
 

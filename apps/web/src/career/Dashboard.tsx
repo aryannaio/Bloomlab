@@ -1,3 +1,4 @@
+import { ActivityTiles } from './ActivityTiles';
 import {
   IconArrowRight,
   IconBolt,
@@ -5,6 +6,7 @@ import {
   IconChat,
   IconReport,
   IconSearch,
+  Button,
 } from '@bloomlab/design-system';
 import {
   at,
@@ -18,7 +20,7 @@ import {
   weeks,
   type Context,
 } from './course';
-import { measures, personalTarget, results } from './businessResults';
+import { personalTarget, results } from './businessResults';
 import { checklist, dailyPlan, type Move } from './dailyPlan';
 import { CapacityTool, NextContact } from './PlanTools';
 import { dueForMe } from './pipelineModel';
@@ -91,9 +93,9 @@ function DailyList({
             {!checked && (
               <div>
                 <p>{move.text}</p>
-                <button onClick={() => navigate(move.to, move.day)}>
+                <Button onClick={() => navigate(move.to, move.day)}>
                   {move.action} <IconArrowRight size={16} />
-                </button>
+                </Button>
               </div>
             )}
           </div>
@@ -128,7 +130,7 @@ function Income({ report, ctx }: { report: Report; ctx: Context }) {
               <circle cx="50" cy="50" r="42" />
               <circle cx="50" cy="50" r="42" pathLength="100" strokeDasharray={pct + ' 100'} />
             </svg>
-            <strong>{report.received ? pct + '%' : '—'}</strong>
+            <strong>{report.received ? pct + '%' : '0%'}</strong>
           </div>
         </div>
         <p>
@@ -138,7 +140,7 @@ function Income({ report, ctx }: { report: Report; ctx: Context }) {
               ? money(report.gap) + ' left to reach your goal.'
               : 'You reached your goal for this period.'}
         </p>
-        <button
+        <Button
           aria-expanded={editing}
           onClick={() => {
             if (editing && document.querySelector('.' + styles.receipts + ' [data-draft]')) {
@@ -152,7 +154,7 @@ function Income({ report, ctx }: { report: Report; ctx: Context }) {
         >
           {editing ? 'Hide income fields' : report.received ? 'Update income' : 'Add income'}{' '}
           <IconArrowRight size={16} />
-        </button>
+        </Button>
       </div>
       <div className={styles.receipts} hidden={!editing}>
         <p>
@@ -197,7 +199,7 @@ function Pair({ ctx, shared, navigate }: { ctx: Context; shared?: number; naviga
             <strong>Shared step · Session {sessionNumber(shared)}</strong>
           </p>
           <p>{weeks[Math.floor(shared / 7)]!.days[shared % 7]![3]}</p>
-          <button onClick={() => navigate('session', shared)}>Open shared step</button>
+          <Button onClick={() => navigate('session', shared)}>Open shared step</Button>
         </>
       )}
     </div>
@@ -209,17 +211,10 @@ function Activity({ report, open }: { report: Report; open: () => void }) {
     <section className={styles.card} aria-label="Shared sales activity">
       <div className={styles.row}>
         <h2>Bloomwired activity</h2>
-        <button onClick={open}>Log results</button>
+        <Button onClick={open}>Log results</Button>
       </div>
       <p>Shared totals for this training month. Count each conversation once.</p>
-      <dl className={styles.metrics}>
-        {measures.map((label, i) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{report.totals[i]?.toLocaleString('en-US')}</dd>
-          </div>
-        ))}
-      </dl>
+      <ActivityTiles totals={report.totals} />
       <p>
         <b>Next step</b> · {report.tip}
       </p>
@@ -280,9 +275,9 @@ export function Dashboard({
         <div className="cs-row" data-review-private>
           <b>Bloomi · Check-in due</b>
           {reminders.map((team) => (
-            <button key={String(team)} onClick={() => checkIn(team)}>
+            <Button key={String(team)} onClick={() => checkIn(team)}>
               {team ? 'Review Bloomwired plan' : 'Review my commitment'}
-            </button>
+            </Button>
           ))}
         </div>
       )}
@@ -309,7 +304,7 @@ export function Dashboard({
               <p>
                 {first.deal.date} · {first.deal.action}
               </p>
-              <button onClick={() => navigate('due')}>Open due actions</button>
+              <Button onClick={() => navigate('due')}>Open due actions</Button>
             </div>
           )}
           <Pair ctx={ctx} shared={plan.shared} navigate={navigate} />

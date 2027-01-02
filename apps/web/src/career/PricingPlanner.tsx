@@ -1,3 +1,4 @@
+import { Tabs, Button, Input, Textarea } from '@bloomlab/design-system';
 import { useState } from 'react';
 import { money } from './course';
 import { personalTarget } from './businessResults';
@@ -24,7 +25,7 @@ function Choice({
   change: (v: boolean) => void;
 }) {
   return (
-    <div className={styles.choice} role="group" aria-label={label}>
+    <Tabs variant="segment" role="group" aria-label={label}>
       {options.map((name, index) => (
         <button
           key={name}
@@ -34,7 +35,7 @@ function Choice({
           {name}
         </button>
       ))}
-    </div>
+    </Tabs>
   );
 }
 
@@ -47,7 +48,8 @@ function Fields({ input, change, keys }: FormProps & { keys: Field[] }) {
         return (
           <label key={key}>
             {labels[key]}
-            <input
+            <Input
+              standalone
               autoComplete="off"
               inputMode="decimal"
               maxLength={10}
@@ -262,11 +264,12 @@ export function PricingPlanner({ sheet }: { sheet?: string[] }) {
         <div>
           <h3>{monthly ? 'One month of support' : 'One project this month'}</h3>
           {sheet && (
-            <button onClick={loadQuote}>Load hours, rate, costs and fee from my estimate</button>
+            <Button onClick={loadQuote}>Load hours, rate, costs and fee from my estimate</Button>
           )}
           <label>
             Included work
-            <textarea
+            <Textarea
+              standalone
               rows={2}
               value={scope}
               maxLength={240}

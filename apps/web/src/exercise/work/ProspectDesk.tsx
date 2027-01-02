@@ -1,3 +1,4 @@
+import { Textarea } from '@bloomlab/design-system';
 import { useState } from 'react';
 
 import {
@@ -125,7 +126,8 @@ export function ProspectDesk({
 
           <label className={styles.field}>
             <span className={styles.fieldLabel}>Why</span>
-            <textarea
+            <Textarea
+              standalone
               className={styles.textarea}
               rows={4}
               value={answer.reason}

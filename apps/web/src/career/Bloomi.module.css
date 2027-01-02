@@ -3,8 +3,7 @@
   overflow-wrap: anywhere;
 }
 .hero,
-.topics,
-.switch {
+.topics {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -13,15 +12,14 @@
   gap: 16px;
   padding: clamp(12px, 2.2cqi, 24px);
   border-radius: 19px;
-  background:
-    radial-gradient(ellipse at top right, #ffdaee, transparent 50%),
-    linear-gradient(120deg, #eee9ff, #c8deff 85%);
+  background: white;
+  border-inline-start: 4px solid var(--bl-area-strong);
   border: 1px solid #dad6fa;
 }
 .bloomi .hero h2 {
   margin: 0;
   letter-spacing: -0.045em;
-  font-size: clamp(24px, 3.2cqi, 34px);
+  font-size: var(--bl-font-size-3xl);
 }
 .hero small {
   display: flex;
@@ -55,19 +53,12 @@
   border-radius: 50%;
   border: 4px solid #fff;
 }
-.switch {
-  margin-left: auto;
-  gap: 5px;
-  border-radius: 14px;
-  padding: 4px;
-  background: #ffffffa8;
-}
+
 .topics {
-  gap: 6px;
+  gap: 8px;
   margin: 16px 0;
 }
-.bloomi .topics button,
-.bloomi .switch button {
+.bloomi .topics button {
   flex: auto;
   min-height: 40px;
   padding: 7px 10px;
@@ -88,10 +79,10 @@
 }
 .bloomi .grid h3 {
   margin: 0 0 9px;
-  font-size: 21px;
+  font-size: var(--bl-font-size-lg);
 }
 .bloomi .exercise h3 {
-  font-size: clamp(23px, 2.7cqi, 30px);
+  font-size: var(--bl-font-size-xl);
 }
 .bloomi .grid p,
 .bloomi .grid li,
@@ -117,6 +108,9 @@
   margin-top: 16px;
   background: linear-gradient(135deg, #f1f5ff, #f7f2ff);
 }
+.notes > :is(p, strong, div, details) + :is(p, strong, div, details) {
+  margin-top: 8px;
+}
 .notes {
   background: #fcfbff;
 }
@@ -125,20 +119,6 @@
 .notes textarea,
 .chat textarea {
   max-width: 100%;
-  min-width: 0;
-}
-.chat select,
-.notes select {
-  font: inherit;
-  padding: 8px;
-  min-height: 44px;
-  border: 1px solid #cac9de;
-  border-radius: 10px;
-  background: white;
-  color: inherit;
-}
-.chat select {
-  width: 100%;
   min-width: 0;
 }
 .starters {
@@ -195,6 +175,10 @@
 .score meter {
   width: 100%;
   min-width: 0;
+}
+.history details p + b {
+  display: block;
+  margin-top: 8px;
 }
 .history {
   margin-top: 18px;
@@ -301,4 +285,23 @@
 }
 .starters .cs-row {
   margin-block: 0;
+}
+.grid .chat,
+.grid .notes,
+.grid .exercise {
+  padding: 20px;
+  margin: 0;
+}
+.grid .chat {
+  background: white;
+}
+.chat p + p,
+.grid > div > .notes {
+  margin-top: 12px;
+}
+.grid > :is(div, section) {
+  min-width: 0;
+}
+.grid .chat > :first-child {
+  margin-top: 0;
 }

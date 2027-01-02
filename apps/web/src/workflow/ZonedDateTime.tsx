@@ -5,11 +5,13 @@ import styles from './workflow.module.css';
 
 export function ZonedDateTime({
   label,
+  compact,
   value,
   zone,
   onChange,
 }: {
   label: string;
+  compact?: boolean;
   value: string;
   zone: string;
   onChange: (value: string) => void;
@@ -36,14 +38,15 @@ export function ZonedDateTime({
   };
   return (
     <div className={styles.dateTime}>
-      <Field label={`${label} date`}>
+      {compact && <strong>{label}</strong>}
+      <Field label={compact ? 'Date' : `${label} date`}>
         <Input
           type="date"
           value={fields.date}
           onChange={(event) => change({ date: event.target.value })}
         />
       </Field>
-      <Field label={`${label} time`}>
+      <Field label={compact ? 'Time' : `${label} time`}>
         <Input
           type="time"
           step={1}

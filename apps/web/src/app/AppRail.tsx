@@ -2,70 +2,31 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router';
 
 import {
-  IconBolt,
-  IconBook,
-  IconBriefcase,
   IconChevronLeft,
   IconChevronRight,
-  IconCalendar,
-  IconCampaign,
-  IconChat,
-  IconClients,
-  IconIncident,
-  IconFunnel,
-  IconHome,
   IconInfo,
-  IconMap,
   IconMore,
-  IconRecords,
-  IconReport,
-  IconReceipt,
-  IconSandbox,
-  IconSearch,
   VisuallyHidden,
   cx,
-  type IconProps,
 } from '@bloomlab/design-system';
+import { AREAS, type Area } from './areas';
 
 import { NavigationHint } from './NavigationHint';
 import { useFeatureFlags } from './featureFlagsContext';
 import styles from './AppRail.module.css';
 
-interface Area {
-  to: string;
-  label: string;
-  icon: (props: IconProps) => React.JSX.Element;
-  end?: boolean;
-}
-
-/** Current destinations only. Desktop groups learning, Labs and client work; phones keep
- * Home/Campaign/Skill Map/Workflow plus More regardless of desktop ordering. */
-const AREAS: Area[] = [
-  { to: '/', label: 'Home', icon: IconHome, end: true },
-  { to: '/campaign', label: 'Campaign', icon: IconCampaign },
-  { to: '/career', label: 'Career Studio', icon: IconBriefcase },
-  { to: '/skills', label: 'Skill Map', icon: IconMap },
-  { to: '/search', label: 'Search', icon: IconSearch },
-  { to: '/workflow', label: 'Workflow', icon: IconBolt },
-  { to: '/crm', label: 'CRM', icon: IconRecords },
-  { to: '/funnel', label: 'Funnel', icon: IconFunnel },
-  { to: '/calendar', label: 'Calendar', icon: IconCalendar },
-  { to: '/conversations', label: 'Inbox', icon: IconChat },
-  { to: '/reporting', label: 'Reporting', icon: IconReport },
-  { to: '/payments', label: 'Payments', icon: IconReceipt },
-  { to: '/incident', label: 'Incidents', icon: IconIncident },
-  { to: '/clients', label: 'Clients', icon: IconClients },
-  { to: '/portfolio', label: 'Portfolio', icon: IconBook },
-  { to: '/playground', label: 'Playground', icon: IconSandbox },
-];
-
 /** How many areas the phone bar shows beside More; the rest live in the More list. */
 const PHONE_PRIMARY = ['/', '/campaign', '/skills', '/workflow'];
-const GROUP_STARTS = ['/workflow', '/clients', '/playground'];
+const GROUP_TITLES: Record<string, string> = {
+  '/': 'Learn',
+  '/workflow': 'Practice labs',
+  '/clients': 'Client work',
+  '/playground': 'Tools',
+};
 
 const DEVELOPER: Area[] = [
-  { to: '/system', label: 'System', icon: IconInfo },
-  { to: '/design', label: 'Design', icon: IconMore },
+  { to: '/system', palette: 'slate', label: 'System', icon: IconInfo },
+  { to: '/design', palette: 'slate', label: 'Design', icon: IconMore },
 ];
 
 function Item({
@@ -82,8 +43,14 @@ function Item({
   const Icon = area.icon;
   return (
     <li className={className}>
+      {!collapsed && GROUP_TITLES[area.to] && (
+        <span className={styles.groupTitle} aria-hidden="true">
+          {GROUP_TITLES[area.to]}
+        </span>
+      )}
       <NavigationHint label={area.label} enabled={collapsed}>
         <NavLink
+          data-palette={area.palette}
           aria-label={area.label}
           to={area.to}
           end={area.end}
@@ -184,7 +151,7 @@ export function AppRail({
               collapsed={collapsed}
               className={cx(
                 !PHONE_PRIMARY.includes(area.to) && styles.secondary,
-                GROUP_STARTS.includes(area.to) && styles.groupStart,
+                area.to !== '/' && GROUP_TITLES[area.to] && styles.groupStart,
               )}
             />
           ))}

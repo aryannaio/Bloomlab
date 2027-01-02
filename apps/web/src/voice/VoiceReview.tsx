@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import type { VoiceCharacter, VoiceLine } from '@bloomlab/content-schema';
 import type { VoiceAssetStatus } from '@bloomlab/shared';
-import { Button, Meta } from '@bloomlab/design-system';
+import { Button, Meta, PageHeader, Select } from '@bloomlab/design-system';
 import { content } from '../content/bundle';
 import { voiceAudio, voiceLibrary } from './client';
 import styles from './VoiceReview.module.css';
@@ -141,7 +141,8 @@ function CharacterReview({ voice }: { voice: VoiceCharacter }) {
       </dl>
       <label>
         Authored line
-        <select
+        <Select
+          standalone
           value={line.id}
           data-testid="voice-line"
           onChange={(e) => setSelected(e.target.value)}
@@ -151,7 +152,7 @@ function CharacterReview({ voice }: { voice: VoiceCharacter }) {
               {l.kind} ({l.id})
             </option>
           ))}
-        </select>
+        </Select>
       </label>
       {current?.error && (
         <p role="alert">
@@ -180,12 +181,13 @@ export default function VoiceReview() {
   if (!voice) return <p>No voice characters are authored.</p>;
   return (
     <section className={styles.screen} aria-labelledby="voice-title">
+      <PageHeader id="voice-title">Voice library</PageHeader>
       <Link to="/system">← System diagnostics</Link>
-      <h1 id="voice-title">Voice library</h1>
       <p>Review the saved voices and authored lines for Bloomdeck’s fictional clients.</p>
       <label>
         Fictional client
-        <select
+        <Select
+          standalone
           data-testid="voice-character"
           value={voice.id}
           onChange={(e) => setParams({ character: e.target.value })}
@@ -195,7 +197,7 @@ export default function VoiceReview() {
               {content.clients.find((c) => c.id === v.client)?.business_name ?? v.client}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
       {voice.asset_delivery === 'text' ? (
         <section>

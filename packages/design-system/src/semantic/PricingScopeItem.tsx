@@ -53,7 +53,11 @@ export function PricingScopeItem({
         )}
       </label>
       <span className={styles.price}>
-        {priceImpact === null ? '—' : formatCurrency(priceImpact, currency)}
+        {priceImpact === null ? (
+          <span className={styles.none}>None</span>
+        ) : (
+          formatCurrency(priceImpact, currency)
+        )}
         <span className={styles.state}>
           {locked ? 'Required' : included ? 'Included' : 'Excluded'}
         </span>

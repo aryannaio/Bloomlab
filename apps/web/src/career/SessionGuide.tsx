@@ -1,3 +1,4 @@
+import { Button } from '@bloomlab/design-system';
 import { PathArt } from './Trail';
 import { lookup, nameOf, sessionNumber, studyDays, total, weeks, type Course } from './course';
 
@@ -46,17 +47,17 @@ export function SessionGuide({ course, index, next, go }: Props) {
       <h2>{day[0]}</h2>
       <p>{day[course.seat === 'A' ? 1 : 2]}</p>
       <nav className="cs-jumps" aria-label="Session steps">
-        <button onClick={() => jump('cs-study')}>{study}</button>
-        <button onClick={() => jump('cs-brief')}>Work sample</button>
-        <button onClick={() => jump('cs-tasks')}>Pair checklist</button>
-        <button onClick={() => jump('cs-notes')}>Private notes</button>
+        <Button onClick={() => jump('cs-study')}>{study}</Button>
+        <Button onClick={() => jump('cs-brief')}>Work sample</Button>
+        <Button onClick={() => jump('cs-tasks')}>Pair checklist</Button>
+        <Button onClick={() => jump('cs-notes')}>Private notes</Button>
       </nav>
       {retry && (
         <p className="cs-caution">
           {review.blocked
             ? 'Correct the safety issue before doing client work.'
             : 'Repeat the weakest step before trying a new case.'}{' '}
-          <button onClick={() => jump('cs-study')}>Revisit feedback</button>
+          <Button onClick={() => jump('cs-study')}>Revisit feedback</Button>
         </p>
       )}
       {finished && next === undefined ? (
@@ -72,9 +73,9 @@ export function SessionGuide({ course, index, next, go }: Props) {
               : 'Use the lesson, build independently, then compare your work.'}
           </span>
           {finished && next !== undefined && (
-            <button className="cs-main" onClick={() => go(next)}>
+            <Button variant="primary" onClick={() => go(next)}>
               Continue to Session {sessionNumber(next)} →
-            </button>
+            </Button>
           )}
         </div>
       )}

@@ -1,3 +1,4 @@
+import { Button, Textarea } from '@bloomlab/design-system';
 import { useState } from 'react';
 import type { CoachingPlan, CoachingMode, CoachReview, Desk } from '@bloomlab/shared';
 import { CoachPractice } from './CoachPractice';
@@ -89,11 +90,11 @@ function Composer({
         <Advice reply={review} mode={mode} />
         {desk === 'Pricing' && <p>Check the hours, costs and agreed work before quoting.</p>}
         <div className="cs-row">
-          <button className="cs-main" onClick={() => done({ sent: text, reply: review })}>
+          <Button variant="primary" onClick={() => done({ sent: text, reply: review })}>
             {mode === 'buyer' ? 'Reply to client' : 'Ask a follow-up'}
-          </button>
-          {schedule && <button onClick={() => schedule(review.test)}>Plan this assignment</button>}
-          <button onClick={close}>End conversation</button>
+          </Button>
+          {schedule && <Button onClick={() => schedule(review.test)}>Plan this assignment</Button>}
+          <Button onClick={close}>End conversation</Button>
         </div>
         <p>
           {schedule
@@ -106,7 +107,8 @@ function Composer({
     <div data-draft={busy || mode || text !== initial ? 'pending' : undefined}>
       <label>
         Message to Bloomi
-        <textarea
+        <Textarea
+          standalone
           rows={6}
           value={text}
           readOnly={busy}
@@ -130,38 +132,38 @@ function Composer({
             disabled={busy}
             onChange={(e) => approve(e.target.checked)}
           />
-          Send only this message and the {desk} topic
+          Send only this message and the {desk === 'Portfolio' ? 'Work samples' : desk} topic
           {mode === 'buyer' ? ' (client practice)' : mode === 'review' ? ' (work review)' : ''} to
           Anthropic for one AI reply using my budget.
         </label>
       )}
       <div className="cs-row">
         {ready ? (
-          <button
-            className="cs-main"
+          <Button
+            variant="primary"
             disabled={busy || !consent || !valid}
             onClick={() => void send(text)}
           >
             {busy ? 'Thinking…' : 'Ask Bloomi'}
-          </button>
+          </Button>
         ) : (
-          <button
+          <Button
             disabled={busy || !valid}
-            className="cs-main"
+            variant="primary"
             onClick={() => {
               approve(false);
               void prepare();
             }}
           >
             {busy ? 'Checking…' : 'Check AI availability'}
-          </button>
+          </Button>
         )}
         <a href="/settings/ai" target="_blank" rel="noopener">
           AI settings ↗
         </a>
-        <button disabled={busy} onClick={close}>
+        <Button disabled={busy} onClick={close}>
           Cancel
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -281,7 +283,10 @@ export function BloomiChat({
   }
   return (
     <section className={s.chat} aria-label="Optional AI conversation">
-      <small>Private · Optional Claude API{session ? ' · ' + session.desk : ''}</small>
+      <small>
+        Private · Optional Claude API
+        {session ? ' · ' + (session.desk === 'Portfolio' ? 'Work samples' : session.desk) : ''}
+      </small>
       <h3>
         {session?.mode === 'buyer'
           ? 'Client practice'
@@ -299,10 +304,10 @@ export function BloomiChat({
             Review before sending.
           </p>
           <div className="cs-row">
-            <button onClick={() => start(suggestedText(focus, plan, team, course))}>
+            <Button onClick={() => start(suggestedText(focus, plan, team, course))}>
               Preview with context
-            </button>
-            <button onClick={() => start('')}>Start blank</button>
+            </Button>
+            <Button onClick={() => start('')}>Start blank</Button>
           </div>
         </CoachPractice>
       ) : (

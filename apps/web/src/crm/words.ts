@@ -1,3 +1,4 @@
+import { displayTime } from '../app/displayTime';
 import type { AccountState } from '@bloomlab/simulator-core';
 
 import type { ActivityEntry } from './activity';
@@ -30,21 +31,6 @@ export const contactName = (account: AccountState, id: string | null | undefined
   return contact ? fullName(contact) : 'Unknown contact';
 };
 
-const timeFormatters = new Map<string, Intl.DateTimeFormat>();
-const dayFormatters = new Map<string, Intl.DateTimeFormat>();
-
-function formatter(
-  cache: Map<string, Intl.DateTimeFormat>,
-  timezone: string,
-  options: Intl.DateTimeFormatOptions,
-): Intl.DateTimeFormat {
-  const cached = cache.get(timezone);
-  if (cached) return cached;
-  const created = new Intl.DateTimeFormat('en-GB', { timeZone: timezone, ...options });
-  cache.set(timezone, created);
-  return created;
-}
-
 const text = (value: unknown): string | null =>
   typeof value === 'string' && value.length > 0 ? value : null;
 
@@ -54,30 +40,11 @@ const text = (value: unknown): string | null =>
  * the learner happens to be sitting.
  */
 export function simulatorTime(at: string, timezone: string): string {
-  try {
-    return formatter(timeFormatters, timezone, {
-      day: 'numeric',
-      month: 'short',
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true,
-    }).format(new Date(at));
-  } catch {
-    return at;
-  }
+  return displayTime(at, timezone);
 }
 
-/** Just the day, for a due date where the minute is noise. */
 export function simulatorDay(at: string, timezone: string): string {
-  try {
-    return formatter(dayFormatters, timezone, {
-      weekday: 'short',
-      day: 'numeric',
-      month: 'short',
-    }).format(new Date(at));
-  } catch {
-    return at;
-  }
+  return displayTime(at, timezone, 'day');
 }
 
 /** How many whole days a deal has sat where it is, measured in simulator time. */

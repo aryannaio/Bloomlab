@@ -71,9 +71,9 @@ const pressEnter = async (page) => {
 };
 
 /** Tabs until the focused element satisfies the predicate, so `:focus-visible` really applies. */
-async function tabUntil(page, predicate, limit = 90) {
+async function tabUntil(page, predicate, backwards = false, limit = 90) {
   for (let step = 0; step < limit; step += 1) {
-    await key(page, 'Tab', 'Tab', 9);
+    await key(page, 'Tab', 'Tab', 9, backwards ? 8 : 0);
     await sleep(25);
     if (
       await page.evaluate(`(() => { const el = document.activeElement; return ${predicate}; })()`)
@@ -138,6 +138,7 @@ async function resetAccount(page) {
   );
   assert(generation, 'Reset requires the rendered run generation');
   await click(page, '[data-testid="calendar-reset"]');
+  await click(page, '[aria-label="Account options"] button');
   await waitFor(page, `Boolean(${q('[data-testid="calendar-reset-confirm"]')})`, { timeout: 4000 });
   await click(page, '[data-testid="calendar-reset-confirm"]');
   const ready = await waitFor(
@@ -154,7 +155,7 @@ async function chooseCalendar(page, id, title) {
   assert(
     await waitFor(
       page,
-      `new URL(location.href).searchParams.get('calendar') === ${JSON.stringify(id)} && [...document.querySelectorAll('main h2')].some(el => el.textContent === ${JSON.stringify(title + ' — the next 7 days')})`,
+      `new URL(location.href).searchParams.get('calendar') === ${JSON.stringify(id)} && [...document.querySelectorAll('main h2')].some(el => el.textContent === ${JSON.stringify(title + ', next 7 days')})`,
       { timeout: 6000 },
     ),
     'Requested calendar did not render',
@@ -562,7 +563,8 @@ try {
   const focusVisible = await page.evaluate(
     `(() => { const el = document.activeElement; if (!el) return false; const s = getComputedStyle(el); return s.outlineStyle !== 'none' || s.boxShadow !== 'none'; })()`,
   );
-  const reachedSlot = await tabUntil(page, `el?.dataset?.testid?.startsWith('slot-')`);
+  // Schedule precedes configuration. Shift+Tab returns from the open group to the slots.
+  const reachedSlot = await tabUntil(page, `el?.dataset?.testid?.startsWith('slot-')`, true);
   await pressEnter(page);
   await sleep(300);
   const slotChosen = await exists(page, '[data-testid="chosen-slot"]');
@@ -595,6 +597,10 @@ try {
     );
     let settingsReachable = await exists(page, '[data-testid="group-basics"]');
     if (width < 768) {
+      await page.evaluate(
+        `document.querySelector('[data-testid="settings-open"]')?.scrollIntoView({block:'center'})`,
+      );
+      await sleep(220);
       const opener = await rectOf(page, '[data-testid="settings-open"]');
       if (opener) {
         await tap(page, opener.x + opener.w / 2, opener.y + opener.h / 2);
@@ -605,9 +611,16 @@ try {
       await sleep(250);
     }
     // Only what is actually on screen: a control inside a closed sheet has no size to measure.
+    // Compact desktop chips retain a 44px target on touch screens.
+    await page.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+    await sleep(100);
     const targets = await page.evaluate(
       `[...document.querySelectorAll('[data-testid^="slot-"], [data-testid^="group-"], [data-testid="calendar-save"]')].filter((el) => el.getClientRects().length > 0).every((el) => el.getBoundingClientRect().height >= 43)`,
     );
+    await page.send('Emulation.setTouchEmulationEnabled', {
+      enabled: mobile,
+      maxTouchPoints: mobile ? 5 : 1,
+    });
     const scheduleThere = await exists(page, '[data-testid="calendar-week"]');
     const bookingThere = await page.evaluate(
       `Boolean(document.querySelector('[data-testid="booking-book"]') || document.querySelector('[data-testid="booking-blocked"]'))`,

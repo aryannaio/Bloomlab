@@ -35,7 +35,7 @@ export function WorkflowPathDiagram(attributes: Record<string, unknown>) {
               ? `when ${step.title.toLowerCase()}${step.detail ? ` (${step.detail})` : ''}`
               : step.kind === 'end'
                 ? 'then the contact exits'
-                : `${step.title.toLowerCase()}${step.detail ? ` — ${step.detail}` : ''}`,
+                : `${step.title.toLowerCase()}${step.detail ? ` · ${step.detail}` : ''}`,
           )
           .join('; ')}.`;
 

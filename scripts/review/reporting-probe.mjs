@@ -98,6 +98,8 @@ async function runWindow(page) {
 
 async function resetAccount(page) {
   await click(page, '[data-testid="reporting-reset"]');
+  await click(page, '[aria-label="Account options"] button');
+  await click(page, '[data-testid="reporting-reset-confirm"]');
   await sleep(900);
   return waitFor(page, READY, { timeout: 12000 });
 }
@@ -165,6 +167,8 @@ try {
     namesTheDenominator: calculation.includes('cancelled') && calculation.includes('future'),
   });
 
+  await key(page, 'Escape', 'Escape', 27);
+  await sleep(250);
   /* ---- 6. the stage chain adds up -------------------------------------------------------- */
   const stages = await page.evaluate(
     `[...document.querySelectorAll('[data-testid^="stage-"]')].map((el) => {
@@ -346,6 +350,8 @@ try {
     ),
   });
 
+  await key(page, 'Escape', 'Escape', 27);
+  await sleep(250);
   /* ---- 16. the five review widths ------------------------------------------------------------ */
   for (const width of [1440, 1024, 768, 390, 320]) {
     await setViewport(page, width, width < 500 ? 780 : 950, { mobile: width < 768 });

@@ -1,3 +1,4 @@
+import { PageHeader, Button, IconRefresh } from '@bloomlab/design-system';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { useDevice } from '../data';
@@ -82,11 +83,24 @@ function Connected({ token }: { token: string }) {
   return (
     <section className="career">
       <div className="cs-row cs-heading">
-        <h1>Career Studio</h1>
-        <span role="status">{message || (!issue ? 'Connecting…' : '')}</span>
-        <button disabled={busy} onClick={() => void update({ action: 'read' })}>
-          Refresh
-        </button>
+        <PageHeader
+          intro="Plan your work, practice a skill or review your next client conversation."
+          actions={
+            <>
+              <span role="status">{message || (!issue ? 'Connecting…' : '')}</span>
+              <Button
+                variant="quiet"
+                icon={<IconRefresh size={16} />}
+                disabled={busy}
+                onClick={() => void update({ action: 'read' })}
+              >
+                Refresh
+              </Button>
+            </>
+          }
+        >
+          Career Studio
+        </PageHeader>
       </div>
       {issue && (
         <p role="alert">

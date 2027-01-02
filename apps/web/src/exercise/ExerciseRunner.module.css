@@ -1,6 +1,8 @@
+.screen > :is([data-page-band], p) + p {
+  margin-top: 8px;
+}
 .screen {
   --bl-density: var(--bl-density-content);
-  max-width: 68rem;
 }
 
 /* A broken system reads as an incident: understated, never a siren (DES-013). */
@@ -11,7 +13,6 @@
 .masthead {
   display: grid;
   gap: var(--bl-space-2);
-  max-width: 44rem;
   padding-bottom: var(--bl-space-6);
   border-bottom: 1px solid var(--bl-color-border);
 }
@@ -21,15 +22,6 @@
   font-size: var(--bl-font-size-sm);
   font-weight: var(--bl-font-weight-semibold);
   color: var(--bl-color-text-soft);
-}
-
-.title {
-  margin: 0;
-  font-family: var(--bl-font-display);
-  font-size: clamp(1.75rem, 4vw, 2.5rem);
-  font-weight: var(--bl-font-weight-bold);
-  letter-spacing: var(--bl-font-tracking-display);
-  line-height: var(--bl-font-leading-tight);
 }
 
 .stance {
@@ -67,7 +59,6 @@
 .runtime {
   display: grid;
   gap: var(--bl-space-1);
-  max-width: 44rem;
   border-style: dashed;
 }
 
@@ -223,26 +214,7 @@
 
 .field {
   display: grid;
-  gap: var(--bl-space-1);
-}
-
-.field input,
-.field select,
-.response {
-  box-sizing: border-box;
-  width: 100%;
-  padding: var(--bl-space-3) var(--bl-space-4);
-  border: 1px solid var(--bl-color-border-strong);
-  border-radius: var(--bl-radius-md);
-  background: var(--bl-color-surface);
-  font: inherit;
-  font-size: 16px;
-  color: var(--bl-color-text);
-}
-
-.field input,
-.field select {
-  min-height: 44px;
+  gap: 6px;
 }
 
 .response {
@@ -479,7 +451,7 @@
 
 .nextStep {
   display: grid;
-  gap: 2px;
+  gap: var(--bl-space-2);
   margin: 0;
 }
 
@@ -505,7 +477,7 @@
 @media (min-width: 1024px) {
   .columns {
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    gap: var(--bl-space-12);
+    gap: var(--bl-space-8);
   }
 
   .brief {
@@ -554,7 +526,6 @@
 }
 .negotiation .brief {
   position: static;
-  max-width: 48rem;
 }
 .replay {
   min-width: 0;

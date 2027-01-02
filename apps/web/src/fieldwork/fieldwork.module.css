@@ -1,5 +1,4 @@
 .work {
-  max-width: 58rem;
   min-width: 0;
   display: grid;
   gap: var(--bl-space-4);
@@ -39,23 +38,8 @@
 }
 .field {
   display: grid;
-  gap: 0.5rem;
+  gap: 6px;
   min-width: 0;
-}
-.field textarea,
-.field input,
-.field select {
-  width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-  padding: 0.75rem;
-  border: 1px solid var(--bl-color-ink-soft);
-  border-radius: var(--bl-radius-sm);
-  font: inherit;
-  font-size: 1rem;
-  color: var(--bl-color-ink);
-  background: var(--bl-color-snow);
-  min-height: 44px;
 }
 .field textarea {
   resize: vertical;

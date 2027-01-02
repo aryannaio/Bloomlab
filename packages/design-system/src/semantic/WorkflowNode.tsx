@@ -1,3 +1,13 @@
+import {
+  IconBolt,
+  IconChat,
+  IconClock,
+  IconFlag,
+  IconFunnel,
+  IconRecords,
+  IconSandbox,
+} from '../icons';
+import type { Palette, AreaIcon } from '../layout/Visuals';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 
 import { cx } from '../utils/cx';
@@ -15,6 +25,23 @@ const KIND_LABELS: Record<WorkflowNodeKind, string> = {
   end: 'End',
 };
 
+export function stepStyle(kind: WorkflowNodeKind, name: string): [Palette, AreaIcon] {
+  if (kind === 'trigger') return ['yellow', IconBolt];
+  if (kind === 'end' || /^end$/i.test(name)) return ['slate', IconFlag];
+  if (kind === 'wait' || /^wait/i.test(name)) return ['lavender', IconClock];
+  if (kind === 'if_else' || /^if\s*[/ ]/i.test(name)) return ['pink', IconFunnel];
+  if (/\b(ai|gpt)\b/i.test(name)) return ['teal', IconSandbox];
+  if (/email|sms|message|notification|whatsapp/i.test(name)) return ['peach', IconChat];
+  return ['sky', IconRecords];
+}
+export function StepIcon({ name, kind = 'action' }: { name: string; kind?: WorkflowNodeKind }) {
+  const [palette, Icon] = stepStyle(kind, name);
+  return (
+    <span className={styles.tile} data-palette={palette}>
+      <Icon size={16} />
+    </span>
+  );
+}
 const STATUS: Record<WorkflowNodeStatus, { label: string; tone: StatusTone; glyph: StatusGlyph }> =
   {
     idle: { label: 'Idle', tone: 'neutral', glyph: 'ring' },
@@ -53,20 +80,24 @@ export function WorkflowNode({
   return (
     <button
       type={type}
-      className={cx(styles.node, styles[kind], className)}
+      className={cx(styles.node, className)}
       aria-pressed={selected}
       data-kind={kind}
+      data-palette={stepStyle(kind, name)[0]}
       data-status={status}
       {...rest}
     >
       <span className={styles.accent} aria-hidden="true" />
       <span className={styles.body}>
-        <span className={styles.kind}>{KIND_LABELS[kind]}</span>
+        <span className={styles.kind}>
+          <StepIcon name={name} kind={kind} />
+          {KIND_LABELS[kind]}
+        </span>
         <span className={styles.name}>{name}</span>
         {config && <span className={styles.config}>{config}</span>}
         <span className={styles.foot}>
           <StatusPill label={s.label} tone={s.tone} glyph={s.glyph} live={status === 'running'} />
-          {approximation && <span className={styles.approx}>Training approximation</span>}
+          {approximation && <span className={styles.approx}>Close to GHL</span>}
         </span>
       </span>
     </button>

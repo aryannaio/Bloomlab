@@ -7,6 +7,9 @@ import {
   IconBolt,
   IconRecords,
   IconMap,
+  Button,
+  Textarea,
+  Tabs,
 } from '@bloomlab/design-system';
 import { command, lookup, nameOf, type Context, type Entry } from './course';
 import { checklist, dailyPlan } from './dailyPlan';
@@ -106,8 +109,8 @@ function Output({
       <h3>{title}</h3>
       <div className={styles.copy}>{text}</div>
       <div className="cs-row">
-        <button
-          className="cs-main"
+        <Button
+          variant="primary"
           aria-expanded={open}
           onClick={() => {
             toggle(!open);
@@ -115,8 +118,10 @@ function Output({
           }}
         >
           {open ? 'Hide AI brief' : 'Prepare AI brief'}
-        </button>
-        <button onClick={() => download(desk, text)}>Download draft</button>
+        </Button>
+        <Button variant="link" onClick={() => download(desk, text)}>
+          Download draft
+        </Button>
       </div>
       {open && (
         <>
@@ -124,7 +129,8 @@ function Output({
             Review this brief before using it in a private chat. Remove identifying details first.
             Nothing is sent automatically.
           </p>
-          <textarea
+          <Textarea
+            standalone
             id="office-brief"
             aria-label="AI brief"
             rows={7}
@@ -132,7 +138,7 @@ function Output({
             value={brief}
             onFocus={(e) => e.target.select()}
           />
-          <button onClick={() => void copy()}>Copy brief</button>
+          <Button onClick={() => void copy()}>Copy brief</Button>
           <span role="status">{copied}</span>
         </>
       )}
@@ -159,7 +165,7 @@ function Sheet({ ctx, desk, shared, planner }: SheetProps) {
     shared ? 'Shared studio draft' : 'Private draft',
     'Treat all fields as examples to review. Do not send messages or invent results.',
     prompts[index],
-    ...form.map(([label], i) => label + ' — ' + (fields[i]?.trim() || 'unknown')),
+    ...form.map(([label], i) => label + ': ' + (fields[i]?.trim() || 'unknown')),
     text,
   ].join('\n');
   const valid = validSheet(desk, { fields });
@@ -189,14 +195,14 @@ function Sheet({ ctx, desk, shared, planner }: SheetProps) {
       <h2>{planning ? 'Project or retainer?' : headings[index]}</h2>
       {desk === 'Pricing' && !shared && (
         <>
-          <div className="cs-row" role="group" aria-label="Pricing tools">
+          <Tabs variant="segment" role="group" aria-label="Pricing tools">
             <button aria-pressed={!planning} onClick={() => showPlanner(false)}>
               Quick estimate
             </button>
             <button aria-pressed={planning} onClick={() => showPlanner(true)}>
               Pricing planner
             </button>
-          </div>
+          </Tabs>
           <div hidden={!planning}>
             <PricingPlanner sheet={valid ? fields : undefined} />
           </div>
@@ -209,8 +215,9 @@ function Sheet({ ctx, desk, shared, planner }: SheetProps) {
             {form.map(([label], i) => (
               <label key={label}>
                 {label}
-                <textarea
-                  rows={desk === 'Pricing' ? 1 : 2}
+                <Textarea
+                  standalone
+                  rows={1}
                   maxLength={1500}
                   disabled={ctx.busy}
                   value={fields[i]}
@@ -228,33 +235,35 @@ function Sheet({ ctx, desk, shared, planner }: SheetProps) {
                 A newer version is available. Download your draft before loading the saved version.
               </p>
             )}
-            <div className="cs-row">
-              <button
-                className="cs-main"
-                disabled={ctx.busy || conflict || !valid || (!edit && !!saved)}
-                onClick={() => void save()}
-              >
-                {shared ? 'Save for both of us' : 'Save privately'}
-              </button>
-              {edit && (
-                <button
-                  disabled={ctx.busy}
-                  onClick={() => {
-                    if (confirm('Discard your unsaved edits?')) {
-                      set(undefined);
-                      report('');
-                    }
-                  }}
-                >
-                  {conflict ? 'Load latest' : 'Discard edits'}
-                </button>
-              )}
-            </div>
-            <p role="status">{message || (edit ? 'Unsaved edits' : '')}</p>
           </div>
           <Output key={id} text={text} title={titles[index]!} desk={desk} brief={brief} />
         </div>
         <OfficeCoach desk={desk} labels={form.map(([label]) => label)} fields={fields} />
+        <footer className="cs-save">
+          <div className="cs-row">
+            <Button
+              variant="primary"
+              disabled={ctx.busy || conflict || !valid || (!edit && !!saved)}
+              onClick={() => void save()}
+            >
+              {shared ? 'Save for both of us' : 'Save privately'}
+            </Button>
+            {edit && (
+              <Button
+                disabled={ctx.busy}
+                onClick={() => {
+                  if (confirm('Discard your unsaved edits?')) {
+                    set(undefined);
+                    report('');
+                  }
+                }}
+              >
+                {conflict ? 'Load latest' : 'Discard edits'}
+              </Button>
+            )}
+          </div>
+          {(message || edit) && <p role="status">{message || 'Unsaved edits'}</p>}
+        </footer>
       </div>
     </article>
   );
@@ -286,7 +295,7 @@ export function Office(ctx: Context & { planner?: boolean }) {
               ? 'Both partners can see and edit saved drafts.'
               : 'Only you can see what you save here.'}
           </p>
-          <div className="cs-row" role="group" aria-label="Office workspace">
+          <Tabs variant="segment" role="group" aria-label="Office workspace">
             <button
               aria-pressed={!shared}
               onClick={() => {
@@ -303,11 +312,11 @@ export function Office(ctx: Context & { planner?: boolean }) {
             >
               Bloomwired
             </button>
-          </div>
+          </Tabs>
         </div>
         <img src={scene} alt="" />
       </div>
-      <div className={styles.desks} role="group" aria-label="Desks">
+      <Tabs className={styles.desks} role="group" aria-label="Desks">
         {deskNames.map((label, i) => {
           const Icon = icons[i]!;
           return (
@@ -319,11 +328,11 @@ export function Office(ctx: Context & { planner?: boolean }) {
               }}
             >
               <Icon size={18} />
-              {label}
+              {label === 'Portfolio' ? 'Work samples' : label}
             </button>
           );
         })}
-      </div>
+      </Tabs>
       <Sheet
         key={ctx.course.seat + String(shared) + desk}
         ctx={ctx}

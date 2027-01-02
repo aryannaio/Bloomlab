@@ -1,7 +1,17 @@
+import { EmptyState, IconClock, IconChat, IconPause, Avatar } from '@bloomlab/design-system';
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
-import { Meta, Button, Field, Select, Stack, Surface, Textarea } from '@bloomlab/design-system';
+import {
+  Meta,
+  Button,
+  Field,
+  Select,
+  Stack,
+  Surface,
+  Textarea,
+  PageHeader,
+} from '@bloomlab/design-system';
 import type { AccountState, Message } from '@bloomlab/simulator-core';
 
 import { fullName, simulatorTime } from '../crm/words';
@@ -14,7 +24,6 @@ import {
   useWorkflowRun,
 } from '../workflow/useWorkflowRun';
 import styles from './conversations.module.css';
-import { NATIVE_LABELS } from '../content/featureNames';
 
 /**
  * Conversations (CONV-001).
@@ -48,6 +57,11 @@ export default function ConversationsLab() {
   const [channel, setChannel] = useState<'sms' | 'email'>('sms');
   const [asStaff, setAsStaff] = useState(false);
 
+  const [skipped, setSkipped] = useState<{
+    contactId: string;
+    channel: string;
+    reason: string;
+  } | null>(null);
   const account = run?.state.account ?? null;
   const threads = useMemo(() => (account ? threadsOf(account) : []), [account]);
   const contacts = account
@@ -57,10 +71,9 @@ export default function ConversationsLab() {
   if (loading || !run || !scenario || !account) {
     return (
       <Stack as="section" gap={3} className={styles.screen} aria-labelledby="inbox-title">
-        <h1 id="inbox-title" className={styles.title}>
-          {NATIVE_LABELS.conversations}
-        </h1>
-        <p className={styles.lead}>{problem ?? 'Opening the account…'}</p>
+        <PageHeader id="inbox-title" intro={<>{problem ?? 'Opening the account…'}</>}>
+          Inbox
+        </PageHeader>
       </Stack>
     );
   }
@@ -71,8 +84,9 @@ export default function ConversationsLab() {
 
   const send = async () => {
     if (!selected || !body.trim()) return;
+    setSkipped(null);
     if (asStaff) {
-      await perform((current) =>
+      const result = await perform((current) =>
         execute(current, scenario, {
           kind: 'process',
           event: {
@@ -87,8 +101,31 @@ export default function ConversationsLab() {
           },
         }),
       );
+      if (!result?.ok) return;
+      const skip = result.run.state.execution
+        .slice(run.state.execution.length)
+        .find(
+          (entry) =>
+            entry.kind === 'action_skipped' &&
+            entry.contact_id === selected.id &&
+            entry.data.channel === channel &&
+            !entry.workflow_id,
+        );
+      if (skip) {
+        const reason =
+          skip.reason === 'missing_phone'
+            ? 'This contact has no phone number.'
+            : skip.reason === 'missing_email'
+              ? 'This contact has no email address.'
+              : 'Do not disturb is on for this contact.';
+        setSkipped({ contactId: selected.id, channel, reason });
+        return;
+      }
     } else {
-      await perform((current) => injectReply(current, scenario, selected.id, body.trim(), channel));
+      const result = await perform((current) =>
+        injectReply(current, scenario, selected.id, body.trim(), channel),
+      );
+      if (!result?.ok) return;
     }
     setBody('');
   };
@@ -96,36 +133,44 @@ export default function ConversationsLab() {
   return (
     <Stack as="section" gap={4} className={styles.screen} aria-labelledby="inbox-title">
       <div className={styles.header}>
-        <h1 id="inbox-title" className={styles.title}>
-          {NATIVE_LABELS.conversations}
-        </h1>
-        <p className={styles.lead}>
-          {account.account.name}. Every text and email the account has sent or received, and who
-          sent it. Reply as the contact to see what the workflows do next. Synthetic SMS/email only;
-          no live delivery, native multi-channel inbox or rich composer.
-        </p>
+        <PageHeader
+          facts={
+            <dl className={styles.facts}>
+              <div>
+                <dt>
+                  <IconClock size={16} />
+                  Account time
+                </dt>
+                <dd>{simulatorTime(run.state.clock.now, timezone)}</dd>
+              </div>
+              <div>
+                <dt>
+                  <IconChat size={16} />
+                  Threads
+                </dt>
+                <dd>{threads.length}</dd>
+              </div>
+              <div>
+                <dt>
+                  <IconPause size={16} />
+                  Waiting for a reply
+                </dt>
+                <dd>
+                  {
+                    Object.values(account.workflow_runs).filter(
+                      (row) => row.status === 'waiting' && row.wait?.kind === 'reply',
+                    ).length
+                  }
+                </dd>
+              </div>
+            </dl>
+          }
+          id="inbox-title"
+          intro={<>Practice both sides of a conversation without sending real messages.</>}
+        >
+          Inbox
+        </PageHeader>
       </div>
-
-      <dl className={styles.facts}>
-        <div>
-          <dt>Account time</dt>
-          <dd>{simulatorTime(run.state.clock.now, timezone)}</dd>
-        </div>
-        <div>
-          <dt>Threads</dt>
-          <dd>{threads.length}</dd>
-        </div>
-        <div>
-          <dt>Waiting for a reply</dt>
-          <dd>
-            {
-              Object.values(account.workflow_runs).filter(
-                (row) => row.status === 'waiting' && row.wait?.kind === 'reply',
-              ).length
-            }
-          </dd>
-        </div>
-      </dl>
 
       {refusal && (
         <Surface tone="snow" padding="md" className={styles.refusal} role="alert">
@@ -162,13 +207,25 @@ export default function ConversationsLab() {
             </Select>
           </Field>
           {threads.length === 0 ? (
-            <p className={styles.muted}>
-              No messages yet. Run a contact through a workflow in the{' '}
-              <Link to={`/workflow?scenario=${scenario.id}`} className={styles.link}>
-                Workflow Lab
-              </Link>
-              , or start a thread here.
-            </p>
+            <ul className={styles.threads} aria-label="Contacts">
+              {contacts.map((c) => (
+                <li key={c.id}>
+                  <button
+                    type="button"
+                    className={styles.threadRow}
+                    aria-pressed={selectedId === c.id}
+                    onClick={() =>
+                      setParams({ scenario: scenario.id, contact: c.id }, { replace: true })
+                    }
+                  >
+                    <span className={styles.threadName}>
+                      <Avatar name={fullName(c)} />
+                      {fullName(c)}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           ) : (
             <ul className={styles.threads} aria-label="Conversations">
               {threads.map(({ thread: row, contact }) => {
@@ -188,6 +245,7 @@ export default function ConversationsLab() {
                       data-thread={row.contact_id}
                     >
                       <span className={styles.threadName}>
+                        {contact && <Avatar name={fullName(contact)} />}
                         {contact ? fullName(contact) : row.contact_id}
                       </span>
                       <span className={styles.threadMeta}>
@@ -209,13 +267,37 @@ export default function ConversationsLab() {
           )}
         </div>
 
+        {!selected && (
+          <div className={styles.threadPane}>
+            <EmptyState>
+              <p>
+                {threads.length
+                  ? 'Choose a thread to see its messages.'
+                  : 'No messages yet. Choose a contact or run a test in the '}{' '}
+                {!threads.length && (
+                  <Link to={`/workflow?scenario=${scenario.id}`} className={styles.link}>
+                    Workflow Lab
+                  </Link>
+                )}
+              </p>
+            </EmptyState>
+          </div>
+        )}
         {selected && (
           <div className={styles.threadPane} data-testid="thread">
             <h2 className={styles.threadTitle}>
               <Meta
                 style={{ fontSize: 'inherit', color: 'inherit' }}
                 items={[
-                  { kind: 'text', label: fullName(selected) },
+                  {
+                    kind: 'text',
+                    label: (
+                      <>
+                        <Avatar name={fullName(selected)} />
+                        {fullName(selected)}
+                      </>
+                    ),
+                  },
                   ...(selected.dnd ? [{ kind: 'badge' as const, label: 'Do not disturb' }] : []),
                 ]}
               />
@@ -229,6 +311,21 @@ export default function ConversationsLab() {
                   data-channel={message.channel}
                 >
                   <span className={styles.bubble}>
+                    {message.channel === 'sms' ? (
+                      <IconChat size={16} />
+                    ) : (
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 16 16"
+                        aria-hidden="true"
+                        fill="none"
+                        stroke="currentColor"
+                      >
+                        <rect x="1" y="3" width="14" height="10" rx="2" />
+                        <path d="m2 4 6 5 6-5" />
+                      </svg>
+                    )}
                     {message.subject && <span className={styles.subject}>{message.subject}</span>}
                     {message.body}
                   </span>
@@ -288,6 +385,11 @@ export default function ConversationsLab() {
               <Field label="Message" id="inbox-body">
                 <Textarea rows={2} value={body} onChange={(event) => setBody(event.target.value)} />
               </Field>
+              {asStaff && skipped?.contactId === selected.id && skipped.channel === channel && (
+                <p role="status" className={styles.muted}>
+                  Message skipped. {skipped.reason} Your draft is still here.
+                </p>
+              )}
               <div className={styles.actions}>
                 <Button
                   type="submit"
@@ -301,6 +403,20 @@ export default function ConversationsLab() {
             </form>
           </div>
         )}
+        <aside className={styles.person}>
+          <h2>Contact details</h2>
+          {selected ? (
+            <>
+              <Avatar name={fullName(selected)} />
+              <strong>{fullName(selected)}</strong>
+              <span>{selected.email || 'No email'}</span>
+              <span>{selected.phone || 'No phone'}</span>
+              <span>{selected.tags.join(', ')}</span>
+            </>
+          ) : (
+            <span>Choose a contact to see their details.</span>
+          )}
+        </aside>
       </div>
     </Stack>
   );

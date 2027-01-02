@@ -434,11 +434,11 @@ describe('a task’s due date is the account’s time on every device (D-098)', 
     const run = await start();
     const zone = run.state.clock.timezone;
     const due = instantForDay('2026-09-05', zone);
-    expect(simulatorDay(due, zone)).toMatch(/5 Sept/);
+    expect(simulatorDay(due, zone)).toMatch(/Sat, Sep 5/);
     // The same instant read in Tokyo would already be the 5th at 23:00 — still the 5th here,
     // because the display uses the account's zone and never `Date`'s local view.
-    expect(simulatorDay('2026-09-05T23:00:00+09:00', zone)).toMatch(/5 Sept/);
-    expect(simulatorDay('2026-09-06T01:00:00+09:00', zone)).toMatch(/5 Sept/);
+    expect(simulatorDay('2026-09-05T23:00:00+09:00', zone)).toMatch(/Sat, Sep 5/);
+    expect(simulatorDay('2026-09-06T01:00:00+09:00', zone)).toMatch(/Sat, Sep 5/);
   });
 
   it('carries the same due date to a second device, byte for byte', async () => {

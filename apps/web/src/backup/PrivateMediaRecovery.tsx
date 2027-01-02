@@ -160,7 +160,7 @@ export function PrivateMediaRecovery() {
           </Cluster>
         </div>
       )}
-      <p role={error ? 'alert' : 'status'}>{message}</p>
+      {message && <p role={error ? 'alert' : 'status'}>{message}</p>}
     </section>
   );
 }

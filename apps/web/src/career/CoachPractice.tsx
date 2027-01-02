@@ -1,3 +1,4 @@
+import { Select, Textarea, Button } from '@bloomlab/design-system';
 import { useState } from 'react';
 import type { CoachingMode, Desk } from '@bloomlab/shared';
 import { objections } from './objections';
@@ -51,20 +52,26 @@ function Exercise({
     <div data-draft={text ? 'pending' : undefined}>
       <label>
         {buyer ? 'Client challenge' : 'Work to review'}
-        <select value={index} disabled={!!text} onChange={(e) => choose(Number(e.target.value))}>
+        <Select
+          standalone
+          value={index}
+          disabled={!!text}
+          onChange={(e) => choose(Number(e.target.value))}
+        >
           {options.map(({ label }, i) => (
             <option value={i} key={label}>
               {label}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
       <p className={s.action}>
         <b>{buyer ? 'Client' : 'Checks'}</b> · {example}
       </p>
       <label>
         {buyer ? 'Your reply' : 'Paste an anonymous excerpt'}
-        <textarea
+        <Textarea
+          standalone
           rows={4}
           maxLength={3600}
           value={text}
@@ -77,10 +84,10 @@ function Exercise({
         />
       </label>
       <div className="cs-row">
-        <button className="cs-main" onClick={preview} disabled={!text.trim()}>
+        <Button variant="primary" onClick={preview} disabled={!text.trim()}>
           Preview message
-        </button>
-        {text && <button onClick={() => write('')}>Clear text</button>}
+        </Button>
+        {text && <Button onClick={() => write('')}>Clear text</Button>}
       </div>
     </div>
   );
@@ -94,7 +101,7 @@ export function CoachPractice({ start, children }: { start: Start; children: Rea
       <div className={s.starters}>
         <div className="cs-row">
           {(['review', 'buyer'] as const).map((m) => (
-            <button
+            <Button
               key={m}
               aria-expanded={mode === m}
               onClick={() => {
@@ -104,7 +111,7 @@ export function CoachPractice({ start, children }: { start: Start; children: Rea
               }}
             >
               {m === 'review' ? 'Review my work' : 'Practice a tough client'}
-            </button>
+            </Button>
           ))}
         </div>
         {mode && <Exercise key={mode} mode={mode} start={start} text={text} write={write} />}

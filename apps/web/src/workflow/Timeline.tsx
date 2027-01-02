@@ -1,3 +1,4 @@
+import { EmptyState } from '@bloomlab/design-system';
 import { memo, useEffect, useMemo, useState } from 'react';
 
 import {
@@ -181,7 +182,7 @@ function TimelineInner({
 
   return (
     <ToolPanel
-      title="Execution timeline"
+      title="Event history"
       density="high"
       actions={
         rows.length > 0 ? (
@@ -231,7 +232,7 @@ function TimelineInner({
       data-run-count={runs.length}
     >
       {runs.length === 0 ? (
-        <p className={styles.muted}>No run yet. Choose a test contact and run the workflow.</p>
+        <EmptyState>No run yet. Choose a test contact and run the workflow.</EmptyState>
       ) : (
         <>
           <RunList

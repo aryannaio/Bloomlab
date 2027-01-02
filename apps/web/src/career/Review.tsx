@@ -1,3 +1,5 @@
+import { ActivityTiles } from './ActivityTiles';
+import { Input, Textarea, Button, Select } from '@bloomlab/design-system';
 import { QuotePractice } from './QuotePractice';
 import { useState } from 'react';
 import { command, lookup, money, months, weeks, stamp, type Context, type Entry } from './course';
@@ -34,7 +36,8 @@ export function EntryField({
       <label>
         {label}
         {number ? (
-          <input
+          <Input
+            standalone
             type="number"
             readOnly={ctx.busy}
             min={0}
@@ -46,7 +49,8 @@ export function EntryField({
             onChange={(e) => change(e.target.value)}
           />
         ) : (
-          <textarea
+          <Textarea
+            standalone
             readOnly={ctx.busy}
             rows={4}
             maxLength={2400}
@@ -61,13 +65,13 @@ export function EntryField({
           {stale ? (
             <span>Changed elsewhere. Copy your draft first, then reload the current value.</span>
           ) : (
-            <button className="cs-main" disabled={ctx.busy}>
+            <Button type="submit" variant="primary" disabled={ctx.busy}>
               Save
-            </button>
+            </Button>
           )}
-          <button type="button" disabled={ctx.busy} onClick={() => edit(undefined)}>
+          <Button type="button" disabled={ctx.busy} onClick={() => edit(undefined)}>
             {stale ? 'Reload value' : 'Cancel'}
-          </button>
+          </Button>
         </div>
       )}
     </form>
@@ -92,13 +96,13 @@ export function Review({
         <p>Count real team totals once. Save each edited field before switching weeks.</p>
         <label>
           Training week
-          <select value={week} onChange={(e) => pick(Number(e.target.value))}>
+          <Select standalone value={week} onChange={(e) => pick(Number(e.target.value))}>
             {weeks.map((w, i) => (
               <option key={w.id} value={i}>
                 Week {i + 1} / {w.name}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <div className="cs-pair">
           {measures.map((label, i) => (
@@ -115,12 +119,9 @@ export function Review({
         <h3>
           Month {m + 1} / {months[m]}
         </h3>
-        {measures.map((label, i) => (
-          <p className="cs-row" key={label}>
-            {label}
-            <b>{totals[i]}</b>
-          </p>
-        ))}
+        <div className="cs-total">
+          <ActivityTiles totals={totals} />
+        </div>
         <p>{tip}</p>
       </article>
       <article>
@@ -168,7 +169,7 @@ export function Review({
 }
 export function Sales({ ctx }: { ctx: Context }) {
   return (
-    <div className="cs-columns">
+    <div className="cs-sales">
       <article>
         <h2>Find the next paid project</h2>
         <p>
@@ -214,23 +215,25 @@ export function Sales({ ctx }: { ctx: Context }) {
       <article>
         <h2>Test your pricing</h2>
         <p>Example scopes in USD. Pick one. Verify hours and buyer economics first.</p>
-        <p>
-          <b>Review for {money(sampleFees.review)}.</b> One agreed path, a controlled test, findings
-          and a walkthrough. Cap at four combined hours.
-        </p>
-        <p>
-          <b>Checkout setup from {money(sampleFees.checkout)}.</b> Existing product, sales page, one
-          payment option, thank-you page and three emails.
-        </p>
-        <p>
-          <b>Course launch for {money(sampleFees.course)}.</b> Ten supplied lessons, five supplied
-          emails, checkout, access, one review and a handoff.
-        </p>
-        <p>
-          <b>Group launch for {money(sampleFees.group)}.</b> Include a waitlist, price windows, late
-          arrivals, 20 supplied lessons and ten supplied emails total, rehearsal and five scheduled
-          days of checks.
-        </p>
+        <div className="cs-examples" role="group" aria-label="Example project prices">
+          <p>
+            <b>Review for {money(sampleFees.review)}.</b> One agreed path, a controlled test,
+            findings and a walkthrough. Cap at four combined hours.
+          </p>
+          <p>
+            <b>Checkout setup from {money(sampleFees.checkout)}.</b> Existing product, sales page,
+            one payment option, thank-you page and three emails.
+          </p>
+          <p>
+            <b>Course launch for {money(sampleFees.course)}.</b> Ten supplied lessons, five supplied
+            emails, checkout, access, one review and a handoff.
+          </p>
+          <p>
+            <b>Group launch for {money(sampleFees.group)}.</b> Include a waitlist, price windows,
+            late arrivals, 20 supplied lessons and ten supplied emails total, rehearsal and five
+            scheduled days of checks.
+          </p>
+        </div>
         <p>
           Agree on dates, inputs, exclusions, approval and payment in writing. For fixed work,
           consider half upfront and half on acceptance. Avoid sales guarantees.

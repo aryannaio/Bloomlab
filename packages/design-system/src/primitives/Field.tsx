@@ -19,8 +19,14 @@ interface FieldContextValue {
 
 const FieldContext = createContext<FieldContextValue | null>(null);
 
-function useField(): FieldContextValue {
+type ControlProps<Element extends 'input' | 'textarea' | 'select'> =
+  ComponentPropsWithRef<Element> & {
+    /** The caller provides a native wrapping label or an accessible name. */
+    standalone?: boolean;
+  };
+function useField(standalone = false) {
   const value = useContext(FieldContext);
+  if (standalone) return null;
   if (!value) throw new Error('Input, Select and Textarea must be used inside <Field>');
   return value;
 }
@@ -87,7 +93,8 @@ export function Field({
   );
 }
 
-function controlProps(field: FieldContextValue) {
+function controlProps(field: FieldContextValue | null) {
+  if (!field) return {};
   return {
     id: field.id,
     'aria-describedby': field.describedBy,
@@ -97,18 +104,18 @@ function controlProps(field: FieldContextValue) {
   };
 }
 
-export function Input({ className, ...rest }: ComponentPropsWithRef<'input'>) {
-  const field = useField();
+export function Input({ standalone, className, ...rest }: ControlProps<'input'>) {
+  const field = useField(standalone);
   return <input className={cx(styles.control, className)} {...controlProps(field)} {...rest} />;
 }
 
-export function Textarea({ className, ...rest }: ComponentPropsWithRef<'textarea'>) {
-  const field = useField();
+export function Textarea({ standalone, className, ...rest }: ControlProps<'textarea'>) {
+  const field = useField(standalone);
   return <textarea className={cx(styles.control, className)} {...controlProps(field)} {...rest} />;
 }
 
-export function Select({ className, children, ...rest }: ComponentPropsWithRef<'select'>) {
-  const field = useField();
+export function Select({ standalone, className, children, ...rest }: ControlProps<'select'>) {
+  const field = useField(standalone);
   return (
     <select className={cx(styles.control, className)} {...controlProps(field)} {...rest}>
       {children}

@@ -1,13 +1,10 @@
 .screen {
-  max-width: 56rem;
   margin: 0 auto;
   overflow-wrap: anywhere;
 }
-.title {
-  margin: 0;
-  font-family: var(--bl-font-display);
-  font-size: var(--bl-font-size-2xl);
-  line-height: var(--bl-font-leading-tight);
+.screen > p + p,
+.intro {
+  margin-top: 8px;
 }
 .intro {
   color: var(--bl-color-text-soft);
@@ -16,6 +13,7 @@
   display: grid;
   gap: var(--bl-space-4);
   align-items: end;
+  max-inline-size: 840px;
   margin-block: var(--bl-space-6);
 }
 .results {
@@ -66,4 +64,88 @@
   .tools {
     grid-template-columns: minmax(0, 1fr) 13rem auto;
   }
+}
+.screen .tools {
+  grid-template-columns: minmax(0, 1fr) auto;
+  max-inline-size: none;
+  background: white;
+  padding: 16px;
+  border: 1px solid var(--bl-color-border);
+  border-radius: 16px;
+  gap: 12px;
+}
+.tools .chips {
+  grid-column: 1/-1;
+  grid-row: 2;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-block: 10px;
+}
+.chips button,
+.categories button {
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: 12px;
+  background: white;
+  color: inherit;
+  padding: 7px 10px;
+  border: 1px solid var(--bl-color-border);
+  overflow-wrap: anywhere;
+}
+.chips button[aria-pressed='true'] {
+  background: var(--bl-color-ink);
+  color: white;
+}
+.chips button:hover,
+.categories button:hover {
+  border-color: var(--bl-area-ink);
+}
+.categories {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 12px;
+  margin-block: 16px;
+}
+.categories button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 88px;
+  padding: 16px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--bl-area-ink);
+  background: var(--bl-area-soft);
+}
+.categories b {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 560px) {
+  .screen .tools {
+    grid-template-columns: 1fr;
+  }
+  .tools .chips {
+    grid-row: auto;
+  }
+}
+.screen > [data-page-band] + p {
+  margin-block: 12px;
+}
+.screen .detail {
+  display: grid;
+  gap: 12px;
+  background: white;
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid var(--bl-color-border);
+  max-width: 760px;
+}
+.detail > p {
+  margin: 0;
 }

@@ -6,7 +6,7 @@
  */
 
 .screen {
-  max-width: 56rem;
+  min-width: 0;
 }
 
 .back {
@@ -21,17 +21,7 @@
   color: var(--bl-color-link);
 }
 
-.title {
-  margin: 0 0 var(--bl-space-2);
-  font-family: var(--bl-font-display);
-  font-size: var(--bl-font-size-2xl);
-  font-weight: var(--bl-font-weight-bold);
-  letter-spacing: var(--bl-font-tracking-display);
-  line-height: var(--bl-font-leading-tight);
-}
-
 .lead {
-  max-width: 46ch;
   margin: 0;
   color: var(--bl-color-text-soft);
 }
@@ -73,19 +63,6 @@
 .fieldLabel {
   color: var(--bl-color-text-soft);
   font-size: var(--bl-font-size-sm);
-}
-
-.select {
-  min-height: 44px;
-  max-width: 100%;
-  padding: 0 var(--bl-space-3);
-  border: 1px solid var(--bl-color-border);
-  border-radius: var(--bl-radius-md);
-  background: var(--bl-color-bg);
-  color: inherit;
-  font: inherit;
-  /* Never below 16px on a phone, so a tap does not zoom the page (A11Y-008). */
-  font-size: max(1rem, var(--bl-font-size-md));
 }
 
 /* Facts read as a definition list: label above value, wrapping rather than scrolling. */

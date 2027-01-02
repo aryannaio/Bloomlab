@@ -1,3 +1,5 @@
+import { BandArt, IconSearch } from '@bloomlab/design-system';
+import { Input, Select, Button } from '@bloomlab/design-system';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { content, featureGuide } from '../content/bundle';
@@ -48,7 +50,8 @@ function Cards() {
       <div className={styles.filters}>
         <label>
           Find a feature
-          <input
+          <Input
+            standalone
             type="search"
             value={query}
             placeholder="Try payment"
@@ -60,7 +63,8 @@ function Cards() {
         </label>
         <label>
           Area
-          <select
+          <Select
+            standalone
             value={area}
             onChange={(e) => {
               pick(e.target.value);
@@ -71,7 +75,7 @@ function Cards() {
             {areas.map((a) => (
               <option key={a}>{a}</option>
             ))}
-          </select>
+          </Select>
         </label>
       </div>
       {guide && link ? (
@@ -90,9 +94,9 @@ function Cards() {
                 </li>
               ))}
             </ol>
-            <button className="cs-main" aria-expanded={open} onClick={() => flip(!open)}>
+            <Button variant="primary" aria-expanded={open} onClick={() => flip(!open)}>
               {open ? 'Hide answer' : 'Reveal answer'}
-            </button>
+            </Button>
             {open && (
               <div className={styles.answer}>
                 <p>{guide.verification_note}</p>
@@ -106,15 +110,15 @@ function Cards() {
             )}
           </div>
           <div className="cs-row">
-            <button disabled={!index} onClick={() => go(index - 1)}>
+            <Button disabled={!index} onClick={() => go(index - 1)}>
               Previous card
-            </button>
-            <button
+            </Button>
+            <Button
               disabled={matches.length === 1}
               onClick={() => go((index + 1) % matches.length)}
             >
               {index + 1 === matches.length ? 'First card' : 'Next card'}
-            </button>
+            </Button>
           </div>
           <a href={link.url} target="_blank" rel="noopener noreferrer">
             Official guide ↗
@@ -124,7 +128,7 @@ function Cards() {
       ) : (
         <p role="status">
           No matching guides.{' '}
-          <button
+          <Button
             onClick={() => {
               search('');
               pick('');
@@ -132,7 +136,7 @@ function Cards() {
             }}
           >
             Reset filters
-          </button>
+          </Button>
         </p>
       )}
     </article>
@@ -162,7 +166,8 @@ function CaseList() {
       <div className={styles.filters}>
         <label>
           Find a case
-          <input
+          <Input
+            standalone
             type="search"
             placeholder="Try booking"
             value={query}
@@ -171,28 +176,28 @@ function CaseList() {
         </label>
         <label>
           Track
-          <select value={track} onChange={(e) => pick(e.target.value)}>
+          <Select standalone value={track} onChange={(e) => pick(e.target.value)}>
             <option value="">All tracks</option>
             {tracks.map((t) => (
               <option key={t} value={t}>
                 {t[0] + t.slice(1).toLowerCase()}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       </div>
       <small role="status">
         {matches.length} matching {matches.length === 1 ? 'case' : 'cases'}
       </small>
       {!matches.length && (
-        <button
+        <Button
           onClick={() => {
             search('');
             pick('');
           }}
         >
           Show all cases
-        </button>
+        </Button>
       )}
       {matches.map(({ item, skill }) => (
         <Link
@@ -219,12 +224,15 @@ export function SkillsWorkspace({ ctx }: { ctx: Context }) {
       {practising && <GapLab ctx={ctx} close={() => open(false)} />}
       <div hidden={practising}>
         <section className="cs-banner">
+          <div className="cs-art">
+            <BandArt area="skills" icon={IconSearch} />
+          </div>
           <small>Gap analysis · Three practice cases</small>
           <h2>Find where the customer gets stuck</h2>
           <p>Inspect a fictional client’s records, count who needs help and explain a safe fix.</p>
-          <button className="cs-main" onClick={() => open(true)}>
+          <Button variant="primary" onClick={() => open(true)}>
             Open gap analysis
-          </button>
+          </Button>
         </section>
         <SkillsLab />
       </div>

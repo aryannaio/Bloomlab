@@ -39,10 +39,20 @@ it('opens the right check-in from the dashboard and hides assignments owned by a
   const view = render(<Board course={course} {...ctx} />);
   click('Review Bloomwired plan');
   expect(screen.getByText('Shared with both partners')).toBeVisible();
-  click('Dashboard');
+  fireEvent.click(
+    within(screen.getByRole('group', { name: 'Career Studio areas' })).getByRole('button', {
+      name: 'Today',
+    }),
+  );
+  expect(screen.getByRole('button', { name: 'Dashboard' })).toHaveAttribute('aria-pressed', 'true');
   click('Review my commitment');
   expect(screen.getByText('Your private notebook')).toBeVisible();
-  click('Dashboard');
+  fireEvent.click(
+    within(screen.getByRole('group', { name: 'Career Studio areas' })).getByRole('button', {
+      name: 'Today',
+    }),
+  );
+  expect(screen.getByRole('button', { name: 'Dashboard' })).toHaveAttribute('aria-pressed', 'true');
   view.rerender(<Board {...ctx} course={{ ...course, seat: 'B' }} />);
   expect(screen.queryByText('Review Bloomwired plan')).toBeNull();
 });

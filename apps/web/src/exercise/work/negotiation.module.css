@@ -1,4 +1,6 @@
 .negotiation {
+  display: grid;
+  gap: 16px;
   min-width: 0;
 }
 .layout {
@@ -8,6 +10,8 @@
   align-items: start;
 }
 .agreement {
+  display: grid;
+  gap: 8px;
   min-width: 0;
   padding: var(--bl-space-4);
   background: var(--bl-color-lilac-soft);
@@ -29,22 +33,6 @@
   min-width: 0;
   display: grid;
   gap: var(--bl-space-4);
-}
-.terms input,
-.terms select,
-.terms textarea {
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  box-sizing: border-box;
-  font: inherit;
-  font-size: 16px;
-  color: var(--bl-color-ink);
-  background: var(--bl-color-snow);
-  padding: var(--bl-space-3);
-  border: 1px solid var(--bl-color-ink-soft);
-  border-radius: var(--bl-radius-sm);
-  min-height: 44px;
 }
 .terms input[type='checkbox'] {
   width: 22px;

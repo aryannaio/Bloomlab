@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router';
-import { Button } from '@bloomlab/design-system';
+import { Button, Textarea, Select } from '@bloomlab/design-system';
 import { reasoningItems, type Exercise } from '@bloomlab/content-schema';
 import type { FieldworkResponse } from '@bloomlab/shared';
 import { editFieldwork, type ActiveAttempt, type AttemptContext } from '../exercise/attempt';
@@ -47,7 +47,7 @@ function Screenshot({
         return;
       }
       if (local?.status === 'deleting') {
-        setStatus('Deletion pending — retry delete');
+        setStatus('Deletion pending. Try again.');
         setUrl('');
         return;
       }
@@ -218,7 +218,8 @@ export function Fieldwork({
           {item.prompt}
           {!item.required && ' (optional)'}
         </span>
-        <textarea
+        <Textarea
+          standalone
           data-proof={`${group}.${item.key}`}
           rows={group === 'configuration' ? 2 : 4}
           maxLength={4000}
@@ -408,7 +409,8 @@ export function Fieldwork({
               </legend>
               <label className={styles.field}>
                 <span>Observed result</span>
-                <textarea
+                <Textarea
+                  standalone
                   data-proof={`test.${item.key}`}
                   maxLength={4000}
                   rows={3}
@@ -429,7 +431,8 @@ export function Fieldwork({
               </label>
               <label className={styles.field}>
                 <span>Test status</span>
-                <select
+                <Select
+                  standalone
                   data-test={item.key}
                   value={draft.tests[item.key]?.status ?? 'unrecorded'}
                   onChange={(e) => {
@@ -444,9 +447,9 @@ export function Fieldwork({
                   }}
                 >
                   <option value="unrecorded">Not recorded</option>
-                  <option value="passed">Passed — observed expected result</option>
-                  <option value="failed">Failed — needs fixing</option>
-                </select>
+                  <option value="passed">Passed, expected result observed</option>
+                  <option value="failed">Failed, needs fixing</option>
+                </Select>
               </label>
             </fieldset>
           ))}

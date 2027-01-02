@@ -1,3 +1,4 @@
+import { Input, Textarea } from '@bloomlab/design-system';
 import { CaseBoard } from './CaseBoard';
 import { SequencePlan } from './SequencePlan';
 import { ReviewChecklist } from './ReviewChecklist';
@@ -127,7 +128,8 @@ export function WorkSurface({
           {fields.map((field) => (
             <label key={field.key} className={runner.field}>
               <span className={runner.fieldLabel}>{field.label}</span>
-              <input
+              <Input
+                standalone
                 type="text"
                 value={draft.prediction[field.key] ?? ''}
                 disabled={disabled || predictionLocked}
@@ -213,7 +215,8 @@ export function WorkSurface({
         <>
           <label className={runner.field}>
             <span className={runner.fieldLabel}>{treatment.responseLabel}</span>
-            <textarea
+            <Textarea
+              standalone
               className={runner.response}
               rows={7}
               value={draft.text}

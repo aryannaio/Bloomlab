@@ -1,6 +1,17 @@
+import { eventTime } from '../app/displayTime';
+import { recordKey } from './recordKey';
+import { Avatar, IconCheck } from '@bloomlab/design-system';
 import { useState, type ReactNode } from 'react';
 import { advancedCrm, segmentContacts, type SimulatorEventType } from '@bloomlab/simulator-core';
-import { ContentTitle, Meta, Button, Field, Input, Select } from '@bloomlab/design-system';
+import {
+  ContentTitle,
+  Meta,
+  Button,
+  Field,
+  Input,
+  Select,
+  EmptyState,
+} from '@bloomlab/design-system';
 import { runCommand } from './commands';
 import type { CrmSetupProps } from './CrmSetup';
 import styles from './crm.module.css';
@@ -41,14 +52,16 @@ export function Choice({
   label,
   name,
   options,
+  value,
 }: {
   label: string;
   name: string;
+  value?: string;
   options: { id: string; name: string }[];
 }) {
   return (
     <Field label={label}>
-      <Select name={name} required>
+      <Select name={name} defaultValue={value} required>
         <option value="">Choose…</option>
         {options.map((row) => (
           <option key={row.id} value={row.id}>
@@ -64,35 +77,80 @@ export function SaveForm({
   type,
   apply,
   payload,
+  used,
+  editing,
+  onCancel,
   children,
 }: Pick<CrmSetupProps, 'apply'> & {
   title: string;
   type: SimulatorEventType;
+  used?: Record<string, unknown>;
+  editing?: string;
+  onCancel?: () => void;
   payload: (data: FormData) => Record<string, unknown>;
   children: ReactNode;
 }) {
+  const [name, setName] = useState('');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   return (
     <form
       data-operation={type}
+      onChange={(e) => {
+        setSaved(false);
+        const field = e.target;
+        if (!(field instanceof HTMLInputElement)) return;
+        if (field.name === 'name' || field.name === 'label') setName(field.value);
+      }}
       className={styles.advancedForm}
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
+        if (used && !text(data, 'id'))
+          data.set(
+            'id',
+            editing ||
+              recordKey(
+                text(data, 'name') || text(data, 'label') || type.split('_')[0] || 'item',
+                used,
+              ),
+          );
         setSaving(true);
         setSaved(false);
         void apply((run) => runCommand(run, { type, payload: payload(data) }))
-          .then(setSaved)
+          .then((ok) => {
+            setSaved(ok);
+            if (ok && editing) onCancel?.();
+          })
           .finally(() => setSaving(false));
       }}
     >
-      <h3>{title}</h3>
+      <div className={styles.formTitle}>
+        <h3>{title}</h3>
+        {used && (
+          <details>
+            <summary>Advanced</summary>
+            <Field label="Identifier">
+              <Input
+                name="id"
+                defaultValue={editing}
+                placeholder={recordKey(name || type.split('_')[0] || 'item', used)}
+              />
+            </Field>
+          </details>
+        )}
+      </div>
       {children}
-      <Button type="submit" disabled={saving}>
+      {editing && (
+        <Button type="button" variant="ghost" onClick={onCancel}>
+          Cancel edit
+        </Button>
+      )}
+      <Button variant="primary" type="submit" disabled={saving}>
+        <IconCheck size={16} />
         {saving ? 'Saving…' : title}
       </Button>
-      <p role="status">{saved ? 'Saved in this training account.' : ''}</p>
+      {saved && <p role="status">Saved in this training account.</p>}
     </form>
   );
 }
@@ -108,6 +166,13 @@ export function AdvancedCrm({ run, apply, area }: Props) {
   const schema = data.schemas[schemaId];
   const [fields, setFields] = useState([0]);
   const [rules, setRules] = useState([0]);
+  const [companyId, setCompanyId] = useState('');
+  const [listId, setListId] = useState('');
+  const [objectId, setObjectId] = useState('');
+  const [rowId, setRowId] = useState('');
+  const listEdit = data.lists[listId];
+  const objectEdit = data.schemas[objectId];
+  const rowEdit = data.records[rowId];
   if (area === 'companies')
     return (
       <section className={styles.advanced} aria-label="Companies">
@@ -116,58 +181,77 @@ export function AdvancedCrm({ run, apply, area }: Props) {
           A company groups the people at an organisation. Renaming it does not duplicate those
           people. These are training records, not a live HighLevel account.
         </p>
-        {Object.values(account.companies).map((company) => (
-          <section key={company.id}>
-            <h3>{company.name}</h3>
-            <p>{company.id}</p>
-            <ul>
-              {contacts
-                .filter((contact) => account.contacts[contact.id]?.company_id === company.id)
-                .map((contact) => (
-                  <li key={contact.id}>{contact.name}</li>
-                ))}
-            </ul>
-            <p>
-              {
-                contacts.filter(
-                  (contact) => account.contacts[contact.id]?.company_id === company.id,
-                ).length
-              }{' '}
-              associated contacts
-            </p>
-          </section>
-        ))}
-        {!Object.keys(account.companies).length && (
-          <p>No companies yet. Create one, then associate an existing contact.</p>
-        )}
-        <SaveForm
-          title="Save company"
-          type="COMPANY_SAVED"
-          apply={apply}
-          payload={(d) => ({ id: text(d, 'id'), name: text(d, 'name') })}
-        >
-          <Entry label="Company identifier (reuse to rename)" name="id" />
-          <Entry label="Company name" name="name" />
-        </SaveForm>
-        <SaveForm
-          title="Link contact to company"
-          type="COMPANY_CONTACT_LINKED"
-          apply={apply}
-          payload={(d) => ({
-            id: text(d, 'contact'),
-            company_id: text(d, 'company') === 'unlink' ? null : text(d, 'company'),
-          })}
-        >
-          <Choice label="Contact" name="contact" options={contacts} />
-          <Choice
-            label="Company"
-            name="company"
-            options={[
-              { id: 'unlink', name: 'No company — unlink' },
-              ...Object.values(account.companies),
-            ]}
-          />
-        </SaveForm>
+        <div className={styles.split}>
+          <div className={styles.collection}>
+            {Object.values(account.companies).map((company) => (
+              <section key={company.id}>
+                <h3>
+                  <Avatar name={company.name} />
+                  {company.name}
+                </h3>
+                <Button size="sm" variant="ghost" onClick={() => setCompanyId(company.id)}>
+                  Edit company
+                </Button>
+                <ul>
+                  {contacts
+                    .filter((contact) => account.contacts[contact.id]?.company_id === company.id)
+                    .map((contact) => (
+                      <li key={contact.id}>
+                        <Avatar name={contact.name} />
+                        {contact.name}
+                      </li>
+                    ))}
+                </ul>
+                <p>
+                  {
+                    contacts.filter(
+                      (contact) => account.contacts[contact.id]?.company_id === company.id,
+                    ).length
+                  }{' '}
+                  associated contacts
+                </p>
+              </section>
+            ))}
+            {!Object.keys(account.companies).length && (
+              <EmptyState>
+                No companies yet. Create one, then associate an existing contact.
+              </EmptyState>
+            )}
+          </div>
+          <div className={styles.pairedForms}>
+            <SaveForm
+              used={account.companies}
+              key={companyId}
+              editing={companyId}
+              onCancel={() => setCompanyId('')}
+              title="Save company"
+              type="COMPANY_SAVED"
+              apply={apply}
+              payload={(d) => ({ id: text(d, 'id'), name: text(d, 'name') })}
+            >
+              <Entry value={account.companies[companyId]?.name} label="Company name" name="name" />
+            </SaveForm>
+            <SaveForm
+              title="Link contact to company"
+              type="COMPANY_CONTACT_LINKED"
+              apply={apply}
+              payload={(d) => ({
+                id: text(d, 'contact'),
+                company_id: text(d, 'company') === 'unlink' ? null : text(d, 'company'),
+              })}
+            >
+              <Choice label="Contact" name="contact" options={contacts} />
+              <Choice
+                label="Company"
+                name="company"
+                options={[
+                  { id: 'unlink', name: 'Unlink company' },
+                  ...Object.values(account.companies),
+                ]}
+              />
+            </SaveForm>
+          </div>
+        </div>
       </section>
     );
   if (area === 'lists')
@@ -178,115 +262,148 @@ export function AdvancedCrm({ run, apply, area }: Props) {
           Save rules, not a frozen audience. Membership below is recomputed from this account after
           contact, tag, field, company or opportunity changes. Saving a list never sends a message.
         </p>
-        {Object.values(data.lists).map((list) => {
-          const members = segmentContacts(account, list);
-          return (
-            <section key={list.id}>
-              <h3>{list.name}</h3>
-              <Meta
-                items={[
-                  { kind: 'text', label: `${members.length} of ${contacts.length} contacts` },
-                ]}
-              />
-              <div>
-                <Meta
-                  items={[
-                    { kind: 'text', label: list.id },
-                    { kind: 'text', label: `Match ${list.match}` },
-                  ]}
-                />
-              </div>
-              <ul>
-                {list.rules.map((rule, i) => (
-                  <li key={i}>
-                    {rule.field} {rule.operator} {String(rule.value)}
-                  </li>
-                ))}
-              </ul>
-              <ul>
-                {members.map((row) => (
-                  <li key={row.id}>
-                    {row.first_name} {row.last_name}
-                  </li>
-                ))}
-              </ul>
-              {!members.length && <p>No contacts match these rules.</p>}
-            </section>
-          );
-        })}
-        {!Object.keys(data.lists).length && <p>No saved segments yet.</p>}
-        <SaveForm
-          title="Save smart list"
-          type="SMART_LIST_SAVED"
-          apply={apply}
-          payload={(d) => ({
-            id: text(d, 'id'),
-            name: text(d, 'name'),
-            match: text(d, 'match'),
-            rules: rules.map((i) => ({
-              field: text(d, `field-${i}`),
-              operator: text(d, `operator-${i}`),
-              value: typed(text(d, `value-${i}`), text(d, `type-${i}`)),
-            })),
-          })}
-        >
-          <Entry label="List identifier (reuse to replace rules)" name="id" />
-          <Entry label="List name" name="name" />
-          <Choice
-            label="Match"
-            name="match"
-            options={[
-              { id: 'all', name: 'All rules (AND)' },
-              { id: 'any', name: 'Any rule (OR)' },
-            ]}
-          />
-          {rules.map((i) => (
-            <fieldset key={i}>
-              <legend>Rule {i + 1}</legend>
-              <Choice
-                label="Field"
-                name={`field-${i}`}
-                options={[
-                  ...[
-                    'first_name',
-                    'last_name',
-                    'email',
-                    'phone',
-                    'source',
-                    'tags',
-                    'dnd',
-                    'company_id',
-                    'opportunity_status',
-                  ],
-                  ...Object.values(account.custom_fields)
-                    .filter((f) => f.object === 'contact')
-                    .map((f) => `custom_fields.${f.key}`),
-                ].map((id) => ({ id, name: id.replaceAll('_', ' ') }))}
-              />
-              <Choice
-                label="Operator"
-                name={`operator-${i}`}
-                options={['is', 'contains', 'empty', 'greater'].map((id) => ({ id, name: id }))}
-              />
-              <Choice
-                label="Value type"
-                name={`type-${i}`}
-                options={['text', 'number', 'boolean'].map((id) => ({ id, name: id }))}
-              />
-              <Field label="Value (blank for empty; true or false for boolean)">
-                <Input name={`value-${i}`} />
-              </Field>
-            </fieldset>
-          ))}
-          <Button
-            type="button"
-            variant="ghost"
-            disabled={rules.length >= 20}
-            onClick={() => setRules((rows) => [...rows, rows.length])}
+        <div className={styles.split}>
+          <div className={styles.collection}>
+            {Object.values(data.lists).map((list) => {
+              const members = segmentContacts(account, list);
+              return (
+                <section key={list.id}>
+                  <h3>{list.name}</h3>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setListId(list.id);
+                      setRules(list.rules.map((_, i) => i));
+                    }}
+                  >
+                    Edit rules
+                  </Button>
+                  <Meta
+                    items={[
+                      { kind: 'text', label: `${members.length} of ${contacts.length} contacts` },
+                    ]}
+                  />
+                  <div>
+                    <Meta
+                      items={[
+                        { kind: 'text', label: list.id },
+                        { kind: 'text', label: `Match ${list.match}` },
+                      ]}
+                    />
+                  </div>
+                  <ul>
+                    {list.rules.map((rule, i) => (
+                      <li key={i}>
+                        {rule.field} {rule.operator} {String(rule.value)}
+                      </li>
+                    ))}
+                  </ul>
+                  <ul>
+                    {members.map((row) => (
+                      <li key={row.id}>
+                        {row.first_name} {row.last_name}
+                      </li>
+                    ))}
+                  </ul>
+                  {!members.length && <p>No contacts match these rules.</p>}
+                </section>
+              );
+            })}
+            {!Object.keys(data.lists).length && <EmptyState>No saved segments yet.</EmptyState>}
+          </div>
+          <SaveForm
+            used={data.lists}
+            key={listId}
+            editing={listId}
+            onCancel={() => {
+              setListId('');
+              setRules([0]);
+            }}
+            title="Save smart list"
+            type="SMART_LIST_SAVED"
+            apply={apply}
+            payload={(d) => ({
+              id: text(d, 'id'),
+              name: text(d, 'name'),
+              match: text(d, 'match'),
+              rules: rules.map((i) => ({
+                field: text(d, `field-${i}`),
+                operator: text(d, `operator-${i}`),
+                value: typed(text(d, `value-${i}`), text(d, `type-${i}`)),
+              })),
+            })}
           >
-            Add rule
-          </Button>
-        </SaveForm>
+            <Entry value={listEdit?.name} label="List name" name="name" />
+            <Choice
+              label="Match"
+              value={listEdit?.match ?? 'all'}
+              name="match"
+              options={[
+                { id: 'all', name: 'All rules (AND)' },
+                { id: 'any', name: 'Any rule (OR)' },
+              ]}
+            />
+            {rules.map((i) => (
+              <fieldset className={styles.rule} key={i}>
+                <legend>{i === 0 ? 'Include contacts where' : 'Rule ' + (i + 1)}</legend>
+                <Choice
+                  value={listEdit?.rules[i]?.field}
+                  label="Field"
+                  name={`field-${i}`}
+                  options={[
+                    ...[
+                      'first_name',
+                      'last_name',
+                      'email',
+                      'phone',
+                      'source',
+                      'tags',
+                      'dnd',
+                      'company_id',
+                      'opportunity_status',
+                    ],
+                    ...Object.values(account.custom_fields)
+                      .filter((f) => f.object === 'contact')
+                      .map((f) => `custom_fields.${f.key}`),
+                  ].map((id) => ({ id, name: id.replaceAll('_', ' ') }))}
+                />
+                <Choice
+                  value={listEdit?.rules[i]?.operator ?? 'is'}
+                  label="Operator"
+                  name={`operator-${i}`}
+                  options={['is', 'contains', 'empty', 'greater'].map((id) => ({ id, name: id }))}
+                />
+                <Choice
+                  value={
+                    listEdit?.rules[i]
+                      ? typeof listEdit.rules[i]?.value === 'string'
+                        ? 'text'
+                        : typeof listEdit.rules[i]?.value
+                      : 'text'
+                  }
+                  label="Value type"
+                  name={`type-${i}`}
+                  options={['text', 'number', 'boolean'].map((id) => ({ id, name: id }))}
+                />
+                <Field label="Value" hint="Leave blank for empty. Use true or false for a switch.">
+                  <Input
+                    defaultValue={String(listEdit?.rules[i]?.value ?? '')}
+                    name={`value-${i}`}
+                  />
+                </Field>
+              </fieldset>
+            ))}
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={rules.length >= 20}
+              onClick={() => setRules((rows) => [...rows, rows.length])}
+            >
+              Add rule
+            </Button>
+          </SaveForm>
+        </div>
         <p>
           This simulation supports one AND or OR group, not HighLevel’s nested groups, sharing or
           every channel-specific DND filter. Use the contact’s global DND flag here.
@@ -307,65 +424,94 @@ export function AdvancedCrm({ run, apply, area }: Props) {
         external delivery, contact enrollment, bulk email, uniqueness rules or complete HighLevel
         object-workflow builder is implied.
       </p>
-      <SaveForm
-        title="Save object schema"
-        type="OBJECT_SCHEMA_SAVED"
-        apply={apply}
-        payload={(d) => ({
-          id: text(d, 'id'),
-          name: text(d, 'name'),
-          fields: fields.map((i) => ({
-            key: text(d, `key-${i}`),
-            type: text(d, `type-${i}`),
-            required: text(d, `required-${i}`) === 'true',
-          })),
-        })}
-      >
-        <Entry label="Object identifier (reuse to edit schema)" name="id" />
-        <Entry label="Object name" name="name" />
-        {fields.map((i) => (
-          <fieldset key={i}>
-            <legend>Field {i + 1}</legend>
-            <Entry label="Field key" name={`key-${i}`} />
-            <Choice
-              label="Field type"
-              name={`type-${i}`}
-              options={['text', 'number', 'boolean'].map((id) => ({ id, name: id }))}
-            />
-            <Choice
-              label="Required"
-              name={`required-${i}`}
-              options={[
-                { id: 'true', name: 'Yes' },
-                { id: 'false', name: 'No' },
-              ]}
-            />
-          </fieldset>
-        ))}
-        <Button
-          type="button"
-          variant="ghost"
-          disabled={fields.length >= 30}
-          onClick={() => setFields((rows) => [...rows, rows.length])}
-        >
-          Add field
-        </Button>
-      </SaveForm>
-      <Field label="Object to work on">
-        <Select
-          data-testid="object-picker"
-          value={schemaId}
-          onChange={(event) => setSchemaId(event.target.value)}
-        >
-          <option value="">Choose an object…</option>
-          {Object.values(data.schemas).map((row) => (
-            <option key={row.id} value={row.id}>
-              {row.name}
-            </option>
+      <div className={styles.split}>
+        <div className={styles.collection}>
+          <Field label="Object to work on">
+            <Select
+              data-testid="object-picker"
+              value={schemaId}
+              onChange={(event) => {
+                setSchemaId(event.target.value);
+                setRowId('');
+              }}
+            >
+              <option value="">Choose an object…</option>
+              {Object.values(data.schemas).map((row) => (
+                <option key={row.id} value={row.id}>
+                  {row.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          {!Object.keys(data.schemas).length && <EmptyState>No object schemas yet.</EmptyState>}
+          {Object.values(data.schemas).map((item) => (
+            <section key={item.id}>
+              <h3>{item.name}</h3>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setObjectId(item.id);
+                  setFields(item.fields.map((_, i) => i));
+                }}
+              >
+                Edit fields
+              </Button>
+            </section>
           ))}
-        </Select>
-      </Field>
-      {!Object.keys(data.schemas).length && <p>No object schemas yet.</p>}
+        </div>
+        <SaveForm
+          used={data.schemas}
+          key={objectId}
+          editing={objectId}
+          onCancel={() => {
+            setObjectId('');
+            setFields([0]);
+          }}
+          title="Create object"
+          type="OBJECT_SCHEMA_SAVED"
+          apply={apply}
+          payload={(d) => ({
+            id: text(d, 'id'),
+            name: text(d, 'name'),
+            fields: fields.map((i) => ({
+              key: text(d, `key-${i}`),
+              type: text(d, `type-${i}`),
+              required: text(d, `required-${i}`) === 'true',
+            })),
+          })}
+        >
+          <Entry value={objectEdit?.name} label="Object name" name="name" />
+          {fields.map((i) => (
+            <fieldset key={i}>
+              <legend>Field {i + 1}</legend>
+              <Entry value={objectEdit?.fields[i]?.key} label="Field key" name={`key-${i}`} />
+              <Choice
+                value={objectEdit?.fields[i]?.type}
+                label="Field type"
+                name={`type-${i}`}
+                options={['text', 'number', 'boolean'].map((id) => ({ id, name: id }))}
+              />
+              <Choice
+                value={String(objectEdit?.fields[i]?.required ?? false)}
+                label="Required"
+                name={`required-${i}`}
+                options={[
+                  { id: 'true', name: 'Yes' },
+                  { id: 'false', name: 'No' },
+                ]}
+              />
+            </fieldset>
+          ))}
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={fields.length >= 30}
+            onClick={() => setFields((rows) => [...rows, rows.length])}
+          >
+            Add field
+          </Button>
+        </SaveForm>
+      </div>
       {schema && (
         <>
           <h3>{schema.name}</h3>
@@ -387,11 +533,14 @@ export function AdvancedCrm({ run, apply, area }: Props) {
             .map((row) => (
               <section key={row.id}>
                 <h3>{row.name}</h3>
+                <Button size="sm" onClick={() => setRowId(row.id)}>
+                  Edit record
+                </Button>
                 <div>
                   <Meta
                     items={[
                       { kind: 'text', label: row.id },
-                      { kind: 'text', label: `Updated at simulated time ${row.updated_at}` },
+                      { kind: 'text', label: `Updated ${eventTime(row.updated_at)}` },
                     ]}
                   />
                 </div>
@@ -415,10 +564,13 @@ export function AdvancedCrm({ run, apply, area }: Props) {
               </section>
             ))}
           {!Object.values(data.records).some((row) => row.schema_id === schema.id) && (
-            <p>No records for this object yet.</p>
+            <EmptyState>No records for this object yet.</EmptyState>
           )}
           <SaveForm
-            key={schema.id}
+            key={schema.id + ':' + rowId}
+            used={data.records}
+            editing={rowId}
+            onCancel={() => setRowId('')}
             title="Save object record"
             type="OBJECT_RECORD_SAVED"
             apply={apply}
@@ -433,18 +585,22 @@ export function AdvancedCrm({ run, apply, area }: Props) {
               ),
             })}
           >
-            <Entry label="Record identifier (reuse to update)" name="id" />
-            <Entry label="Record name" name="name" />
+            <Entry value={rowEdit?.name} label="Record name" name="name" />
             {schema.fields.map((f) => (
               <Field key={f.key} label={`${f.key} (${f.type})`}>
                 {f.type === 'boolean' ? (
-                  <Select name={`value-${f.key}`} required={f.required}>
+                  <Select
+                    defaultValue={String(rowEdit?.values[f.key] ?? '')}
+                    name={`value-${f.key}`}
+                    required={f.required}
+                  >
                     <option value="">Not set</option>
                     <option value="true">True</option>
                     <option value="false">False</option>
                   </Select>
                 ) : (
                   <Input
+                    defaultValue={String(rowEdit?.values[f.key] ?? '')}
                     name={`value-${f.key}`}
                     type={f.type === 'number' ? 'number' : 'text'}
                     step="any"
@@ -455,6 +611,7 @@ export function AdvancedCrm({ run, apply, area }: Props) {
             ))}
           </SaveForm>
           <SaveForm
+            used={data.associations}
             title="Save association"
             type="OBJECT_ASSOCIATION_SAVED"
             apply={apply}
@@ -465,7 +622,6 @@ export function AdvancedCrm({ run, apply, area }: Props) {
               label: text(d, 'label'),
             })}
           >
-            <Entry label="Association identifier (reuse to relink)" name="id" />
             <Choice
               label="Object record"
               name="record"
@@ -475,6 +631,7 @@ export function AdvancedCrm({ run, apply, area }: Props) {
             <Entry label="Association label" name="label" />
           </SaveForm>
           <SaveForm
+            used={data.automations}
             title="Save object automation"
             type="OBJECT_AUTOMATION_SAVED"
             apply={apply}
@@ -492,7 +649,6 @@ export function AdvancedCrm({ run, apply, area }: Props) {
               };
             }}
           >
-            <Entry label="Automation identifier (reuse to edit)" name="id" />
             <Choice
               label="Record event"
               name="on"

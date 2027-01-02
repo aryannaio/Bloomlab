@@ -26,7 +26,7 @@ import type {
   WorkflowRun,
 } from '@bloomlab/simulator-core';
 
-import { COLUMN, ROW } from './graphEdit';
+import { ROW } from './graphEdit';
 import { CARD_FALLBACK_HEIGHT, measuredPositions, type Positions } from './canvasLayout';
 import { featureName, paletteEntry } from './palette';
 import { configSummary, nodeKind, nodeName, playbackStatus } from './words';
@@ -119,7 +119,7 @@ function CanvasInner({
 
   const width = Math.max(
     ...workflow.nodes.map((node) => positions[node.id]!.x + CARD_WIDTH + PAD * 2),
-    COLUMN + PAD * 2,
+    CARD_WIDTH + PAD * 2,
   );
   const height =
     Math.max(

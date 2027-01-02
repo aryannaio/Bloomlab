@@ -46,7 +46,7 @@ afterEach(async () => {
 async function openLab(path = '/funnel') {
   const view = renderAt(path);
   await screen.findByRole('heading', { name: 'Funnel Lab' }, { timeout: 8000 });
-  await waitFor(() => expect(screen.getByTestId('funnel-mode-build')).not.toBeNull(), {
+  await waitFor(() => expect(screen.getByTestId('funnel-new')).not.toBeNull(), {
     timeout: 8000,
   });
   return view;
@@ -103,7 +103,7 @@ async function buildConsultationFunnel() {
 describe('FUN-001: the Lab opens on the shared account and holds the eight capabilities', () => {
   it('shows the account it works in, and no gamification', async () => {
     await openLab();
-    expect(screen.getByText('Glowhaus — traffic with nowhere to land')).toBeInTheDocument();
+    expect(screen.getByText('Glowhaus · traffic with nowhere to land')).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(GAMIFICATION);
   });
 
@@ -218,6 +218,8 @@ describe('FUN-002: the three modes switch and the choice persists', () => {
 
   it('remembers the mode across a remount, from the device record rather than the URL', async () => {
     const first = await openLab();
+    await buildConsultationFunnel();
+    await saveFunnelAndWait();
     fireEvent.click(mode('preview'));
     await waitFor(() => expect(mode('preview')).toHaveAttribute('aria-pressed', 'true'));
     await waitFor(async () =>
@@ -417,4 +419,18 @@ it('keeps the same reset action label in the funnel confirmation', async () => {
   await openLab();
   fireEvent.click(screen.getByRole('button', { name: 'Reset account' }));
   expect(screen.getByTestId('funnel-reset-confirm')).toHaveTextContent('Reset account');
+});
+
+it.each([
+  ['Lead magnet', 2],
+  ['Book a call', 3],
+  ['Sell a product', 3],
+] as const)('starts %s in an unsaved, editable draft', async (name, count) => {
+  await openLab();
+  for (const action of ['mode-build', 'mode-simulate', 'mode-preview', 'save', 'undo', 'redo'])
+    expect(screen.queryByTestId('funnel-' + action)).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: new RegExp(name) }));
+  expect((await screen.findByTestId('funnel-steps')).children).toHaveLength(count);
+  expect(screen.getByTestId('funnel-save')).toBeEnabled();
+  expect(screen.getByText('Unsaved changes')).toBeVisible();
 });

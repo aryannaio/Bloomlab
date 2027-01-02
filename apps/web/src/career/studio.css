@@ -1,0 +1,243 @@
+.career .cs-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.career .cs-tabs .cs-settings {
+  margin-left: auto;
+}
+.career .cs-sub {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 12px;
+}
+.cs-invite {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 16px;
+  background: #efedff;
+  border-radius: 16px;
+}
+.career .cs-row:first-child,
+.career article > div:first-child > :first-child,
+.career .cs-banner > div:first-child + h2 {
+  margin-top: 0;
+}
+.career .cs-map-grid {
+  align-items: start;
+}
+.career .cs-map-grid section[data-palette] {
+  background: var(--bl-area-soft);
+  margin-top: 0;
+  padding: 20px;
+}
+.career .cs-map-grid button {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 32px;
+}
+.career .cs-field,
+.career .cs-field > label {
+  margin: 0;
+}
+.career .cs-field label input {
+  margin-bottom: 0;
+}
+.career .cs-field .cs-row {
+  margin: 8px 0 0;
+}
+.career .cs-pair {
+  gap: 14px;
+}
+.career .cs-sales ol,
+.cs-examples,
+.cs-calc,
+.cs-orders,
+.cs-extras {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.career .cs-sales ol,
+.cs-examples {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+  list-style: none;
+  padding: 0;
+  align-items: stretch;
+}
+.career .cs-sales ol li,
+.career .cs-examples p,
+.career .cs-orders > p,
+.cs-calc > [role='status'] {
+  margin: 0;
+  padding: 16px;
+  border-radius: 14px;
+  background: #f2efff;
+  font-size: 14px;
+}
+.career .cs-sales ol li:nth-child(even),
+.career .cs-examples p:nth-child(even),
+.career .cs-orders > p:nth-child(even) {
+  background: #e5f4ff;
+}
+.cs-sales li > b,
+.cs-examples b,
+.cs-orders b {
+  display: block;
+  margin-bottom: 8px;
+}
+.career .cs-calc dl {
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+}
+.career .cs-check {
+  align-items: first baseline;
+  gap: 10px;
+  padding: 12px 0;
+}
+.career .cs-check input {
+  align-self: flex-start;
+  margin: 2px 0 0;
+}
+.career .cs-save {
+  margin-top: 16px;
+  border-top: 1px solid var(--bl-color-border);
+}
+.career .cs-save .cs-row {
+  margin: 12px 0 0;
+}
+.cs-letter {
+  background: #ebe6ff;
+  color: #4b3aa8;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+.career .cs-options label:has(.cs-letter) {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.cs-art {
+  float: right;
+  width: 150px;
+  margin-right: -13%;
+}
+.cs-art svg {
+  max-width: 100%;
+}
+.career .cs-banner:has(.cs-art) {
+  display: flow-root;
+}
+.career .cs-plan > div:first-child > article:first-child,
+.career .cs-sticky > article:first-child {
+  margin-top: 0;
+}
+.cs-sticky {
+  position: sticky;
+  top: 16px;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+}
+.career .cs-plan {
+  align-items: stretch;
+}
+.career .cs-extras > article {
+  margin: 0;
+}
+.career .cs-extras {
+  margin-top: 16px;
+}
+@media (max-width: 1070px) {
+  .cs-sticky {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+}
+@container career (max-width:740px) {
+  .cs-extras,
+  .cs-orders,
+  .cs-calc {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cs-art {
+    width: 86px;
+    margin: 0;
+  }
+  .career .cs-banner:has(.cs-art) {
+    padding-right: 16px;
+  }
+  .career .cs-tabs button {
+    font-size: 13px;
+    padding: 6px;
+  }
+  .career .cs-tabs button:not(.cs-settings) svg {
+    display: none;
+  }
+  .career .cs-tabs .cs-settings {
+    margin: 0;
+  }
+}
+.career .cs-field + p,
+.career article > p + .cs-field,
+.career article > .cs-field + .cs-field {
+  margin-top: 12px;
+}
+.career .cs-moves {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 12px;
+}
+.career .cs-moves button {
+  width: 100%;
+  margin: 0;
+}
+.career .cs-banner:not(.cs-session) {
+  min-height: 0;
+}
+.career .cs-plan details {
+  margin-bottom: 8px;
+}
+.career .cs-demo summary {
+  line-height: 1.45;
+  height: auto;
+}
+.career .cs-plan .cs-sticky {
+  scroll-padding: 10px;
+}
+.career .cs-total dl {
+  grid-template-columns: repeat(auto-fit, minmax(min(104px, 100%), 1fr));
+}
+.career .cs-sales .cs-examples p {
+  line-height: 1.55;
+}
+.career .cs-plan .cs-demo details {
+  margin-block: 10px;
+}
+.career .cs-invite {
+  margin: 12px 0;
+}
+.career .cs-sales .cs-examples {
+  margin: 14px 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.career .cs-sales .cs-examples > p {
+  margin: 0;
+}
+@container career (max-width:880px) {
+  .career .cs-sales .cs-examples {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container career (max-width:470px) {
+  .career .cs-sales .cs-examples {
+    grid-template-columns: 1fr;
+  }
+}

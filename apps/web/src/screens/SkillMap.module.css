@@ -5,23 +5,13 @@
 .header {
   display: grid;
   gap: var(--bl-space-2);
-  max-width: 44rem;
 }
 
 .panelScope {
-  margin: 0;
+  margin: 8px 0 0;
   font-size: var(--bl-font-size-sm);
   font-weight: var(--bl-font-weight-semibold);
   color: var(--bl-color-text-soft);
-}
-
-.title {
-  margin: 0;
-  font-family: var(--bl-font-display);
-  font-size: var(--bl-font-size-3xl);
-  font-weight: var(--bl-font-weight-bold);
-  letter-spacing: var(--bl-font-tracking-display);
-  line-height: var(--bl-font-leading-tight);
 }
 
 .lead,
@@ -30,87 +20,85 @@
   color: var(--bl-color-text-soft);
 }
 
-/* The map: a single column on phones (JUDGMENT fifth of ten), two columns on tablet with
-   JUDGMENT spanning, three columns on desktop with JUDGMENT at the centre. */
-.map {
+/* The panel follows the selected row at each column count. */
+.grid {
   display: grid;
-  gap: var(--bl-space-3);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
 }
-
+.map {
+  display: contents;
+}
 .territory {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  border-radius: 16px;
+  background: var(--bl-area-soft);
+  color: var(--bl-color-text);
+  font-size: 14px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.territory:is(:hover, [aria-pressed='true']) {
+  border-color: var(--bl-area-ink);
+}
+.territory strong {
+  font-size: 19px;
+  color: var(--bl-area-ink);
+}
+.territory small {
+  margin-top: auto;
+  font-size: 12px;
+}
+.symbols {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  color: var(--bl-area-ink);
+}
+.panel {
+  grid-column: 1/-1;
+  grid-row: var(--row5);
+  display: grid;
+  gap: 14px;
+  padding: 12px 0;
   min-width: 0;
 }
-
-/*
- * Selection is drawn by `HoloTerritory` itself (D-088), so the component owns how selected,
- * focused and both-at-once look and this screen only places the card. Nothing here may add a
- * ring: two owners of one state is how selection and focus came to disagree about the shape.
- */
-
-@media (min-width: 768px) {
-  .map {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas:
-      'strategize build'
-      'judgment judgment'
-      'automate architect'
-      'diagnose connect'
-      'sell deliver'
-      'scale scale';
-  }
-
-  .strategize {
-    grid-area: strategize;
-  }
-  .build {
-    grid-area: build;
-  }
-  .automate {
-    grid-area: automate;
-  }
-  .architect {
-    grid-area: architect;
-  }
-  .judgment {
-    grid-area: judgment;
-  }
-  .diagnose {
-    grid-area: diagnose;
-  }
-  .connect {
-    grid-area: connect;
-  }
-  .sell {
-    grid-area: sell;
-  }
-  .deliver {
-    grid-area: deliver;
-  }
-  .scale {
-    grid-area: scale;
-  }
-}
-
-@media (min-width: 1024px) {
-  .map {
+@media (max-width: 1220px) {
+  .grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-areas:
-      'strategize build automate'
-      'architect judgment diagnose'
-      'connect sell deliver'
-      '. scale .';
-    gap: var(--bl-space-4);
+  }
+  .panel {
+    grid-row: var(--row3);
   }
 }
-
-/* The selected territory's capabilities. */
-.panel {
-  display: grid;
-  gap: var(--bl-space-4);
-  padding-top: var(--bl-space-4);
-  border-top: 1px solid var(--bl-color-border);
+@media (max-width: 850px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .territory {
+    padding: 10px;
+  }
+  .territory strong {
+    font-size: 16px;
+  }
+  .panel {
+    grid-row: var(--row2);
+  }
 }
-
+@media (max-width: 360px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .panel {
+    grid-row: var(--row1);
+  }
+}
 .panelHeader {
   display: flex;
   flex-wrap: wrap;
@@ -135,34 +123,46 @@
 
 .skills {
   display: grid;
-  gap: var(--bl-space-4);
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-  margin: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  grid-auto-rows: 1fr;
+  gap: 12px;
   padding: 0;
+  margin: 0;
   list-style: none;
 }
-
 .skill {
-  display: grid;
-  gap: var(--bl-space-2);
-  align-content: start;
-}
-
-.card {
-  width: 100%;
-}
-
-/* Locked skills remain readable/inspectable; the prerequisite wording conveys availability.
-   Whole-card opacity reduced small-text contrast below AA (Phase 26 axe regression). */
-
-.availability {
+  border: 1px solid var(--bl-color-border);
+  border-radius: 16px;
+  background: white;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--bl-space-2);
-  padding: 0 var(--bl-space-1);
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  min-width: 0;
+  position: relative;
 }
-
+.skill:hover {
+  border-color: var(--bl-area-ink);
+}
+.skill .card {
+  border: 0;
+  flex: 1;
+  width: 100%;
+  padding: 0;
+  align-items: start;
+}
+.skill .card > span:first-child > span:first-child {
+  flex-direction: column-reverse;
+  align-items: start;
+  gap: 8px;
+}
+.availability {
+  order: -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .after {
   font-size: var(--bl-font-size-sm);
   color: var(--bl-color-text-soft);
@@ -309,4 +309,31 @@
   outline: 2px solid var(--bl-color-focus);
   outline-offset: 2px;
   border-radius: var(--bl-radius-sm);
+}
+.detailState,
+.detailState > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.detail p {
+  line-height: 1.5;
+  margin: 0;
+}
+.detail {
+  gap: 12px;
+}
+.card > span > span:first-child > span:last-child {
+  margin-left: 0;
+}
+.skill .card:focus-visible {
+  outline: 2px solid var(--bl-area-ink);
+  outline-offset: 3px;
+}
+.skill .card[data-state='UNSEEN'] > span {
+  padding: 12px;
+}
+.detailState .detailTerritory {
+  line-height: 1.5;
 }

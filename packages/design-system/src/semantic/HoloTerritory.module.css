@@ -4,72 +4,40 @@
   padding: 0;
   border: 0;
   border-radius: var(--bl-radius-xl);
-  background: transparent;
+  background: var(--bl-area-soft);
   font: inherit;
   color: inherit;
   text-align: left;
   cursor: pointer;
 }
-/*
- * The focus ring is a spread shadow, not an offset outline: a shadow always follows the
- * element's `border-radius`, while WebKit before 16.4 paints an outline as a hard rectangle
- * around a transformed element — a square ring on a rounded card (D-075). The transparent
- * outline is what forced-colours mode paints, so the ring survives there too.
- */
+.material {
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px var(--holo-ring, transparent),
+    inset 0 0 18px var(--holo-glow, transparent);
+}
+.territory:hover {
+  box-shadow: 0 4px 12px rgb(45 31 78 / 12%);
+}
 .territory:focus-visible {
   outline: 3px solid transparent;
-  outline-offset: 3px;
   box-shadow: 0 0 0 3px var(--bl-color-focus);
 }
-
-/*
- * Selected: the territory whose capabilities are open below (D-088).
- *
- * It reads as the card the light is on, not as a card in a box. The edge is one of the material's
- * own spectral colours rather than ink, and under it sits a soft lilac pool — the same lavender
- * the mastery material glows with. Both are spread shadows on the untransformed button, so they
- * follow its 24 px radius on every engine and neither can draw the straight edge an offset
- * outline drew on a tablet (D-075, D-086).
- *
- * Colour is not carrying this alone: a selected card also says "Showing" (A11Y-005).
- */
 .territory[aria-pressed='true'] {
   box-shadow:
     0 0 0 2px var(--bl-color-lavender),
-    0 8px 24px rgb(169 155 255 / 0.38);
+    0 8px 24px rgb(169 155 255 / 38%);
 }
-
-/* The material wakes up with it: the rim goes to full white and the card's own glow turns
-   lavender. Both are the material's own properties — an inset rim inside the rounded box and a
-   spread shadow — so the shape is unchanged and the holographic response is untouched. */
 .territory[aria-pressed='true'] .material {
-  --holo-ring: rgb(255 255 255 / 1);
-  --holo-glow: rgb(169 155 255 / 0.4);
-  --holo-glow-ambient: rgb(169 155 255 / 0.22);
+  --holo-ring: white;
+  --holo-glow: rgb(169 155 255 / 28%);
 }
-
-/* Selected *and* focused: the spectral edge hugs the card and the focus ring sits outside it,
-   so focus stays distinguishable from selection instead of one silently replacing the other. */
 .territory[aria-pressed='true']:focus-visible {
   box-shadow:
     0 0 0 2px var(--bl-color-lavender),
     0 0 0 5px var(--bl-color-focus),
-    0 8px 24px rgb(169 155 255 / 0.38);
+    0 8px 24px rgb(169 155 255 / 38%);
 }
-
-.material {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
-.material > [data-layer='content'] {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-}
-
 .head {
   display: flex;
   /* Narrow content beside the expanded sidebar must retain the non-colour selection cue. */
@@ -104,9 +72,12 @@
 }
 
 .name {
-  display: block;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--bl-area-ink);
   font-family: var(--bl-font-display);
-  font-size: var(--bl-font-size-2xl);
+  font-size: var(--bl-font-size-xl);
   font-weight: var(--bl-font-weight-bold);
   letter-spacing: var(--bl-font-tracking-display);
   line-height: 1;
@@ -121,16 +92,6 @@
   color: #3e3954;
   font-weight: 500;
   font-size: var(--bl-font-size-sm);
-}
-
-.scope::before {
-  content: '';
-  position: absolute;
-  inset: -6px -10px;
-  z-index: -1;
-  border-radius: 10px;
-  background: rgb(255 255 255 / 0.55);
-  filter: blur(6px);
 }
 
 .progress {
@@ -158,6 +119,6 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--bl-color-ink);
+  background: var(--bl-area-ink);
   transition: width var(--bl-motion-slow) var(--bl-motion-ease-standard);
 }

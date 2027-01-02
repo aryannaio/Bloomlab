@@ -19,22 +19,11 @@
   min-width: 0;
   display: grid;
   gap: var(--bl-space-6);
-  max-width: 76rem;
 }
 
 .header {
   display: grid;
   gap: var(--bl-space-2);
-  max-width: 46rem;
-}
-
-.title {
-  margin: 0;
-  font-family: var(--bl-font-display);
-  font-size: var(--bl-font-size-2xl);
-  font-weight: var(--bl-font-weight-bold);
-  letter-spacing: var(--bl-font-tracking-display);
-  line-height: var(--bl-font-leading-tight);
 }
 
 .panelHeading {
@@ -129,7 +118,7 @@
   padding: var(--bl-space-2) var(--bl-space-3);
   border-bottom: 1px solid var(--bl-color-border);
   text-align: left;
-  vertical-align: top;
+  vertical-align: middle;
   white-space: nowrap;
 }
 
@@ -200,36 +189,53 @@
 
 .metrics {
   display: grid;
-  gap: var(--bl-space-4);
-  margin: 0;
-  padding: 0;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
   list-style: none;
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  padding: 0;
 }
-
 .metric {
-  min-width: 0;
-  display: grid;
-  gap: var(--bl-space-1);
-  padding: var(--bl-space-3) 0;
-  border-top: 1px solid var(--bl-color-border);
-}
-
-.metricHead {
-  min-width: 0;
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--bl-space-3);
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--bl-color-border);
+  border-radius: 16px;
+  padding: 16px 16px 4px;
+  gap: 6px;
+  background: var(--bl-color-snow);
+  overflow-wrap: anywhere;
 }
-
+.metricHead {
+  display: grid;
+  gap: 6px;
+}
 .metricLabel {
-  font-weight: var(--bl-font-weight-medium);
+  min-height: 40px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
 }
-
+.metricLabel svg {
+  flex: none;
+  color: var(--bl-area-strong);
+}
+.metric .disclosure {
+  margin-top: auto;
+}
+@media (max-width: 1150px) {
+  .metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 800px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 .metricValue {
-  font-family: var(--bl-font-display);
-  font-size: var(--bl-font-size-lg);
+  font: 700 28px/1.2 var(--bl-font-display);
   font-variant-numeric: tabular-nums;
 }
 
@@ -241,15 +247,8 @@
 
 .metricBasis {
   margin: 0;
-  color: var(--bl-color-text-faint);
+  color: var(--bl-color-text-soft);
   font-size: var(--bl-font-size-xs);
-}
-
-.metricActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--bl-space-3);
-  margin-top: var(--bl-space-1);
 }
 
 .disclosure {
@@ -266,15 +265,6 @@
 
 .disclosure:hover {
   text-decoration: underline;
-}
-
-.calculation {
-  display: grid;
-  gap: var(--bl-space-2);
-  padding: var(--bl-space-3);
-  border-radius: var(--bl-radius-md);
-  background: var(--bl-color-surface-2);
-  font-size: var(--bl-font-size-sm);
 }
 
 .calculation p {
@@ -315,11 +305,13 @@
 }
 
 .definition {
+  align-content: start;
   display: grid;
   gap: var(--bl-space-1);
 }
 
 .definition dt {
+  min-height: 2.8em;
   color: var(--bl-color-text-soft);
   font-size: var(--bl-font-size-sm);
 }
@@ -405,31 +397,11 @@
 .runPicker {
   display: grid;
   gap: var(--bl-space-1);
-  max-width: 22rem;
 }
 
 .fieldLabel {
   color: var(--bl-color-text-soft);
   font-size: var(--bl-font-size-sm);
-}
-
-.runPicker select {
-  min-height: 44px;
-  padding: var(--bl-space-2) var(--bl-space-3);
-  border: 1px solid var(--bl-color-border-strong);
-  border-radius: var(--bl-radius-md);
-  background: var(--bl-color-surface);
-  color: inherit;
-  font: inherit;
-  font-size: max(16px, var(--bl-font-size-md));
-}
-
-.resetArea {
-  display: grid;
-  gap: var(--bl-space-2);
-  justify-items: start;
-  padding-top: var(--bl-space-5);
-  border-top: 1px solid var(--bl-color-border);
 }
 
 @media (width <= 768px) {
@@ -453,5 +425,169 @@
 
   .definitions {
     grid-template-columns: 1fr;
+  }
+}
+
+.panel .table :is(th, td):not(:first-child) {
+  text-align: right;
+}
+.panel .table .rowButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.panel .table tr:nth-child(3n + 1) {
+  --source: #6552bd;
+  --bar: #e8e4fc;
+}
+.panel .table tr:nth-child(3n + 2) {
+  --source: #157c7e;
+  --bar: #d5f4ef;
+}
+.panel .table tr:nth-child(3n) {
+  --source: #ad4665;
+  --bar: #ffe2ec;
+}
+.rowButton svg {
+  color: var(--source);
+}
+.countBar {
+  display: block;
+  min-width: 54px;
+  background: linear-gradient(var(--bar), var(--bar)) left center no-repeat;
+  border-radius: 5px;
+  padding: 4px 8px;
+}
+.panel summary {
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--bl-color-link);
+  padding-block: 10px;
+  font-weight: 600;
+}
+.funnel {
+  max-width: 780px;
+  margin: 0 auto;
+  text-align: center;
+}
+.funnel button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  gap: 14px;
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 9px;
+  border: none;
+  color: #312562;
+  background: #e7e2ff;
+  min-width: min(170px, 100%);
+}
+.funnel button strong {
+  font-size: 20px;
+}
+.funnel > div:nth-child(2) button {
+  background: #d6eaff;
+  color: #1b4982;
+}
+.funnel > div:nth-child(3) button {
+  background: #bcefeb;
+  color: #105e64;
+}
+.funnel > div:nth-child(4) button {
+  background: #ffebbc;
+  color: #724900;
+}
+.funnel > div:nth-child(5) button {
+  background: #c4f2d8;
+  color: #125539;
+}
+.funnel button:is(:hover, [aria-pressed='true']) {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.loss {
+  font-size: 13px;
+  color: var(--bl-color-text-soft);
+  margin: 4px auto;
+  padding: 3px 8px;
+  width: fit-content;
+}
+.loss[data-largest='true'] {
+  border-radius: 8px;
+  background: #fde7eb;
+  color: #9f2f46;
+  font-weight: 600;
+}
+.speed,
+.attendance {
+  font-size: 17px;
+  margin: 0 0 12px;
+}
+.panel .attendance {
+  margin-top: 24px;
+}
+.panel .observation {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--bl-area-soft);
+  color: var(--bl-color-text);
+  border-left: 3px solid var(--bl-area-strong);
+}
+@media (max-width: 580px) {
+  .definition dt {
+    min-height: 0;
+  }
+  .metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 919px) {
+  .responsive,
+  .responsive tbody,
+  .responsive caption {
+    display: block;
+    white-space: normal;
+  }
+  .responsive thead {
+    position: absolute;
+    clip-path: inset(50%);
+    inset-inline-start: -10000px;
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+  }
+  .responsive tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 6px;
+    padding-bottom: 10px;
+  }
+  .responsive tr th {
+    grid-column: 1/-1;
+  }
+  .responsive .numeric {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: flex-end;
+    padding: 4px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .responsive .numeric:before {
+    content: attr(data-column);
+    text-transform: capitalize;
+    font-size: 12px;
+    color: var(--bl-color-text-soft);
+  }
+  .responsive .countBar {
+    min-width: 0;
+    width: 100%;
   }
 }

@@ -1,3 +1,4 @@
+import { displayTime } from '../app/displayTime';
 import { useEffect, useRef, useState } from 'react';
 import { Meta, Button, Cluster, Field, Input } from '@bloomlab/design-system';
 import { cancelRestore, confirmRestore, previewRestore, type RestorePreview } from './restore';
@@ -115,7 +116,7 @@ export function RestoreData() {
               items={[
                 {
                   kind: 'text',
-                  label: `Exported ${new Date(preview.exportedAt).toLocaleString()}`,
+                  label: `Exported ${displayTime(preview.exportedAt)}`,
                 },
                 { kind: 'text', label: `Content  ${preview.contentVersion}` },
               ]}
@@ -158,7 +159,7 @@ export function RestoreData() {
           </Cluster>
         </div>
       )}
-      <p role={error ? 'alert' : 'status'}>{message}</p>
+      {message && <p role={error ? 'alert' : 'status'}>{message}</p>}
     </section>
   );
 }

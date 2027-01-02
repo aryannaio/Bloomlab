@@ -1,3 +1,4 @@
+import { PageHeader, Input, Button } from '@bloomlab/design-system';
 import { useState, type FormEvent } from 'react';
 import { recover } from './email';
 
@@ -44,7 +45,7 @@ export function Recovery({ token, back }: { token: string; back: () => void }) {
     <section className="career" style={{ maxWidth: 580, margin: '0 auto' }} data-review-private>
       <article>
         <small>Bloomdeck / Account recovery</small>
-        <h1 aria-live="polite">{heading}</h1>
+        <PageHeader aria-live="polite">{heading}</PageHeader>
         {done ? (
           <p role="status">
             {link
@@ -60,13 +61,21 @@ export function Recovery({ token, back }: { token: string; back: () => void }) {
             </p>
             <label>
               Email
-              <input name="email" type="email" autoComplete="username" required maxLength={254} />
+              <Input
+                standalone
+                name="email"
+                type="email"
+                autoComplete="username"
+                required
+                maxLength={254}
+              />
             </label>
             {link && (
               <>
                 <label>
                   New password
-                  <input
+                  <Input
+                    standalone
                     name="password"
                     autoComplete="new-password"
                     type="password"
@@ -78,7 +87,8 @@ export function Recovery({ token, back }: { token: string; back: () => void }) {
                 <p>Use at least 15 characters. Try a unique passphrase.</p>
                 <label>
                   Confirm new password
-                  <input
+                  <Input
+                    standalone
                     name="confirm"
                     autoComplete="new-password"
                     type="password"
@@ -90,17 +100,17 @@ export function Recovery({ token, back }: { token: string; back: () => void }) {
               </>
             )}
             {error && <p role="alert">{error}</p>}
-            <button className="cs-main" disabled={busy}>
+            <Button type="submit" variant="primary" disabled={busy}>
               {busy ? 'Please wait…' : link ? 'Reset password' : 'Send reset link'}
-            </button>
+            </Button>
           </form>
         )}
         <div className="cs-row">
-          <button className={done ? 'cs-main' : ''} disabled={busy} onClick={back}>
+          <Button variant={done ? 'primary' : 'secondary'} disabled={busy} onClick={back}>
             {done && link ? 'Sign in' : 'Back to sign in'}
-          </button>
+          </Button>
           {link && error && (
-            <button
+            <Button
               disabled={busy}
               onClick={() => {
                 setLink('');
@@ -108,7 +118,7 @@ export function Recovery({ token, back }: { token: string; back: () => void }) {
               }}
             >
               Request another link
-            </button>
+            </Button>
           )}
         </div>
       </article>

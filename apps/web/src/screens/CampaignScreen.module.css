@@ -6,27 +6,9 @@
 
 .pathPicker {
   display: grid;
-  gap: var(--bl-space-2);
+  gap: 6px;
   width: 100%;
-  max-width: 44rem;
   font-weight: var(--bl-font-weight-medium);
-}
-
-.pathPicker select {
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  padding: var(--bl-space-2);
-  border: 1px solid var(--bl-color-border-strong);
-  border-radius: var(--bl-radius-sm);
-  background: var(--bl-color-surface);
-  color: var(--bl-color-text);
-  font: inherit;
-}
-
-.pathPicker select:focus-visible {
-  outline: 2px solid var(--bl-color-focus);
-  outline-offset: 2px;
 }
 
 .foundations {
@@ -38,26 +20,18 @@
 .pathDirectory {
   display: grid;
   gap: var(--bl-space-3);
-  max-width: 56rem;
 }
 
 .pathDirectory li {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
   padding-bottom: var(--bl-space-3);
 }
 
 .header {
   display: grid;
   gap: var(--bl-space-2);
-  max-width: 44rem;
-}
-
-.title {
-  margin: 0;
-  font-family: var(--bl-font-display);
-  font-size: var(--bl-font-size-3xl);
-  font-weight: var(--bl-font-weight-bold);
-  letter-spacing: var(--bl-font-tracking-display);
-  line-height: var(--bl-font-leading-tight);
 }
 
 .pace {
@@ -80,7 +54,6 @@
 .gates {
   display: grid;
   gap: var(--bl-space-3);
-  max-width: 56rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -173,4 +146,130 @@
 .skillNote {
   font-size: var(--bl-font-size-sm);
   color: var(--bl-color-text-soft);
+}
+
+.pathPicker {
+  width: min(100%, 290px);
+  font-size: 13px;
+}
+.stop {
+  background: white;
+  border: 1px solid var(--bl-color-border);
+  border-radius: 14px;
+}
+.stopTop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 16px;
+  cursor: pointer;
+  list-style: none;
+}
+.stopTop::-webkit-details-marker {
+  display: none;
+}
+.stopTop b {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  background: var(--bl-area-soft);
+  color: var(--bl-area-ink);
+  flex: none;
+}
+.stopTop h2 {
+  flex: 1;
+  font-size: 17px;
+}
+.stopTop > svg {
+  flex: none;
+}
+.stop[open] .stopTop > svg {
+  transform: rotate(180deg);
+}
+.stop[open] {
+  border-color: var(--bl-area-ink);
+}
+.gateItem {
+  position: relative;
+}
+.gateItem + .gateItem:before {
+  content: '';
+  position: absolute;
+  top: -13px;
+  height: 14px;
+  left: 33px;
+  border-left: 3px solid #b7b0e5;
+}
+.gate .skill {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px;
+}
+.gate .skillNote {
+  max-width: 32ch;
+  text-align: right;
+}
+.pathDirectory .skills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.pathDirectory li {
+  border-radius: 16px;
+  padding: 16px;
+  align-content: start;
+  background: var(--bl-area-soft);
+  border: 2px solid transparent;
+}
+.pathDirectory li[data-recommended='true'] {
+  border-color: var(--bl-area-ink);
+}
+.pathDirectory a {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 16px;
+  color: var(--bl-area-ink);
+}
+.pathDirectory p {
+  font-size: 14px;
+}
+@media (max-width: 850px) {
+  .pathDirectory .skills {
+    grid-template-columns: 1fr;
+  }
+  .stopTop {
+    gap: 6px;
+    padding-inline: 8px;
+    flex-wrap: wrap;
+  }
+  .stopTop h2 {
+    font-size: 15px;
+  }
+  .gate .skillNote {
+    max-width: 14ch;
+  }
+  .gateItem + .gateItem:before {
+    left: 25px;
+  }
+}
+.gateProgress [role='progressbar'] {
+  min-width: 56px;
+}
+.gateProgress > span > span:first-child {
+  position: absolute;
+  clip-path: inset(50%);
+  height: 1px;
+  width: 1px;
+}
+.pathDirectory a small {
+  padding: 4px 7px;
+  border-radius: 10px;
+  background: white;
+  color: var(--bl-area-ink);
 }

@@ -53,6 +53,7 @@
 .inner {
   display: flex;
   flex-direction: column;
+  gap: 8px;
   max-height: inherit;
   height: 100%;
 }
@@ -84,7 +85,7 @@
 .body {
   flex: 1;
   min-height: 0;
-  padding: var(--bl-space-4) var(--bl-space-5);
+  padding: 8px var(--bl-space-5);
   overflow: auto;
 }
 

@@ -1,8 +1,8 @@
 /* Editorial reading surface (spec §76): Inter for the body, Bricolage for section titles. */
 .h2 {
-  margin: var(--bl-space-12) 0 var(--bl-space-4);
+  margin: var(--bl-space-8) 0 var(--bl-space-2);
   font-family: var(--bl-font-display);
-  font-size: var(--bl-font-size-2xl);
+  font-size: var(--bl-font-size-xl);
   font-weight: var(--bl-font-weight-bold);
   letter-spacing: var(--bl-font-tracking-display);
   line-height: var(--bl-font-leading-tight);
@@ -31,7 +31,7 @@
 
 .p {
   margin: 0 0 var(--bl-space-5);
-  font-size: 1.0625rem;
+  font-size: var(--bl-font-size-md);
   line-height: 1.65;
 }
 
@@ -46,7 +46,7 @@
 .ol {
   margin: 0 0 var(--bl-space-5);
   padding-left: 1.25em;
-  font-size: 1.0625rem;
+  font-size: var(--bl-font-size-md);
   line-height: 1.6;
 }
 
@@ -65,6 +65,8 @@
 }
 
 .code {
+  box-decoration-break: clone;
+  overflow-wrap: anywhere;
   padding: 0.1em 0.35em;
   border-radius: var(--bl-radius-sm);
   background: var(--bl-color-mist);
@@ -104,7 +106,7 @@
   padding-left: var(--bl-space-4);
   border-left: 2px solid var(--bl-color-border-strong);
   color: var(--bl-color-text-soft);
-  font-size: 1.0625rem;
+  font-size: var(--bl-font-size-md);
   line-height: 1.6;
 }
 
@@ -140,4 +142,20 @@
   padding: var(--bl-space-2) var(--bl-space-3);
   border-bottom: 1px solid var(--bl-color-border);
   vertical-align: top;
+}
+.h2 svg {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 10px;
+  color: var(--bl-area-ink);
+}
+.warning {
+  padding: 14px;
+  background: #fff5cf;
+  border-left: 4px solid #94751d;
+  border-radius: 10px;
+  line-height: 1.55;
+}
+.warning svg {
+  vertical-align: middle;
 }

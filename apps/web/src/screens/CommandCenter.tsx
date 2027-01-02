@@ -1,3 +1,4 @@
+import { ProgressRing } from './ProgressRing';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 
@@ -5,7 +6,7 @@ import {
   Button,
   Cluster,
   ContentTitle,
-  HoloMaterial,
+  BandArt,
   IconArrowRight,
   IconRefresh,
   MasteryBadge,
@@ -18,6 +19,7 @@ import {
   Surface,
   type StatusGlyph,
   type StatusTone,
+  PageHeader,
 } from '@bloomlab/design-system';
 import {
   SESSION_RULES,
@@ -130,7 +132,7 @@ function ContinueObject({
 
   return (
     <section aria-labelledby="continue-title" className={styles.continue}>
-      <HoloMaterial variant="collectible" radius="xl" className={styles.object}>
+      <div className={styles.object}>
         <div className={styles.objectBody}>
           <p className={styles.eyebrow} data-testid="campaign-eyebrow">
             {campaignContent ? `${campaignContent.title} campaign` : 'Next capability'}
@@ -138,70 +140,36 @@ function ContinueObject({
           <h2 id="continue-title" className={styles.objectTitle}>
             {skill.title}
           </h2>
-          <p className={styles.objectContext}>
-            <Meta
-              items={[
-                ...(gate
-                  ? [
-                      { kind: 'chip' as const, label: `Gate ${gate.number}` },
-                      { kind: 'text' as const, label: gate.name },
-                    ]
-                  : []),
-                ...(focused ? [{ kind: 'badge' as const, label: 'Your focus' }] : []),
-                ...(!focused && !inGate && campaign?.work_ahead.includes(skillId)
-                  ? [{ kind: 'badge' as const, label: 'Work ahead' }]
-                  : []),
-              ]}
-            />
-          </p>
-          <p className={styles.state}>
+          <div className={styles.state}>
             <MasteryBadge state={evaluation.state} />
-            <span>{stateSentence(evaluation)}</span>
-          </p>
+            {focused
+              ? 'Your focus'
+              : !inGate && campaign?.work_ahead.includes(skillId)
+                ? 'Work ahead'
+                : null}
+          </div>
           {described && step && (
-            <p className={styles.step}>
-              <span className={styles.stepTitle}>
+            <div className={styles.step}>
+              <IconBook size={18} />
+              <strong>
                 <ContentTitle title={described.title} />
+              </strong>
+              <span>
+                <IconClock size={15} /> {step.minutes} min
               </span>
-              <span className={styles.stepMeta}>
-                <Meta
-                  items={[
-                    { kind: 'badge', label: 'Next' },
-                    { kind: 'text', icon: <IconBook />, label: described.verb },
-                    { kind: 'text', icon: <IconClock />, label: `${step.minutes} min` },
-                    ...(described.detail
-                      ? [{ kind: 'text' as const, label: described.detail }]
-                      : []),
-                  ]}
-                />
-              </span>
-            </p>
+            </div>
           )}
-          {step ? (
-            <p className={styles.reason}>
-              {step.reason.charAt(0).toUpperCase() + step.reason.slice(1)}
-            </p>
-          ) : (
-            <p className={styles.reason}>
-              No suitable next exercise is authored for this capability yet.
-            </p>
-          )}
-          <p className={styles.progress}>
+          <div className={styles.objectActions}>
             {gate && (
-              <ProgressMeter
-                label={`Gate ${gate.number}`}
+              <ProgressRing
+                label={'Gate ' + gate.number}
                 value={gate.passed_count}
                 total={gate.total}
               />
             )}
-            <ProgressMeter
-              label="Whole map"
-              value={demonstrated}
-              total={snapshot.evaluations.size}
-            />
-          </p>
-          <div className={styles.objectActions}>
+
             <Button
+              size="lg"
               variant="primary"
               iconEnd={<IconArrowRight size={16} />}
               onClick={() => navigate(stepDestination(step, skillId))}
@@ -214,8 +182,30 @@ function ContinueObject({
               </Button>
             )}
           </div>
+          <details>
+            <summary>Session details</summary>
+            <p>{stateSentence(evaluation)}</p>
+            {described && (
+              <p>
+                <strong>Next</strong> <span>{described.verb}</span> {described.detail}
+              </p>
+            )}
+            <p>
+              {step
+                ? step.reason.charAt(0).toUpperCase() + step.reason.slice(1)
+                : 'There is no next exercise for this skill yet.'}
+            </p>
+            <ProgressMeter
+              label="Whole map"
+              value={demonstrated}
+              total={snapshot.evaluations.size}
+            />
+          </details>
         </div>
-      </HoloMaterial>
+        <aside className={styles.drawing} aria-hidden="true">
+          <BandArt area="campaign" icon={IconBook} />
+        </aside>
+      </div>
     </section>
   );
 }
@@ -262,6 +252,7 @@ function SessionBuilder({ focusId }: { focusId: string | undefined }) {
               checked={length === option}
               onChange={() => setLength(option)}
             />
+            <IconClock size={14} />
             <span>{SESSION_LENGTH_LABELS[option]}</span>
           </label>
         ))}
@@ -345,11 +336,11 @@ function DueRetrieval({ snapshot }: { snapshot: LearnerSnapshot }) {
   return (
     <section aria-labelledby="review-title" className={styles.section}>
       <h2 id="review-title" className={styles.heading}>
-        Due for retrieval
+        Time to review
       </h2>
       {due.length === 0 ? (
         <p className={styles.muted}>
-          Nothing due. Demonstrated capabilities come back here as short challenges before they fade
+          Nothing due. Come back for short challenges
           {upcoming[0] ? `; the next is ${relativeDay(upcoming[0].due_at, snapshot.now)}` : ''}.
         </p>
       ) : (
@@ -393,7 +384,8 @@ function SkillRows({
       {intro && <p className={styles.muted}>{intro}</p>}
       <ul className={styles.rows}>
         {rows.map((row) => (
-          <li key={row.skill_id} className={styles.row}>
+          <li key={row.skill_id} className={id === 'ahead-title' ? styles.aheadRow : styles.row}>
+            {id === 'ahead-title' && <IconBook size={16} />}
             <Link to={`/skills/${row.skill_id}`} className={styles.rowLink}>
               {skillTitle(row.skill_id)}
             </Link>
@@ -417,9 +409,12 @@ export default function CommandCenter() {
   if (!snapshot) {
     return (
       <Stack as="section" gap={4} className={styles.screen} aria-labelledby="home-title">
-        <h1 id="home-title" className={styles.title}>
+        <PageHeader
+          id="home-title"
+          intro="Pick up your current skill or plan a session around the time you have."
+        >
           What should I do next?
-        </h1>
+        </PageHeader>
         <p className={styles.muted} role="status">
           Reading your progress…
         </p>
@@ -437,64 +432,64 @@ export default function CommandCenter() {
 
   return (
     <Stack as="section" gap={8} className={styles.screen} aria-labelledby="home-title">
-      <h1 id="home-title" className={styles.title}>
+      <PageHeader
+        id="home-title"
+        intro="Pick up your current skill or plan a session around the time you have."
+      >
         What should I do next?
-      </h1>
-
-      {continueId ? (
-        <ContinueObject
-          snapshot={snapshot}
-          campaign={campaign}
-          skillId={continueId}
-          focused={focusId === continueId}
-        />
-      ) : (
-        <Surface padding="md" className={styles.complete}>
-          <p>
-            Every gate in this campaign is passed. Retrieval keeps the capabilities current; the
-            next campaign opens on the <Link to="/campaign">Campaign</Link> screen.
-          </p>
-        </Surface>
-      )}
-
+      </PageHeader>
       <div className={styles.columns}>
-        <SessionBuilder focusId={focusId} />
-        <div className={styles.side}>
-          <ActiveClient />
-          <DueRetrieval snapshot={snapshot} />
-          <SkillRows
-            id="repair-title"
-            title="Needs another run"
-            rows={needsAnotherRun(snapshot).map(({ evidence, word }) => ({
-              skill_id: evidence.skill_id,
-              word,
-              meta: relativeDay(evidence.occurred_at, snapshot.now),
-            }))}
+        {continueId ? (
+          <ContinueObject
+            snapshot={snapshot}
+            campaign={campaign}
+            skillId={continueId}
+            focused={focusId === continueId}
           />
-          <SkillRows
-            id="ahead-title"
-            title="Work ahead"
-            intro="Prerequisites met. Nothing here waits for a date."
-            rows={(campaign?.work_ahead ?? []).slice(0, LIST_LIMIT).map((skillId) => {
-              const gate = gateOf(skillId);
-              return {
-                skill_id: skillId,
-                word: gate ? (
-                  <Meta
-                    items={[
-                      { kind: 'chip', label: `Gate ${gate.number}` },
-                      { kind: 'text', label: gate.name },
-                    ]}
-                  />
-                ) : (
-                  'Available'
-                ),
-              };
-            })}
-          />
-        </div>
-      </div>
+        ) : (
+          <Surface padding="md" className={styles.complete}>
+            <p>
+              Every gate in this campaign is passed. Retrieval keeps the capabilities current; the
+              next campaign opens on the <Link to="/campaign">Campaign</Link> screen.
+            </p>
+          </Surface>
+        )}
 
+        <SessionBuilder focusId={focusId} />
+      </div>
+      <div className={styles.side}>
+        <ActiveClient />
+        <DueRetrieval snapshot={snapshot} />
+
+        <SkillRows
+          id="ahead-title"
+          title="Work ahead"
+          intro="You can start these now."
+          rows={(campaign?.work_ahead ?? []).slice(0, LIST_LIMIT).map((skillId) => {
+            const gate = gateOf(skillId);
+            return {
+              skill_id: skillId,
+              word: gate ? (
+                <span className={styles.ahead}>
+                  <span>{gate.name}</span>
+                  <b>Gate {gate.number}</b>
+                </span>
+              ) : (
+                'Available'
+              ),
+            };
+          })}
+        />
+      </div>{' '}
+      <SkillRows
+        id="repair-title"
+        title="Needs another run"
+        rows={needsAnotherRun(snapshot).map(({ evidence, word }) => ({
+          skill_id: evidence.skill_id,
+          word,
+          meta: relativeDay(evidence.occurred_at, snapshot.now),
+        }))}
+      />
       {recent.length > 0 && (
         <section aria-labelledby="recent-title" className={styles.section}>
           <h2 id="recent-title" className={styles.heading}>
@@ -520,7 +515,6 @@ export default function CommandCenter() {
           </ul>
         </section>
       )}
-
       <p className={styles.footnote}>
         <IconRefresh size={14} aria-hidden="true" /> Everything above is read from your evidence on
         this device and updates as you work. Nothing is locked to a date.

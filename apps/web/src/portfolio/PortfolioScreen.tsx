@@ -1,7 +1,15 @@
+import { buttonClass, IconCampaign, IconBolt, IconCalendar } from '@bloomlab/design-system';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { ContentTitle, Meta, Button } from '@bloomlab/design-system';
+import {
+  ContentTitle,
+  Meta,
+  Button,
+  EmptyState,
+  PageHeader,
+  Textarea,
+} from '@bloomlab/design-system';
 import { PORTFOLIO_ARTIFACT_KINDS } from '@bloomlab/content-schema';
 import { content } from '../content/bundle';
 import { db } from '../data/db';
@@ -40,7 +48,8 @@ function Reflection({ view }: { view: PortfolioView }) {
       <p>
         Add what you would change or verify next. This is your reflection, not verified evidence.
       </p>
-      <textarea
+      <Textarea
+        standalone
         id="portfolio-reflection"
         rows={5}
         maxLength={8000}
@@ -114,7 +123,7 @@ function Artifact({ kind, view }: { kind: ArtifactKind; view: PortfolioView }) {
                   {w.nodes.map((n) => (
                     <li key={n.id}>
                       {featureName(n.feature)}
-                      {n.label ? ` — ${n.label}` : ''}
+                      {n.label ? `, ${n.label}` : ''}
                     </li>
                   ))}
                 </ol>
@@ -304,7 +313,7 @@ function Detail({ view }: { view: PortfolioView }) {
         ← Portfolio
       </Link>
       <header className={styles.heading}>
-        <h1>{view.template.title}</h1>
+        <PageHeader>{view.template.title}</PageHeader>
         <p className={styles.truth}>{view.template.label}</p>
         <p>
           A working archive of saved evidence. Missing artifacts stay visible; this is not a
@@ -390,14 +399,14 @@ export default function PortfolioScreen() {
   if (!state)
     return (
       <section className={styles.screen}>
-        <h1>Portfolio</h1>
+        <PageHeader>Portfolio</PageHeader>
         <p role="status">Gathering your saved work…</p>
       </section>
     );
   if (state.error || collectionError)
     return (
       <section className={styles.screen}>
-        <h1>Portfolio</h1>
+        <PageHeader>Portfolio</PageHeader>
         <p role="alert">Your archive could not be read. Your saved work is preserved.</p>
         <Button onClick={() => setRetry((n) => n + 1)}>Try again</Button>
       </section>
@@ -410,7 +419,7 @@ export default function PortfolioScreen() {
           <Detail key={view.record.id} view={view} />
         ) : (
           <>
-            <h1>Portfolio item unavailable</h1>
+            <PageHeader>Portfolio item unavailable</PageHeader>
             <p>
               This project has no assembled work on this device. Sync to retrieve saved work from
               another device.
@@ -426,23 +435,50 @@ export default function PortfolioScreen() {
   return (
     <section className={styles.screen} aria-labelledby="portfolio-title">
       <header className={styles.heading}>
-        <h1 id="portfolio-title">Portfolio</h1>
-        <p>Work you can explain. Evidence you can return to.</p>
-        <Link to="/sync">Sync, devices and data export</Link>
+        <PageHeader
+          id="portfolio-title"
+          intro="Review saved projects and the evidence behind your decisions."
+        >
+          Portfolio
+        </PageHeader>
       </header>
       {!state.views.length ? (
-        <div className={styles.empty}>
-          <h2>Your archive starts with the work.</h2>
-          <p>
-            Complete a project exercise to gather its saved answers, build structure and evidence
-            here. Artifacts you have not supplied stay marked as missing.
-          </p>
-          <p>
-            Everything here is a Simulation Project or Demonstration Build, with no claim of real
-            client results.
-          </p>
-          <Link to="/campaign">Find project work in your campaign</Link>
-        </div>
+        <>
+          <div className={styles.samples}>
+            {['Consultation booking', 'Workshop registration', 'Lead follow-up'].map((t, i) => {
+              const Icon = [IconCalendar, IconCampaign, IconBolt][i] ?? IconBolt;
+              return (
+                <article key={t} data-palette={['sky', 'lavender', 'peach'][i]}>
+                  <Icon size={30} />
+                  <small>Example case study</small>
+                  <strong>{t}</strong>
+                  <p>
+                    {
+                      [
+                        'Trace a test booking from form to calendar.',
+                        'Check that a registrant gets one working link.',
+                        'Show how a reply stops the reminder sequence.',
+                      ][i]
+                    }
+                  </p>
+                </article>
+              );
+            })}
+          </div>
+          <EmptyState
+            action={
+              <Link className={buttonClass('primary')} to="/campaign">
+                Find project work in your campaign
+              </Link>
+            }
+          >
+            <h2>Your archive starts with the work.</h2>
+            <p>
+              Complete a project exercise to save evidence here. Practice projects stay labelled as
+              simulations.
+            </p>
+          </EmptyState>
+        </>
       ) : (
         <ol className={styles.archive}>
           {state.views.map((v) => (

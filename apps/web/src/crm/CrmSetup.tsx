@@ -75,7 +75,10 @@ export function CrmSetup({ run, apply }: CrmSetupProps) {
             <p className={styles.empty}>No custom fields yet.</p>
           )}
         </div>
-        <NewFieldForm run={run} apply={apply} />
+        <details className={styles.addField}>
+          <summary>Add a field</summary>
+          <NewFieldForm run={run} apply={apply} />
+        </details>
       </section>
 
       <section aria-labelledby="crm-pipelines" className={styles.section}>
@@ -178,7 +181,14 @@ function StageEditor({ run, pipelineId, apply }: CrmSetupProps & { pipelineId: s
   const pipeline = run.state.account.pipelines[pipelineId];
   const [draft, setDraft] = useState(pipeline?.stages.join('\n') ?? '');
   const [migrations, setMigrations] = useState<Record<string, string>>({});
+  const [drag, setDrag] = useState<number | null>(null);
   if (!pipeline) return null;
+  const names = draft.split('\n');
+  function move(from: number, to: number) {
+    if (from === to || !names[from] || to < 0 || to >= names.length) return;
+    const rest = names.filter((_, i) => i !== from);
+    setDraft([...rest.slice(0, to), names[from], ...rest.slice(to)].join('\n'));
+  }
 
   const next = draft
     .split('\n')
@@ -194,16 +204,56 @@ function StageEditor({ run, pipelineId, apply }: CrmSetupProps & { pipelineId: s
   return (
     <div className={styles.section}>
       <h3 className={styles.stageName}>{pipeline.name}</h3>
-      <Field
-        label={`Stages in ${pipeline.name}`}
-        hint="One per line, in order. Reordering moves nothing."
-      >
-        <Textarea
-          rows={Math.max(3, next.length + 1)}
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-        />
-      </Field>
+      <ol className={styles.sortable}>
+        {names.map((name, i) => (
+          <li
+            key={i}
+            draggable
+            onDragStart={(e) => {
+              e.dataTransfer.setData('text/plain', name);
+              setDrag(i);
+            }}
+            onDragEnd={() => setDrag(null)}
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              if (drag !== null) move(drag, i);
+              setDrag(null);
+            }}
+          >
+            <span aria-hidden="true">⠿</span>
+            <Input
+              standalone
+              aria-label={'Stage ' + (i + 1)}
+              value={name}
+              onChange={(e) =>
+                setDraft(names.map((row, index) => (index === i ? e.target.value : row)).join('\n'))
+              }
+            />
+            <button
+              aria-label={'Move ' + name + ' up'}
+              disabled={i === 0}
+              onClick={() => move(i, i - 1)}
+            >
+              ↑
+            </button>
+            <button
+              aria-label={'Move ' + name + ' down'}
+              disabled={i === names.length - 1}
+              onClick={() => move(i, i + 1)}
+            >
+              ↓
+            </button>
+            <button
+              aria-label={'Remove ' + name}
+              disabled={names.length === 1}
+              onClick={() => setDraft(names.filter((_, j) => j !== i).join('\n'))}
+            >
+              ×
+            </button>
+          </li>
+        ))}
+      </ol>
       {leaving.map((stage) => (
         <Field
           key={stage}
@@ -229,6 +279,14 @@ function StageEditor({ run, pipelineId, apply }: CrmSetupProps & { pipelineId: s
       <div className={styles.actions}>
         <Button
           size="sm"
+          variant="ghost"
+          disabled={!names.at(-1)?.trim()}
+          onClick={() => setDraft(draft + '\n')}
+        >
+          + Add stage
+        </Button>
+        <Button
+          size="sm"
           onClick={() =>
             void apply((r) =>
               updatePipeline(r, pipeline.id, {
@@ -245,6 +303,20 @@ function StageEditor({ run, pipelineId, apply }: CrmSetupProps & { pipelineId: s
           Save stages
         </Button>
       </div>
+
+      <details>
+        <summary>Edit all stages as text</summary>
+        <Field
+          label={`Stages in ${pipeline.name}`}
+          hint="One per line, in order. Reordering moves nothing."
+        >
+          <Textarea
+            rows={Math.max(3, next.length + 1)}
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+          />
+        </Field>
+      </details>
     </div>
   );
 }

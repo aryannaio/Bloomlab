@@ -360,7 +360,7 @@ export function VisitorRun({ funnel, run, scenario, busy, perform }: VisitorRunP
       <div className={styles.visitorBar}>
         <p className={styles.visitorWho} data-testid="visitor-identity">
           {known
-            ? `Visiting as ${known.first_name}${known.last_name ? ` ${known.last_name}` : ''} — the account already has this contact, so a submission updates it.`
+            ? `Visiting as ${known.first_name}${known.last_name ? ` ${known.last_name}` : ''}. Submitting updates this contact.`
             : 'Visiting as someone the account has never met. The first submission creates the contact.'}
         </p>
         <Field label="Came from">
@@ -409,7 +409,7 @@ export function VisitorRun({ funnel, run, scenario, busy, perform }: VisitorRunP
               {step.name}
               <span className={styles.visitorStepOf}>
                 {' '}
-                — step {funnel.steps.findIndex((row) => row.id === step.id) + 1} of{' '}
+                · step {funnel.steps.findIndex((row) => row.id === step.id) + 1} of{' '}
                 {funnel.steps.length}
               </span>
             </p>

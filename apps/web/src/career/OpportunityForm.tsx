@@ -1,3 +1,4 @@
+import { Input, Select, Button } from '@bloomlab/design-system';
 import { useEffect, useRef, useState } from 'react';
 import { finishedDeal, opportunity, stages, won, type Deal } from '@bloomlab/shared';
 import { today, type Context } from './course';
@@ -87,7 +88,8 @@ function Basics({
       <div className={s.grid}>
         <label>
           Client nickname
-          <input
+          <Input
+            standalone
             required
             name="label"
             maxLength={70}
@@ -97,7 +99,8 @@ function Basics({
         </label>
         <label>
           Stage
-          <select
+          <Select
+            standalone
             name="stage"
             value={stage}
             onChange={(e) => choose(e.target.value as Deal['stage'])}
@@ -105,18 +108,18 @@ function Basics({
             {stages.map((v) => (
               <option key={v}>{v}</option>
             ))}
-          </select>
+          </Select>
         </label>
         {shared && (
           <label>
             Owner
-            <select name="lead" defaultValue={initial?.lead ?? ctx.course.seat}>
+            <Select standalone name="lead" defaultValue={initial?.lead ?? ctx.course.seat}>
               {ctx.course.members.map((m) => (
                 <option key={m.seat} value={m.seat}>
                   {m.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         )}
         <NextStep initial={initial} closed={finishedDeal(stage)} />{' '}
@@ -136,7 +139,8 @@ function NextStep({ initial, closed }: { initial: Props['initial']; closed: bool
       {' '}
       <label>
         Estimated USD (optional)
-        <input
+        <Input
+          standalone
           type="number"
           name="amount"
           min="0"
@@ -147,7 +151,8 @@ function NextStep({ initial, closed }: { initial: Props['initial']; closed: bool
       </label>
       <label>
         Business problem
-        <input
+        <Input
+          standalone
           required
           name="problem"
           maxLength={240}
@@ -157,7 +162,8 @@ function NextStep({ initial, closed }: { initial: Props['initial']; closed: bool
       </label>
       <label hidden={closed}>
         Next action
-        <input
+        <Input
+          standalone
           required={!closed}
           name="action"
           maxLength={140}
@@ -167,7 +173,8 @@ function NextStep({ initial, closed }: { initial: Props['initial']; closed: bool
       </label>
       <label hidden={closed}>
         Follow-up date
-        <input
+        <Input
+          standalone
           required={!closed}
           name="date"
           type="date"
@@ -200,7 +207,8 @@ function OfferFields({ ctx, shared, initial, stage }: Fields) {
       <div className={s.grid}>
         <label>
           Offer wording
-          <input
+          <Input
+            standalone
             name="offer"
             list="known-offers"
             maxLength={140}
@@ -216,7 +224,8 @@ function OfferFields({ ctx, shared, initial, stage }: Fields) {
         </datalist>
         <label>
           Buyer response
-          <select
+          <Select
+            standalone
             name="response"
             value={response}
             disabled={won(stage)}
@@ -227,11 +236,12 @@ function OfferFields({ ctx, shared, initial, stage }: Fields) {
             ))}
             {stage === 'Closed' && <option>Declined</option>}
             {won(stage) && <option>Accepted</option>}
-          </select>
+          </Select>
         </label>
         <label className={s.wide}>
           Feedback or objection (optional)
-          <input
+          <Input
+            standalone
             name="note"
             maxLength={240}
             defaultValue={initial?.note}
@@ -261,10 +271,10 @@ function SaveActions({
       )}
       {error && <p role="alert">{error}</p>}
       <div className="cs-row">
-        <button className="cs-main" disabled={ctx.busy || conflict}>
+        <Button type="submit" variant="primary" disabled={ctx.busy || conflict}>
           {ctx.busy ? 'Saving…' : mode}
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           disabled={ctx.busy}
           onClick={() => {
@@ -272,7 +282,7 @@ function SaveActions({
           }}
         >
           Cancel
-        </button>
+        </Button>
       </div>
     </>
   );

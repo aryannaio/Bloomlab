@@ -17,10 +17,11 @@
 .main {
   flex: 1;
   width: 100%;
-  max-width: 72rem;
+  --page-gutter: 16px;
+  max-width: calc(1440px + 2 * var(--page-gutter));
   margin: 0 auto;
   /* Top: clear of the sync status pill. Bottom: room for the bottom rail on phones. */
-  padding: calc(var(--bl-space-8) + 44px) var(--bl-space-5)
+  padding: calc(var(--bl-space-8) + 44px) var(--page-gutter)
     calc(var(--bl-space-16) + var(--bl-size-rail-bar));
   outline: none;
 }
@@ -55,6 +56,12 @@
   transform: translateY(0);
 }
 
+@media (min-width: 640px) {
+  .main {
+    --page-gutter: 24px;
+  }
+}
+
 @media (min-width: 768px) {
   .frame {
     /* The rail is a fixed column of --bl-size-rail; the page flows beside it. */
@@ -62,13 +69,13 @@
   }
 
   .main {
-    padding: calc(var(--bl-space-8) + 44px) var(--bl-space-8) var(--bl-space-16);
+    padding-bottom: var(--bl-space-16);
   }
 }
 
 @media (min-width: 1024px) {
   .main {
-    /* Wide enough that the status pill sits beside the page, not above it. */
+    --page-gutter: 32px;
     padding-top: var(--bl-space-12);
   }
 }

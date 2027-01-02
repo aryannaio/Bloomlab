@@ -1,3 +1,23 @@
+import './studio.css';
+import {
+  buttonClass,
+  IconCalendar,
+  IconClock,
+  IconClients,
+  IconReport,
+  IconBriefcase,
+  IconFlag,
+  IconRecords,
+  IconMic,
+  IconMap,
+  IconSandbox,
+  IconChat,
+  IconHome,
+  Button,
+  Select,
+  Input,
+  Tabs,
+} from '@bloomlab/design-system';
 import { Office } from './Office';
 import { Bloomi } from './Bloomi';
 import type { Destination } from './bloomiModel';
@@ -147,44 +167,49 @@ function Day({ ctx, index, go }: { ctx: Context; index: number; go: (i: number) 
         </div>
       )}
       <div className="cs-row cs-week">
-        <button disabled={!w} onClick={() => go(7 * w - 7)} aria-label="Previous week">
+        <Button disabled={!w} onClick={() => go(7 * w - 7)} aria-label="Previous week">
           ←
-        </button>
-        <select aria-label="Study week" value={w} onChange={(e) => go(+e.target.value * 7)}>
+        </Button>
+        <Select
+          standalone
+          aria-label="Study week"
+          value={w}
+          onChange={(e) => go(+e.target.value * 7)}
+        >
           {weeks.map((v, i) => (
             <option key={v.id} value={i}>
               W{i + 1} / {v.name}
             </option>
           ))}
-        </select>
-        <button disabled={w === 25} onClick={() => go(7 * w + 7)} aria-label="Next week">
+        </Select>
+        <Button disabled={w === 25} onClick={() => go(7 * w + 7)} aria-label="Next week">
           →
-        </button>
-        <button onClick={() => go(currentDay(ctx.course.start))}>Today</button>
+        </Button>
+        <Button onClick={() => go(currentDay(ctx.course.start))}>Today</Button>
       </div>
       <div className="cs-days">
         {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, i) => (
-          <button key={day} aria-pressed={d === i} onClick={() => go(w * 7 + i)}>
+          <Button key={day} aria-pressed={d === i} onClick={() => go(w * 7 + i)}>
             {day}
             {done(ctx.course, ctx.course.seat, w * 7 + i) ? ' ✓' : ''}
             <br />
             <span>{stamp(ctx.course.start, w * 7 + i)}</span>
-          </button>
+          </Button>
         ))}
       </div>
       {(showResume || shared.length > 0) && (
         <div className="cs-row cs-resume">
           {showResume && (
-            <button onClick={() => go(next)}>Resume Session {sessionNumber(next)}</button>
+            <Button onClick={() => go(next)}>Resume Session {sessionNumber(next)}</Button>
           )}
           {shared.length > 0 && (
             <details>
               <summary>Shared steps left · {shared.length}</summary>
               <div className="cs-row">
                 {shared.map((day) => (
-                  <button key={day} onClick={() => go(day)}>
+                  <Button key={day} onClick={() => go(day)}>
                     Session {sessionNumber(day)}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </details>
@@ -198,66 +223,6 @@ function Day({ ctx, index, go }: { ctx: Context; index: number; go: (i: number) 
           ) : (
             row && <FieldLab ctx={ctx} week={w} day={d} />
           )}
-          {row && (
-            <article id="cs-tasks" tabIndex={-1}>
-              <h2>Finish today’s work</h2>
-              {index === 0 && (
-                <div className="cs-demo">
-                  <h3>What to leave with today</h3>
-                  <p>
-                    Combine your notes and sketch into a two-sentence offer. Give it to your partner
-                    without explaining it. Can they name the buyer, the problem and what the buyer
-                    receives?
-                  </p>
-                  <details>
-                    <summary>Compare your offer with an example</summary>
-                    <p>
-                      Before your course opens, we’ll test one enrollment from checkout to the first
-                      lesson using an approved test account. You’ll get a one-page report showing
-                      where a student could get stuck, what we verified and which fix to try first.
-                    </p>
-                    <p>
-                      Keep implementation separate. If a buyer needs a fix, agree on the work and
-                      fee before changing anything.
-                    </p>
-                  </details>
-                </div>
-              )}
-              {firstMonth ? (
-                <p>
-                  Apply the lesson to your own deliverable. If there is no suitable contact,
-                  rehearse the conversation and record it as practice. Count only real outreach in
-                  Results.
-                </p>
-              ) : (
-                <p>
-                  Learn together for 20–40 minutes. Work in parallel for 45, then spend 30–45 on
-                  client work.
-                </p>
-              )}
-              <p>
-                Check your own task when it’s done. Either partner can check the shared step for
-                both of you.
-              </p>
-              {(['A', 'B'] as const).map((seat, i) => (
-                <Check
-                  key={seat}
-                  ctx={ctx}
-                  field={'task-' + index}
-                  owner={seat}
-                  title={nameOf(seat, ctx.course)}
-                  task={row[i + 1]!}
-                />
-              ))}
-              <Check
-                ctx={ctx}
-                owner="team"
-                field={'joint-' + index}
-                title="Client work together"
-                task={row[3]!}
-              />
-            </article>
-          )}
           <article id="cs-notes" tabIndex={-1}>
             <EntryField ctx={ctx} field={'note-' + index} label="Private evidence and next step" />
             <p>
@@ -266,55 +231,125 @@ function Day({ ctx, index, go }: { ctx: Context; index: number; go: (i: number) 
             </p>
           </article>
           <div className="cs-row">
-            <button disabled={index === 0} onClick={() => go(index - 1)}>
+            <Button disabled={index === 0} onClick={() => go(index - 1)}>
               Previous day
-            </button>
-            <button className="cs-main" disabled={index === 181} onClick={() => go(index + 1)}>
+            </Button>
+            <Button variant="primary" disabled={index === 181} onClick={() => go(index + 1)}>
               Next day →
-            </button>
+            </Button>
           </div>
         </div>
         <div>
-          {row && <WeekBrief week={w} day={d} seat={ctx.course.seat} />}
-          {row && (
-            <article className="cs-learn">
-              <small>{firstMonth ? 'Optional · Bloomdeck Academy' : 'Bloomdeck Academy'}</small>
-              <h2>{unit?.title}</h2>
-              <p>
-                {firstMonth
-                  ? 'Additional practice from the Academy. Use the daily case for your Month 1 assessment.'
-                  : read}
-              </p>
-              <div className="cs-row">
-                <Link target="_blank" rel="noopener" className="cs-main" to={'/academy/' + week.id}>
-                  Open lesson ↗
-                </Link>
-                <Link target="_blank" rel="noopener" to={'/exercise/' + week.exercise}>
-                  Practice case ↗
-                </Link>
-              </div>
-              {!firstMonth && (
-                <>
-                  <h3>{provider}</h3>
-                  <a href={url} target="_blank" rel="noreferrer">
-                    {topic} ↗
-                  </a>
-                  <p>{tip}</p>
-                  {provider === 'HubSpot Academy' && <p>Lessons may require a free account.</p>}
-                </>
-              )}
-            </article>
-          )}
-          <article>
-            <small>
-              Month {monthOf(w) + 1} · {months[monthOf(w)]}
-            </small>
-            <h2>{week.name}</h2>
-            <p>{week.pass}</p>
-          </article>
-          <PracticeCoach course={ctx.course} go={go} />
-          <Progress ctx={ctx} w={w} />
+          <div className="cs-sticky">
+            {row && (
+              <article id="cs-tasks" tabIndex={-1}>
+                <h2>Finish today’s work</h2>
+                {index === 0 && (
+                  <div className="cs-demo">
+                    <h3>What to leave with today</h3>
+                    <p>
+                      Combine your notes and sketch into a two-sentence offer. Give it to your
+                      partner without explaining it. Can they name the buyer, the problem and what
+                      the buyer receives?
+                    </p>
+                    <details>
+                      <summary>Compare your offer with an example</summary>
+                      <p>
+                        Before your course opens, we’ll test one enrollment from checkout to the
+                        first lesson using an approved test account. You’ll get a one-page report
+                        showing where a student could get stuck, what we verified and which fix to
+                        try first.
+                      </p>
+                      <p>
+                        Keep implementation separate. If a buyer needs a fix, agree on the work and
+                        fee before changing anything.
+                      </p>
+                    </details>
+                  </div>
+                )}
+                {firstMonth ? (
+                  <p>
+                    Apply the lesson to your own deliverable. If there is no suitable contact,
+                    rehearse the conversation and record it as practice. Count only real outreach in
+                    Results.
+                  </p>
+                ) : (
+                  <p>
+                    Learn together for 20–40 minutes. Work in parallel for 45, then spend 30–45 on
+                    client work.
+                  </p>
+                )}
+                <p>
+                  Check your own task when it’s done. Either partner can check the shared step for
+                  both of you.
+                </p>
+                {(['A', 'B'] as const).map((seat, i) => (
+                  <Check
+                    key={seat}
+                    ctx={ctx}
+                    field={'task-' + index}
+                    owner={seat}
+                    title={nameOf(seat, ctx.course)}
+                    task={row[i + 1]!}
+                  />
+                ))}
+                <Check
+                  ctx={ctx}
+                  owner="team"
+                  field={'joint-' + index}
+                  title="Client work together"
+                  task={row[3]!}
+                />
+              </article>
+            )}
+            <Progress ctx={ctx} w={w} />
+          </div>
         </div>
+      </div>
+      <div className="cs-extras">
+        {row && <WeekBrief week={w} day={d} seat={ctx.course.seat} />}
+        {row && (
+          <article className="cs-learn">
+            <small>{firstMonth ? 'Optional · Bloomdeck Academy' : 'Bloomdeck Academy'}</small>
+            <h2>{unit?.title}</h2>
+            <p>
+              {firstMonth
+                ? 'Additional practice from the Academy. Use the daily case for your Month 1 assessment.'
+                : read}
+            </p>
+            <div className="cs-row">
+              <Link
+                target="_blank"
+                rel="noopener"
+                className={buttonClass('primary')}
+                to={'/academy/' + week.id}
+              >
+                Open lesson ↗
+              </Link>
+              <Link target="_blank" rel="noopener" to={'/exercise/' + week.exercise}>
+                Practice case ↗
+              </Link>
+            </div>
+            {!firstMonth && (
+              <>
+                <h3>{provider}</h3>
+                <a href={url} target="_blank" rel="noreferrer">
+                  {topic} ↗
+                </a>
+                <p>{tip}</p>
+                {provider === 'HubSpot Academy' && <p>Lessons may require a free account.</p>}
+              </>
+            )}
+          </article>
+        )}
+        <article>
+          <small>
+            Month {monthOf(w) + 1} · {months[monthOf(w)]}
+          </small>
+          <h2>{week.name}</h2>
+          <p>{week.pass}</p>
+        </article>
+        <PracticeCoach course={ctx.course} go={go} />
       </div>
     </>
   );
@@ -355,7 +390,8 @@ function Team({ ctx }: { ctx: Context }) {
         >
           <label>
             First Monday
-            <input
+            <Input
+              standalone
               key={course.start}
               type="date"
               name="start"
@@ -363,7 +399,9 @@ function Team({ ctx }: { ctx: Context }) {
               defaultValue={course.start}
             />
           </label>
-          <button disabled={busy}>Update shared dates</button>
+          <Button type="submit" disabled={busy}>
+            Update shared dates
+          </Button>
         </form>
       )}
     </article>
@@ -376,20 +414,41 @@ const tabs = [
   'Results',
   'Pair settings',
   'Diagnostic',
-  'Portfolio',
+  'Work samples',
   'Role-play',
   'Skills lab',
   'Office',
   'Bloomi',
   'Dashboard',
 ];
+const sectionIcons = [
+  IconCalendar,
+  IconClock,
+  IconClients,
+  IconReport,
+  IconBriefcase,
+  IconFlag,
+  IconRecords,
+  IconMic,
+  IconMap,
+  IconSandbox,
+  IconChat,
+  IconHome,
+];
 const dashboard = tabs.indexOf('Dashboard');
 const coach = tabs.indexOf('Bloomi');
-const sections = [dashboard, coach, ...tabs.slice(0, coach).map((_, i) => i)];
+const groups = [
+  { title: 'Today', tabs: [dashboard, 0, 1] },
+  { title: 'Coach', tabs: [coach, 7] },
+  { title: 'Clients', tabs: [2, 3] },
+  { title: 'Practice', tabs: [5, 8, 6] },
+  { title: 'Office', tabs: [9] },
+];
 const destinations = { sales: 2, results: 3, diagnostic: 5, portfolio: 6, roleplay: 7 };
 export function Board(ctx: Context) {
   const { course } = ctx;
   const [tab, choose] = useState(() => (location.hash === '#bloomi' ? coach : dashboard));
+  const active = groups.find((g) => g.tabs.includes(tab));
   const [shortcut, launch] = useState<{ to: Destination; team?: boolean }>();
   const [coachTeam, setCoachTeam] = useState(false);
   const [due, setDue] = useState(false);
@@ -453,25 +512,72 @@ export function Board(ctx: Context) {
   }
   return (
     <>
-      <label className="cs-section-select">
-        Section
-        <select value={tab} onChange={(e) => openTab(Number(e.target.value))}>
-          {sections.map((i) => (
-            <option key={i} value={i}>
+      <Tabs className="cs-tabs" role="group" aria-label="Career Studio areas">
+        {groups.map((g) => {
+          const start = g.tabs[0]!;
+          const Icon = sectionIcons[start]!;
+          return (
+            <button
+              key={g.title}
+              type="button"
+              data-group={start}
+              aria-pressed={active === g}
+              onClick={() => openTab(start)}
+            >
+              <Icon size={18} />
+              {g.title}
+            </button>
+          );
+        })}
+        <button
+          className="cs-settings"
+          type="button"
+          data-group={4}
+          title="Pair settings"
+          aria-label="Pair settings"
+          aria-pressed={tab === 4}
+          onClick={() => openTab(4)}
+        >
+          <svg
+            width="21"
+            height="21"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            fill="none"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="3" />
+            <path
+              strokeLinejoin="round"
+              d="M10 2h4l1 3 2 1 3-.5 2 3.5-2.5 2v2l2.5 2-2 3.5-3-.5-2 1-1 3h-4l-1-3-2-1-3 .5L2 15l2.5-2v-2L2 9l2-3.5L7 6l2-1Z"
+            />
+          </svg>
+        </button>
+      </Tabs>
+      {active && active.tabs.length > 1 && (
+        <Tabs className="cs-sub" variant="segment">
+          {active.tabs.map((i) => (
+            <button
+              type="button"
+              key={i}
+              data-page={i}
+              aria-pressed={i === tab}
+              onClick={() => openTab(i)}
+            >
               {tabs[i]}
-            </option>
+            </button>
           ))}
-        </select>
-      </label>
-      <div className="cs-row cs-tabs">
-        {sections.map((i) => (
-          <button key={i} aria-pressed={tab === i} onClick={() => openTab(i)}>
-            {tabs[i]}
-          </button>
-        ))}
-      </div>
-      {course.members.length === 1 && (
-        <p>Your partner will appear here after activating their account.</p>
+        </Tabs>
+      )}
+      {tab === dashboard && course.members.length === 1 && (
+        <div className="cs-invite">
+          <IconClients size={24} />
+          Your partner will appear here after activating their account.{' '}
+          <a href="/career" target="_blank" rel="noopener">
+            Partner sign-in link ↗
+          </a>
+        </div>
       )}
       {tab === dashboard && (
         <Dashboard
@@ -509,10 +615,10 @@ export function Board(ctx: Context) {
                     ))}
                     <div className="cs-row">
                       {week.days.map((r, j) => (
-                        <button key={j} onClick={() => go(i * 7 + j)}>
+                        <Button key={j} onClick={() => go(i * 7 + j)}>
                           {done(course, course.seat, i * 7 + j) ? '✓ ' : ''}
                           {r[0]}
-                        </button>
+                        </Button>
                       ))}
                     </div>
                   </details>

@@ -1,9 +1,10 @@
+import { displayText } from './displayText';
 import { Meta } from './Meta';
 
 /** Authored title facts stay separate at display time; content and saved identities stay intact. */
 export function ContentTitle({ title }: { title: string }) {
-  const parts = title.split(/\s+[·|•]\s+/);
-  if (parts.length === 1) return title;
+  const parts = displayText(title).split(/\s+[·|•]\s+/);
+  if (parts.length === 1) return parts[0];
   return (
     <Meta
       style={{ display: 'inline-flex', fontSize: 'inherit', color: 'inherit' }}

@@ -37,7 +37,7 @@ export function AutopsyLens({ state, funnelId }: { state: SimulatorState; funnel
       <div className={styles.autopsy} data-testid="autopsy-empty">
         <p className={styles.muted}>
           No traffic has reached this funnel. There are no rates here because there is nothing to
-          divide — walk a visitor through it in Simulate, or open a scenario that carries its own
+          divide. Walk a visitor through it in Simulate, or open a scenario that carries its own
           history.
         </p>
       </div>

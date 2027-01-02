@@ -1,4 +1,4 @@
-import { Meta } from '@bloomlab/design-system';
+import { PageHeader, Meta } from '@bloomlab/design-system';
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
@@ -105,18 +105,16 @@ export default function DesignGallery() {
   return (
     <OnlySection.Provider value={only}>
       <Stack as="article" gap={6} className={styles.screen} aria-labelledby="gallery-title">
-        <p className={styles.back}>
-          <Link to="/">← Bloomdeck</Link>
-        </p>
         <div>
-          <h1 id="gallery-title" className={styles.title}>
-            Design gallery
-          </h1>
+          <PageHeader id="gallery-title">Design gallery</PageHeader>
           <p className={styles.lede}>
             Every primitive and semantic component, every state. Reduced motion is currently{' '}
             <strong>{reduced ? 'on' : 'off'}</strong>.
           </p>
         </div>
+        <p className={styles.back}>
+          <Link to="/">← Bloomdeck</Link>
+        </p>
 
         <Cluster as="nav" gap={2} className={styles.nav} aria-label="Sections">
           <Link to="/design" aria-current={only ? undefined : 'page'}>
@@ -401,7 +399,7 @@ export default function DesignGallery() {
           <RewardReveal key={rewardKey} durationMs={2000}>
             <HoloMaterial variant="legendary" className={styles.reward}>
               <h3>Field Ready</h3>
-              <p>47 capabilities demonstrated. Restrained, and you can skip it.</p>
+              <p>47 skills shown. Restrained, and you can skip it.</p>
             </HoloMaterial>
           </RewardReveal>
           <Sheet

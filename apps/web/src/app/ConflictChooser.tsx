@@ -1,3 +1,4 @@
+import { displayTime } from '../app/displayTime';
 import { content } from '../content/bundle';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
@@ -28,7 +29,7 @@ function describe(record: SyncRecord): string {
     .join('\n');
 }
 
-const when = (iso: string) => new Date(iso).toLocaleString();
+const when = (iso: string) => displayTime(iso);
 
 /**
  * "Two versions were changed. Choose which version to keep." (spec §91, SYNC-009). Shown as soon

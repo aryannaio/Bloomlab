@@ -83,7 +83,7 @@ export const BLOCK_ROLE_ORIGIN: Record<FunnelBlockRole, TermOrigin> = {
 
 export const ORIGIN_NOTE: Record<TermOrigin, string> = {
   bloomlab:
-    'Bloomdeck conversion vocabulary. HighLevel has no element with this name — you decide the section, this names its job.',
+    'HighLevel has no element with this name. Bloomdeck uses it to describe the job this section does.',
   ghl: 'A real HighLevel object. This block uses one from the training account.',
 };
 
@@ -102,20 +102,7 @@ export const ISSUE_TONE: Record<FunnelIssue['severity'], string> = {
 };
 
 /** A simulator instant as a person reads it, in the run's own zone. Never the device clock. */
-export function simulatorTime(iso: string, timezone: string): string {
-  try {
-    return new Intl.DateTimeFormat('en-GB', {
-      weekday: 'short',
-      day: 'numeric',
-      month: 'short',
-      hour: 'numeric',
-      minute: '2-digit',
-      timeZone: timezone,
-    }).format(new Date(iso));
-  } catch {
-    return iso;
-  }
-}
+export { simulatorTime } from '../crm/words';
 
 /** A field key from a form or survey as a label. Content decides the keys; this only reads them. */
 export const fieldLabel = (key: string): string =>

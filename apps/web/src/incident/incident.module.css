@@ -24,28 +24,17 @@
   min-width: 0;
   display: grid;
   gap: var(--bl-space-6);
-  max-width: 76rem;
 }
 
 .header {
   display: grid;
   gap: var(--bl-space-2);
   justify-items: start;
-  max-width: 46rem;
 }
 
 .breadcrumb {
   margin: 0;
   font-size: var(--bl-font-size-sm);
-}
-
-.title {
-  margin: 0;
-  font-family: var(--bl-font-display);
-  font-size: var(--bl-font-size-2xl);
-  font-weight: var(--bl-font-weight-bold);
-  letter-spacing: var(--bl-font-tracking-display);
-  line-height: var(--bl-font-leading-tight);
 }
 
 .lead {
@@ -310,4 +299,74 @@
 /* A second fact in the same cell — a status code beside its reason — set back but not hidden. */
 .detail {
   color: var(--bl-color-text-soft);
+}
+.caseList {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 305px), 1fr));
+  gap: 14px;
+}
+.caseList .caseCard {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 20px;
+  background: white;
+  border: 1px solid var(--bl-color-border);
+  border-radius: 16px;
+}
+.caseCard > * {
+  margin: 0;
+}
+.caseLink:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.caseCard:hover {
+  border-color: var(--bl-area-ink);
+}
+.kind {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--bl-area-ink);
+}
+.kind small {
+  margin-left: auto;
+}
+.caseSymptom {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.check {
+  list-style: none;
+}
+.check label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.check input {
+  accent-color: var(--bl-area-ink);
+}
+.evidence .table {
+  min-width: 0;
+  width: 100%;
+  table-layout: fixed;
+}
+.evidence .table :is(td, th) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: 8px;
+}
+@media (min-width: 1024px) {
+  .evidence {
+    position: sticky;
+    top: 16px;
+    max-height: calc(100vh - 32px);
+    overflow: auto;
+  }
 }

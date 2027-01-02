@@ -15,16 +15,6 @@
 .header {
   display: grid;
   gap: var(--bl-space-2);
-  max-width: 44rem;
-}
-
-.title {
-  margin: 0;
-  font-family: var(--bl-font-display);
-  font-size: var(--bl-font-size-2xl);
-  font-weight: var(--bl-font-weight-bold);
-  letter-spacing: var(--bl-font-tracking-display);
-  line-height: var(--bl-font-leading-tight);
 }
 
 .lead,
@@ -34,15 +24,6 @@
 }
 
 /* The account bar: which account, whose time, and the controls that act on the whole run. */
-.accountBar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--bl-space-2) var(--bl-space-4);
-  padding-bottom: var(--bl-space-3);
-  border-bottom: 1px solid var(--bl-color-border);
-}
 
 .facts {
   display: flex;
@@ -71,45 +52,9 @@
 .accountChoice {
   display: grid;
   gap: var(--bl-space-2);
-  max-width: 40rem;
 }
 
 /* Area switch. Buttons, not links: the area is a view of one account, not a place. */
-.modes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--bl-space-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-bottom: 1px solid var(--bl-color-border);
-}
-
-.mode {
-  min-height: 44px;
-  padding: 0 var(--bl-space-3);
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  font: inherit;
-  color: var(--bl-color-text-soft);
-  cursor: pointer;
-}
-
-.mode:hover {
-  color: var(--bl-color-text);
-}
-
-.mode[aria-current='page'] {
-  border-bottom-color: var(--bl-color-ink);
-  color: var(--bl-color-text);
-  font-weight: var(--bl-font-weight-medium);
-}
-
-.mode:focus-visible {
-  outline: 2px solid var(--bl-color-focus);
-  outline-offset: -2px;
-}
 
 /* A refusal is stated in words and marked by a border, never by colour alone (A11Y-006). */
 .refusal {
@@ -136,24 +81,9 @@
   align-items: start;
 }
 
-/*
- * The inspector only takes a column when there is something in it. With nothing selected the list
- * gets the whole width, which is what a dense CRM wants: more rows visible, not a reserved gap.
- */
-@media (min-width: 1024px) {
-  .workspace[data-detail='open'] {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    gap: var(--bl-space-6);
-  }
-}
-
 .listPane {
   display: grid;
   gap: var(--bl-space-3);
-  min-width: 0;
-}
-
-.detailPane {
   min-width: 0;
 }
 
@@ -162,37 +92,24 @@
 .toolbar {
   display: flex;
   flex-wrap: wrap;
-  align-items: start;
-  justify-content: space-between;
+  align-items: end;
+  justify-content: flex-start;
   gap: var(--bl-space-2) var(--bl-space-3);
 }
 
-/* The button sits on the control's line, not on the hint's, so the row reads level. */
-.toolbarAction {
-  padding-top: 1.6rem;
-}
-
 .search {
+  max-width: 480px;
   flex: 1 1 14rem;
-  max-width: 26rem;
   min-width: 0;
 }
 
-@media (max-width: 420px) {
-  .search,
-  .toolbarAction {
-    flex-basis: 100%;
-  }
-
-  .search {
-    max-width: none;
-  }
-
-  .toolbarAction {
-    padding-top: 0;
-  }
+.toolbar .search {
+  flex: 1 1 0;
 }
 
+.tableHead + .rows {
+  margin-top: 8px;
+}
 .rows {
   display: grid;
   margin: 0;
@@ -395,16 +312,11 @@
 
 /* ---- pipeline board ---------------------------------------------------- */
 
-/*
- * Desktop: stage columns side by side. Below 1024 the board becomes a deliberate local horizontal
- * scroller — its own scroll container with snap points, so the page itself never scrolls sideways
- * (CRM-004). At 390 and below one stage fills the viewport and the stage switcher above it is the
- * primary way through, so nothing needs a drag.
- */
+/* Six columns on desktop, one full stage per swipe below 1024px. */
 .board {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(15rem, 1fr);
+  grid-auto-columns: minmax(0, 1fr);
   gap: var(--bl-space-3);
   margin: 0;
   padding: 0 0 var(--bl-space-2);
@@ -426,6 +338,10 @@
 }
 
 .stageHead {
+  border-top: 4px solid var(--bl-area-strong);
+  background: var(--bl-area-soft);
+  padding: 10px;
+  border-radius: 10px 10px 0 0;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -438,6 +354,9 @@
   font-weight: var(--bl-font-weight-medium);
 }
 
+.stageHead .stageCount {
+  white-space: nowrap;
+}
 .stageCount {
   color: var(--bl-color-text-soft);
   font-size: var(--bl-font-size-sm);
@@ -496,19 +415,6 @@
   outline-offset: 2px;
 }
 
-@media (max-width: 767px) {
-  .board {
-    grid-auto-columns: minmax(min(18rem, 82vw), 1fr);
-    scroll-snap-type: x mandatory;
-  }
-}
-
-@media (max-width: 389px) {
-  .board {
-    grid-auto-columns: minmax(min(20rem, 88vw), 1fr);
-  }
-}
-
 /* ---- setup ------------------------------------------------------------- */
 
 .setupGrid {
@@ -523,6 +429,9 @@
   }
 }
 
+.definitionRow + .definitionRow {
+  margin-top: 8px;
+}
 .definitionRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -541,32 +450,48 @@
 }
 
 /* Never below 16px on a phone, so a tap does not zoom the page (A11Y-008). */
-.screen input,
-.screen select,
-.screen textarea {
-  font-size: max(1rem, var(--bl-font-size-md));
+.advanced > h2 + p {
+  margin-block-start: -8px;
 }
 .advanced {
   display: grid;
   gap: var(--bl-space-4);
-  max-width: 52rem;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
 .advancedForm {
   display: grid;
-  gap: var(--bl-space-3);
-  padding-block: var(--bl-space-4);
-  border-block-start: 1px solid var(--bl-color-border);
+
+  max-inline-size: 800px;
+  align-items: start;
+  gap: var(--bl-space-4);
+  background: var(--bl-color-snow);
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid var(--bl-color-border);
+  border-top: 3px solid var(--bl-area-strong);
   min-width: 0;
+}
+.pairedForms {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.advancedForm > :is(h3, button, fieldset, p, details, :has(> textarea)) {
+  grid-column: 1 / -1;
+}
+
+.advancedForm > button {
+  justify-self: start;
 }
 
 .advanced fieldset {
   display: grid;
-  gap: var(--bl-space-3);
+  gap: var(--bl-space-4);
   min-width: 0;
-  padding: var(--bl-space-3);
+  padding: var(--bl-space-5);
   border: 1px solid var(--bl-color-border);
 }
 
@@ -577,7 +502,7 @@
 }
 
 .contactTable {
-  --bl-contact-columns: minmax(160px, 1.2fr) 150px minmax(0, 1.6fr) 140px 120px;
+  --bl-contact-columns: minmax(160px, 1.2fr) 166px minmax(0, 1.6fr) 140px 144px;
   min-width: 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -593,15 +518,287 @@
   font-size: 12px;
   font-weight: 600;
 }
-@media (min-width: 768px) {
+@media (min-width: 1100px) {
   .tableHead,
   .rows {
     /* Reserve 122px for tags after fixed columns, gaps and padding. */
-    min-width: 780px;
+    min-width: 804px;
   }
 }
-@media (max-width: 767px) {
+@media (max-width: 1099px) {
   .tableHead {
     display: none;
+  }
+}
+
+.drawer:is(dialog) {
+  width: min(440px, 100%);
+  max-width: 100%;
+}
+.newContact,
+.collection {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.dndRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px;
+}
+.dndRow .rowValue {
+  grid-column: 1/-1;
+  grid-row: 2;
+  justify-self: start;
+}
+.contactTable,
+.collection > section,
+.setupGrid > .section,
+.collection > ul,
+.collection > div:only-child {
+  background: var(--bl-color-snow);
+  border: 1px solid var(--bl-color-border);
+  border-radius: 16px;
+}
+.collection > section,
+.setupGrid > .section,
+.collection > ul,
+.collection > div:only-child {
+  padding: 20px;
+  min-width: 0;
+  margin: 0;
+}
+.collection > ul {
+  list-style: none;
+}
+.collection > ul > li,
+.collection > section > h3 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-block: 6px;
+}
+.collection > ul > li + li,
+.rows > li {
+  border-top: 1px solid var(--bl-color-border);
+}
+.tableHead {
+  height: 40px;
+  background: var(--bl-color-mist);
+}
+.stageHead {
+  min-height: 62px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.stageName,
+.total {
+  overflow-wrap: anywhere;
+}
+.total {
+  font-size: 18px;
+  padding-inline: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.stageCards,
+.stageCards li {
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .board {
+    min-height: 52vh;
+    gap: 12px;
+    grid-auto-flow: row;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .stage {
+    padding: 5px;
+  }
+}
+.setupGrid h2.stageName {
+  font-size: 21px;
+  font-weight: 650;
+}
+.setupGrid h3.stageName {
+  font-size: 16px;
+  font-weight: 600;
+}
+.sortable {
+  padding: 0;
+  list-style: none;
+  margin: 0;
+  display: grid;
+  gap: 5px;
+}
+.sortable li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: grab;
+}
+.sortable li:before {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--bl-area-strong);
+}
+.sortable li:nth-child(3n + 2):before {
+  background: #168680;
+}
+.sortable li:nth-child(3n):before {
+  background: #df8551;
+}
+.sortable button {
+  flex: none;
+  width: 30px;
+  height: 34px;
+  border: 0;
+  background: transparent;
+  font-size: 18px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.sortable button:enabled:hover {
+  background: var(--bl-area-soft);
+}
+.sortable input {
+  min-width: 0;
+}
+.addField summary,
+.advanced summary,
+.setupGrid summary {
+  color: var(--bl-area-strong);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  padding-block: 6px;
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+@media (min-width: 960px) {
+  .split {
+    grid-template-columns: minmax(300px, 2fr) minmax(0, 3fr);
+  }
+}
+.advanced fieldset {
+  padding: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 144px), 1fr));
+  border-radius: 12px;
+  gap: 10px;
+}
+.advanced fieldset.rule {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 128px), 1fr));
+  background: var(--bl-color-mist);
+}
+.advanced :is(h2, h3, p) {
+  margin: 0;
+}
+.advanced > p {
+  max-width: 85ch;
+}
+.advancedForm {
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(220px, 42%)), 1fr));
+}
+.advancedForm details input {
+  max-width: 30ch;
+}
+.advancedForm details {
+  min-width: 0;
+}
+
+.advanced > div:has(> select) {
+  max-width: 340px;
+}
+.collection li > button {
+  margin-left: auto;
+}
+
+@media (max-width: 1023px) {
+  .board {
+    grid-auto-columns: 100%;
+    gap: 12px;
+    scroll-snap-type: x mandatory;
+    position: relative;
+  }
+  .stage {
+    scroll-snap-stop: always;
+  }
+}
+@media (min-width: 960px) {
+  .collection {
+    position: sticky;
+    top: 16px;
+  }
+}
+.advancedForm summary,
+.setupGrid summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.advancedForm summary:before,
+.setupGrid summary:before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  transform: rotate(-45deg);
+  border-bottom: 2px solid;
+  border-right: 2px solid;
+}
+.advancedForm details[open] > summary:before,
+.setupGrid details[open] > summary:before {
+  transform: rotate(45deg);
+}
+
+.advancedForm > button[type='submit'] {
+  margin-top: 0;
+}
+
+.formTitle {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  justify-content: space-between;
+}
+.formTitle > details[open] {
+  flex: 1 0 100%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--bl-color-mist);
+}
+.formTitle > details > summary {
+  font-size: 12px;
+}
+.formTitle h3 {
+  font-size: 17px;
+}
+
+.pairedForms .advancedForm {
+  max-inline-size: none;
+}
+.collection > ul {
+  display: grid;
+  gap: 8px;
+}
+
+@media (min-width: 1024px) and (max-width: 1440px) {
+  .stageHead {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: start;
+    min-height: 72px;
   }
 }

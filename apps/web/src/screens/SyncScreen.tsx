@@ -1,3 +1,4 @@
+import { displayTime } from '../app/displayTime';
 import { ExportData } from '../backup/ExportData';
 import { useLiveQuery } from 'dexie-react-hooks';
 import QRCode from 'qrcode';
@@ -13,6 +14,7 @@ import {
   Stack,
   Surface,
   type StatusTone,
+  PageHeader,
 } from '@bloomlab/design-system';
 import { formatSyncKey, type DeviceSummary } from '@bloomlab/shared';
 
@@ -45,12 +47,17 @@ const TONES: Record<SyncStatus, StatusTone> = {
 };
 
 function describeError(error: unknown): string {
-  return error instanceof Error ? error.message : 'Something went wrong';
+  if (
+    error instanceof Error &&
+    /invalid sync key|check the key|does not match/i.test(error.message)
+  )
+    return 'Check the sync key and try again.';
+  return 'Could not connect to sync. Check your connection and try again.';
 }
 
 function formatTime(iso: string | null | undefined): string {
   if (!iso) return 'never';
-  return new Date(iso).toLocaleString();
+  return displayTime(iso);
 }
 
 // ---------------------------------------------------------------- key panel (SYNC-002, SYNC-006)
@@ -289,26 +296,33 @@ function DevicesPanel({ device }: { device: DeviceRecord }) {
         <ul className={styles.devices}>
           {devices.map((item) => (
             <li key={item.device_id} className={styles.deviceRow}>
-              <div className={styles.deviceText}>
-                <span className={styles.deviceName}>
-                  {item.device_label}
-                  {item.current && <span className={styles.tag}>This device</span>}
-                </span>
-                <span className={styles.muted}>
-                  {item.revoked_at
-                    ? `Revoked ${formatTime(item.revoked_at)}`
-                    : `Last seen ${formatTime(item.last_seen_at)}`}
-                </span>
-              </div>
-              {!item.revoked_at && (
-                <Button
-                  size="sm"
-                  variant={item.current ? 'ghost' : 'danger'}
-                  loading={busy === item.device_id}
-                  onClick={() => void revoke(item)}
-                >
-                  {item.current ? 'Unlink this device' : 'Revoke'}
-                </Button>
+              {item.revoked_at ? (
+                <details className={styles.revoked}>
+                  <summary>Revoked device</summary>
+                  <p>
+                    {item.device_label} · {formatTime(item.revoked_at)}
+                  </p>
+                </details>
+              ) : (
+                <>
+                  <div className={styles.deviceText}>
+                    <span className={styles.deviceName}>
+                      {item.device_label}
+                      {item.current && <span className={styles.tag}>This device</span>}
+                    </span>
+                    <span className={styles.muted}>
+                      {`Last seen ${formatTime(item.last_seen_at)}`}
+                    </span>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant={item.current ? 'ghost' : 'danger'}
+                    loading={busy === item.device_id}
+                    onClick={() => void revoke(item)}
+                  >
+                    {item.current ? 'Unlink this device' : 'Revoke'}
+                  </Button>
+                </>
               )}
             </li>
           ))}
@@ -332,7 +346,7 @@ function Linked({ device }: { device: DeviceRecord }) {
   }
 
   return (
-    <Stack gap={5}>
+    <>
       <Surface padding="sm" className={styles.statusCard}>
         <Cluster gap={3} className={styles.statusRow}>
           <StatusPill
@@ -347,7 +361,8 @@ function Linked({ device }: { device: DeviceRecord }) {
         </Cluster>
         {state?.last_error && (
           <p className={styles.error} role="status">
-            Last attempt failed: {state.last_error}. Your work is safe on this device.
+            Sync did not finish. Your work is safe on this device. Check your connection and try
+            again.
           </p>
         )}
         {conflicts > 0 && (
@@ -362,37 +377,42 @@ function Linked({ device }: { device: DeviceRecord }) {
         )}
       </Surface>
 
-      <DevicesPanel device={device} />
-
-      <Stack gap={3}>
-        <h2 className={styles.heading}>Your sync key</h2>
-        <p className={styles.muted}>
-          Keep it private. Use it to recover your progress on another device.
-        </p>
-        {device.sync_key && showKey ? (
-          <Stack gap={3}>
-            <KeyPanel canonical={device.sync_key} />
-            <Surface padding="sm" className={styles.warning} role="note">
-              <p>{RECOVERY_WARNING}</p>
-            </Surface>
+      <section>
+        <DevicesPanel device={device} />
+      </section>
+      <section>
+        <Stack gap={3}>
+          <h2 className={styles.heading}>Your sync key</h2>
+          <p className={styles.muted}>
+            Keep it private. Use it to recover your progress on another device.
+          </p>
+          {device.sync_key && showKey ? (
+            <Stack gap={3}>
+              <KeyPanel canonical={device.sync_key} />
+              <Surface padding="sm" className={styles.warning} role="note">
+                <p>{RECOVERY_WARNING}</p>
+              </Surface>
+              <Cluster gap={2}>
+                <Button size="sm" variant="ghost" onClick={() => setShowKey(false)}>
+                  Hide key
+                </Button>
+              </Cluster>
+            </Stack>
+          ) : (
             <Cluster gap={2}>
-              <Button size="sm" variant="ghost" onClick={() => setShowKey(false)}>
-                Hide key
+              <Button size="sm" onClick={() => setShowKey(true)} disabled={!device.sync_key}>
+                Show key
               </Button>
+              {!device.sync_key && (
+                <span className={styles.muted}>
+                  This device was linked without keeping the key.
+                </span>
+              )}
             </Cluster>
-          </Stack>
-        ) : (
-          <Cluster gap={2}>
-            <Button size="sm" onClick={() => setShowKey(true)} disabled={!device.sync_key}>
-              Show key
-            </Button>
-            {!device.sync_key && (
-              <span className={styles.muted}>This device was linked without keeping the key.</span>
-            )}
-          </Cluster>
-        )}
-      </Stack>
-    </Stack>
+          )}
+        </Stack>
+      </section>
+    </>
   );
 }
 
@@ -405,29 +425,40 @@ export default function SyncScreen() {
   const [, rerender] = useState(0);
   return (
     <Stack as="section" gap={4} className={styles.screen} aria-labelledby="sync-title">
-      <p className={styles.back}>
-        <Link to="/" className={styles.link}>
-          ← Bloomdeck
-        </Link>
-      </p>
-      <h1 id="sync-title" className={styles.title}>
+      <PageHeader id="sync-title" intro="Check your saved progress and connect another device.">
         Sync across devices
-      </h1>
-      <Link to="/settings/ai" className={styles.link}>
-        AI settings
-      </Link>
-      <Link to="/career" className={styles.link}>
-        Sign in to Career Studio to see your progress
-      </Link>
-      {!device && (
-        <p className={styles.muted} role="status">
-          Preparing this device…
-        </p>
-      )}
-      {device && !isLinked(device) && <NotLinked onLinked={() => rerender((n) => n + 1)} />}
-      {device && isLinked(device) && <Linked device={device} />}
-      <ExportData />
-      <DeviceIdentity />
+      </PageHeader>
+      <div className={styles.settings}>
+        <nav aria-label="Settings">
+          <p className={styles.back}>
+            <Link to="/" className={styles.link}>
+              ← Bloomdeck
+            </Link>
+          </p>
+          <Link to="/settings/ai" className={styles.link}>
+            AI settings
+          </Link>
+          <Link to="/career" className={styles.link}>
+            Sign in to Career Studio to see your progress
+          </Link>
+        </nav>
+        <div className={styles.tiles}>
+          {!device && (
+            <p className={styles.muted} role="status">
+              Preparing this device…
+            </p>
+          )}
+          {device && !isLinked(device) && (
+            <section>
+              <h2>Sync key</h2>
+              <NotLinked onLinked={() => rerender((n) => n + 1)} />
+            </section>
+          )}
+          {device && isLinked(device) && <Linked device={device} />}
+          <ExportData />
+          <DeviceIdentity />
+        </div>
+      </div>
     </Stack>
   );
 }

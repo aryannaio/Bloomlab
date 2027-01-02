@@ -1,49 +1,57 @@
 .career {
   container: career / inline-size;
   color: var(--bl-color-text);
-  max-width: 1120px;
-  margin: 28px auto 0;
+
   overflow-wrap: anywhere;
 }
-.career h1,
-.career h2,
-.career h3 {
-  letter-spacing: -0.035em;
-  line-height: 1.15;
-  margin: 0 0 12px;
-  font-family: var(--bl-font-display, 'Bricolage Grotesque', sans-serif);
+
+.career :where(h2, h3, p, small, summary, button, strong, div) + :where(p, ul, ol, small, nav) {
+  margin-top: 8px;
 }
-.career h1 {
-  font-size: clamp(32px, 4vw, 46px);
+.career
+  :where(p, h2, h3, small, summary)
+  + :where(div, section, form, article, details, progress, button) {
+  margin-top: 16px;
 }
-.career h2 {
-  font-size: clamp(23px, 3vw, 30px);
+.career :where(p, div, form, section, ul, ol, article, details) + :where(h2, h3) {
+  margin-top: 16px;
 }
-.career h3 {
-  font-size: 20px;
-  margin: 18px 0 8px;
+.career article > :where(div, p) + :where(div, small, button, a, article) {
+  margin-top: 16px;
 }
-.career p {
-  margin: 9px 0 15px;
+.career p + .cs-check,
+.career .cs-check + .cs-check {
+  margin-top: 8px;
+}
+.career .cs-row.cs-heading {
+  align-items: flex-start;
+  margin: 0 0 16px;
+}
+.career .cs-tabs {
+  column-gap: 4px;
+  margin-bottom: 16px;
+}
+.career article > :first-child {
+  margin-top: 0;
+}
+.career article > :last-child {
+  margin-bottom: 0;
 }
 .career .cs-banner,
 .career article {
   margin: 16px 0;
-  padding: clamp(16px, 2.4vw, 29px);
+  padding: 20px;
   border: 1px solid #dedfec;
   background: white;
   border-radius: 22px;
   min-width: 0;
 }
 .career .cs-banner {
-  background:
-    radial-gradient(circle at 92% 5%, #ffec9e 0 6%, transparent 6.3%),
-    linear-gradient(135deg, #efeaff, #d9eeff 78%, #a5e6dd);
+  background: #f0edff;
   padding-right: 16%;
 }
 .career .cs-banner h2 {
-  font-size: clamp(29px, 3.3vw, 44px);
-  max-width: 28ch;
+  font-size: var(--bl-font-size-3xl);
 }
 .career small {
   font-weight: 700;
@@ -55,8 +63,11 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 9px;
-  margin: 12px 0;
+  gap: 8px;
+  margin: 16px 0;
+}
+.career .cs-heading [role='status'] {
+  align-self: center;
 }
 .career .cs-heading h1 {
   margin: 0 auto 0 0;
@@ -81,73 +92,35 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .career .cs-days {
+  margin-bottom: 16px;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 7px;
+  gap: 8px;
 }
 .career .cs-days button {
+  width: 100%;
+  display: grid;
+  gap: 4px;
   padding: 9px 0;
 }
 .career .cs-days span {
   font-size: 13px;
   font-weight: 500;
 }
-.career select,
-.career button,
-.career input,
-.career textarea,
-.career .cs-main {
-  font: inherit;
-  font-size: 16px;
-  min-height: 44px;
-  border: 1px solid #cac9de;
-  border-radius: 12px;
-  background: white;
-  color: inherit;
-  padding: 9px 13px;
-  max-width: 100%;
-  box-sizing: border-box;
-}
-.career button,
-.career .cs-main {
-  display: inline-block;
-  font-size: 14px;
-  font-weight: 650;
-  cursor: pointer;
-  text-decoration: none;
-}
-.career .cs-main,
-.career [aria-pressed='true'] {
-  background: #31235a;
-  color: white;
-  border-color: #31235a;
-}
-.career button:hover,
-.career .cs-main:hover {
-  border-color: #765acc;
-  box-shadow: 0 2px 5px #25125b20;
-}
-.career button:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
 .career select {
   flex: 1;
   min-width: 0;
 }
 .career label {
-  display: block;
-  margin: 14px 0;
-  font-weight: 600;
+  display: grid;
+  gap: 6px;
+  margin-block: 16px;
+  min-width: 0;
 }
-.career label input,
-.career textarea,
-.career label select {
-  display: block;
-  margin-top: 5px;
-  width: 100%;
-  font-weight: 400;
+.career label:first-child {
+  margin-top: 0;
 }
 .career .cs-check {
+  min-width: 0;
   display: flex;
   gap: 14px;
   padding: 17px 0;
@@ -165,6 +138,10 @@
 }
 .career .cs-check:has(:checked) strong {
   color: #156049;
+}
+.career .cs-green > p + a {
+  display: inline-flex;
+  margin-top: 16px;
 }
 .career .cs-learn {
   background: linear-gradient(140deg, #efebff, white);
@@ -350,9 +327,7 @@
 
 .career .cs-session {
   padding: clamp(18px, 2.4vw, 30px);
-  background:
-    radial-gradient(ellipse at 100% 110%, #bbf1dc 0%, transparent 48%),
-    linear-gradient(115deg, #eee9ff, #dcecff);
+  background: #f0edff;
   color: #231847;
 }
 .career .cs-session-head,
@@ -377,11 +352,7 @@
   background: #ffffffbf;
   border-radius: 20px;
 }
-.career .cs-session h2 {
-  max-width: 36ch;
-}
 .career .cs-session > p {
-  max-width: 73ch;
   line-height: 1.55;
 }
 .career .cs-session-foot {
@@ -444,6 +415,7 @@
 }
 
 .career .cs-quote {
+  margin-block: 16px;
   padding: 1px 18px 10px;
   background: #f2efff;
   border-radius: 18px;
@@ -451,7 +423,12 @@
 .career .cs-quote .cs-pair label {
   margin: 0;
 }
+.career .cs-quote dl + p {
+  margin-top: 8px;
+}
 .career .cs-quote dl {
+  display: grid;
+  gap: 8px;
   font-size: 16px;
 }
 .career .cs-quote dl div {
@@ -480,14 +457,6 @@
 }
 .career .cs-session-foot {
   clear: both;
-}
-.career .cs-tabs {
-  display: flex;
-  gap: 5px;
-}
-.career .cs-tabs button {
-  flex: 1 0 auto;
-  padding: 8px;
 }
 .career .cs-prompt,
 .career .cs-dialog {
@@ -561,7 +530,7 @@
   background: white;
 }
 .career .cs-moves {
-  margin-left: 7%;
+  margin-left: 0;
 }
 .career .cs-moves button {
   padding: 16px;
@@ -629,9 +598,6 @@
 .career .cs-bar i.filled {
   background: #22684d;
 }
-.career .cs-roleplay textarea {
-  max-width: 760px;
-}
 @media (max-width: 1100px) {
   .career .cs-map-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -669,24 +635,5 @@
     max-width: 100%;
     padding: 14px;
     font-size: 16px;
-  }
-}
-.career .cs-section-select {
-  display: none;
-}
-@container career (max-width: 1020px) {
-  .career .cs-tabs {
-    display: none;
-  }
-  .career .cs-section-select {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 14px;
-  }
-  .career .cs-section-select select {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 600;
   }
 }

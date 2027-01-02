@@ -11,16 +11,6 @@
 .header {
   display: grid;
   gap: var(--bl-space-2);
-  max-width: 44rem;
-}
-
-.title {
-  margin: 0;
-  font-family: var(--bl-font-display);
-  font-size: var(--bl-font-size-2xl);
-  font-weight: var(--bl-font-weight-bold);
-  letter-spacing: var(--bl-font-tracking-display);
-  line-height: var(--bl-font-leading-tight);
 }
 
 .lead,
@@ -38,8 +28,7 @@
   flex-wrap: wrap;
   gap: var(--bl-space-1) var(--bl-space-4);
   margin: 0;
-  padding-bottom: var(--bl-space-3);
-  border-bottom: 1px solid var(--bl-color-border);
+
   font-size: var(--bl-font-size-sm);
 }
 
@@ -105,7 +94,7 @@
 
 .threadRow {
   display: grid;
-  gap: 2px;
+  gap: var(--bl-space-2);
   width: 100%;
   min-height: 56px;
   padding: var(--bl-space-2) var(--bl-space-2);
@@ -178,7 +167,7 @@
 
 .bubble {
   display: inline-grid;
-  gap: 2px;
+  gap: var(--bl-space-2);
   padding: var(--bl-space-2) var(--bl-space-3);
   border-radius: var(--bl-radius-lg);
   background: var(--bl-color-mist);
@@ -213,5 +202,70 @@
 @media (min-width: 768px) {
   .composerRow {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.workspace {
+  align-items: start;
+  gap: 14px;
+}
+.listPane,
+.threadPane,
+.person {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 12px;
+  padding: 16px;
+  background: white;
+  border-radius: 16px;
+  border: 1px solid var(--bl-color-border);
+}
+.person {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.person h2 {
+  font-size: 18px;
+  margin: 0;
+}
+.threads {
+  max-height: 55vh;
+  overflow: auto;
+}
+.threadName {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.message[data-direction='inbound'] .bubble {
+  background: #e0f2ff;
+  color: #14344c;
+  border-radius: 14px 14px 14px 4px;
+}
+.message[data-direction='outbound'] .bubble {
+  background: #eae6ff;
+  color: #352773;
+  border-radius: 14px 14px 4px 14px;
+}
+.bubble svg {
+  margin-right: 8px;
+  vertical-align: middle;
+}
+@media (min-width: 1100px) {
+  .screen .workspace {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr) minmax(180px, 0.9fr);
+  }
+}
+@media (max-width: 1099px) {
+  .screen .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .threads {
+    max-height: 230px;
+  }
+  .workspace[data-thread='open'] .threads {
+    max-height: 116px;
   }
 }

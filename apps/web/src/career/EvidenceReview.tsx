@@ -1,3 +1,4 @@
+import { Button } from '@bloomlab/design-system';
 import { useState } from 'react';
 import type { ProjectEvidence } from '@bloomlab/shared';
 import { formats, gaps, outline, questions, type Format } from './evidenceModel';
@@ -69,7 +70,7 @@ export function EvidenceReview({ record: r, saved }: { record: ProjectEvidence; 
     <>
       <div className={s.choices} role="group" aria-label="Draft format">
         {formats.map((f) => (
-          <button
+          <Button
             key={f}
             aria-pressed={format === f}
             onClick={() => {
@@ -80,7 +81,7 @@ export function EvidenceReview({ record: r, saved }: { record: ProjectEvidence; 
             }}
           >
             {f}
-          </button>
+          </Button>
         ))}
       </div>
       <div className={s.columns}>

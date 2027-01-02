@@ -71,7 +71,7 @@ export function ContentDiagnostics() {
             <Meta
               items={content.freshness.map((row) => ({
                 kind: 'text',
-                label: `${row.feature} — ${row.reason}`,
+                label: `${row.feature}: ${row.reason}`,
               }))}
             />
           )}

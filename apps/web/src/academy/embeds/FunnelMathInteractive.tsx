@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 
-import { Button, Meta } from '@bloomlab/design-system';
+import { Button, Meta, Input } from '@bloomlab/design-system';
 
 import {
   FUNNEL_LEVERS,
@@ -52,7 +52,8 @@ export function FunnelMathInteractive(attributes: Record<string, unknown>) {
           <div className={styles.numberRow}>
             <label className={styles.numberField}>
               <span>Leads</span>
-              <input
+              <Input
+                standalone
                 type="number"
                 inputMode="numeric"
                 min={0}
@@ -64,7 +65,8 @@ export function FunnelMathInteractive(attributes: Record<string, unknown>) {
             </label>
             <label className={styles.numberField}>
               <span>Average ticket</span>
-              <input
+              <Input
+                standalone
                 type="number"
                 inputMode="numeric"
                 min={0}

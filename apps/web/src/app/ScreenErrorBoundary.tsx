@@ -1,6 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 
-import { Button, IconRefresh, Surface } from '@bloomlab/design-system';
+import { Button, IconRefresh, Surface, PageHeader } from '@bloomlab/design-system';
 
 import styles from './ScreenErrorBoundary.module.css';
 
@@ -40,7 +40,7 @@ export class ScreenErrorBoundary extends Component<Props, State> {
     if (this.state.failed) {
       return (
         <Surface padding="md" className={styles.failed} role="alert">
-          <h1 className={styles.title}>This screen hit a problem.</h1>
+          <PageHeader>This screen hit a problem.</PageHeader>
           <p className={styles.text}>
             Your progress is safe on this device. Try the screen again, or use the rail to go
             somewhere else.

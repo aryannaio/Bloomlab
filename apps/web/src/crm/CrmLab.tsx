@@ -1,3 +1,7 @@
+import { displayTime as savedAt } from '../app/displayTime';
+import { ResetAction } from '../simulator/ResetAction';
+import { IconClock } from '@bloomlab/design-system';
+import type { ReactNode } from 'react';
 import { useMemo, useState, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'react-router';
 import { NATIVE_LABELS } from '../content/featureNames';
@@ -7,11 +11,18 @@ import {
   ContactRow,
   Field,
   Input,
-  Inspector,
   Select,
   Sheet,
   Stack,
   Surface,
+  PageHeader,
+  Tabs,
+  IconClients,
+  IconFunnel,
+  IconSandbox,
+  IconBriefcase,
+  IconRecords,
+  IconFlag,
 } from '@bloomlab/design-system';
 
 import { ContactDetail } from './ContactDetail';
@@ -50,18 +61,6 @@ function subscribeNarrow(onChange: () => void) {
 const isNarrow = () => typeof window.matchMedia === 'function' && window.matchMedia(NARROW).matches;
 
 /** The device wall time a run was last saved at — sync metadata, labelled as such, never simulator time. */
-const savedAt = (iso: string): string => {
-  try {
-    return new Intl.DateTimeFormat('en-GB', {
-      day: 'numeric',
-      month: 'short',
-      hour: 'numeric',
-      minute: '2-digit',
-    }).format(new Date(iso));
-  } catch {
-    return iso;
-  }
-};
 
 type Area = 'contacts' | 'pipeline' | 'setup' | 'companies' | 'objects' | 'lists';
 const AREAS: { id: Area; label: string }[] = [
@@ -73,6 +72,14 @@ const AREAS: { id: Area; label: string }[] = [
   { id: 'lists', label: NATIVE_LABELS.lists },
 ];
 
+const areaIcons: Record<string, ReactNode> = {
+  contacts: <IconClients size={16} />,
+  pipeline: <IconFunnel size={16} />,
+  setup: <IconSandbox size={16} />,
+  companies: <IconBriefcase size={16} />,
+  objects: <IconRecords size={16} />,
+  lists: <IconFlag size={16} />,
+};
 export default function CrmLab() {
   const {
     run,
@@ -88,7 +95,6 @@ export default function CrmLab() {
   } = useCrmRun();
   const [params, setParams] = useSearchParams();
   const narrow = useSyncExternalStore(subscribeNarrow, isNarrow, () => false);
-  const [confirmingReset, setConfirmingReset] = useState(false);
 
   const area: Area = AREAS.some((entry) => entry.id === params.get('area'))
     ? (params.get('area') as Area)
@@ -101,10 +107,9 @@ export default function CrmLab() {
   if (loading || !run || !scenario) {
     return (
       <Stack as="section" gap={3} className={styles.screen} aria-labelledby="crm-title">
-        <h1 id="crm-title" className={styles.title}>
+        <PageHeader id="crm-title" intro={<>{problem ?? 'Opening the training account…'}</>}>
           CRM
-        </h1>
-        <p className={styles.lead}>{problem ?? 'Opening the training account…'}</p>
+        </PageHeader>
       </Stack>
     );
   }
@@ -116,66 +121,54 @@ export default function CrmLab() {
   return (
     <Stack as="section" gap={4} className={styles.screen} aria-labelledby="crm-title">
       <div className={styles.header}>
-        <h1 id="crm-title" className={styles.title}>
+        <PageHeader
+          actions={
+            <ResetAction
+              lab="crm"
+              onReset={() => {
+                void reset();
+              }}
+            />
+          }
+          facts={
+            <dl className={styles.facts}>
+              <div>
+                <dt>
+                  <IconClock size={16} />
+                  Account time
+                </dt>
+                <dd className={styles.factValue} style={{ display: 'inline' }}>
+                  {simulatorTime(run.state.clock.now, run.state.clock.timezone)}
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  <IconClients size={16} />
+                  Contacts
+                </dt>
+                <dd className={styles.factValue} style={{ display: 'inline' }}>
+                  {Object.keys(account.contacts).length}
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  <IconRecords size={16} />
+                  Open deals
+                </dt>
+                <dd className={styles.factValue} style={{ display: 'inline' }}>
+                  {
+                    Object.values(account.opportunities).filter((row) => row.status === 'open')
+                      .length
+                  }
+                </dd>
+              </div>
+            </dl>
+          }
+          id="crm-title"
+          intro={<>Contact and pipeline changes carry over to the other labs.</>}
+        >
           CRM
-        </h1>
-        <p className={styles.lead}>
-          {account.account.name}. Everything you change here happens in the same simulated account
-          the rest of Bloomdeck runs on.
-        </p>
-      </div>
-
-      <div className={styles.accountBar}>
-        <dl className={styles.facts}>
-          <div>
-            <dt className={styles.factLabel} style={{ display: 'inline' }}>
-              Account time
-            </dt>
-            <dd className={styles.factValue} style={{ display: 'inline' }}>
-              {simulatorTime(run.state.clock.now, run.state.clock.timezone)}
-            </dd>
-          </div>
-          <div>
-            <dt className={styles.factLabel} style={{ display: 'inline' }}>
-              Contacts
-            </dt>
-            <dd className={styles.factValue} style={{ display: 'inline' }}>
-              {Object.keys(account.contacts).length}
-            </dd>
-          </div>
-          <div>
-            <dt className={styles.factLabel} style={{ display: 'inline' }}>
-              Open deals
-            </dt>
-            <dd className={styles.factValue} style={{ display: 'inline' }}>
-              {Object.values(account.opportunities).filter((row) => row.status === 'open').length}
-            </dd>
-          </div>
-        </dl>
-        <div className={styles.barActions}>
-          {confirmingReset ? (
-            <>
-              <span className={styles.muted}>Reset the account to how it started?</span>
-              <Button
-                size="sm"
-                variant="danger"
-                onClick={() => {
-                  setConfirmingReset(false);
-                  void reset();
-                }}
-              >
-                Reset account
-              </Button>
-              <Button size="sm" variant="ghost" onClick={() => setConfirmingReset(false)}>
-                Keep my work
-              </Button>
-            </>
-          ) : (
-            <Button size="sm" variant="secondary" onClick={() => setConfirmingReset(true)}>
-              Reset account
-            </Button>
-          )}
-        </div>
+        </PageHeader>
       </div>
 
       {runs.length > 1 && (
@@ -202,20 +195,20 @@ export default function CrmLab() {
       )}
 
       <nav aria-label="CRM areas">
-        <ul className={styles.modes}>
+        <Tabs>
           {AREAS.map((entry) => (
-            <li key={entry.id}>
-              <button
-                type="button"
-                className={styles.mode}
-                aria-current={area === entry.id ? 'page' : undefined}
-                onClick={() => setArea(entry.id)}
-              >
-                {entry.label}
-              </button>
-            </li>
+            <button
+              key={entry.id}
+              type="button"
+
+              aria-current={area === entry.id ? 'page' : undefined}
+              onClick={() => setArea(entry.id)}
+            >
+              {areaIcons[entry.id]}
+              {entry.label}
+            </button>
           ))}
-        </ul>
+        </Tabs>
       </nav>
 
       {refusal && (
@@ -237,13 +230,7 @@ export default function CrmLab() {
       )}
 
       {area === 'contacts' && (
-        <ContactsArea
-          run={run}
-          selectedId={selectedId}
-          onSelect={setSelected}
-          narrow={narrow}
-          apply={apply}
-        />
+        <ContactsArea run={run} selectedId={selectedId} onSelect={setSelected} apply={apply} />
       )}
       {area === 'pipeline' &&
         (pipeline ? (
@@ -270,13 +257,11 @@ function ContactsArea({
   run,
   selectedId,
   onSelect,
-  narrow,
   apply,
 }: {
   run: ReturnType<typeof useCrmRun>['run'] & object;
   selectedId: string | null;
   onSelect: (id: string | null) => void;
-  narrow: boolean;
   apply: ReturnType<typeof useCrmRun>['apply'];
 }) {
   const [query, setQuery] = useState('');
@@ -314,13 +299,11 @@ function ContactsArea({
             </Field>
           </div>
           <div className={styles.toolbarAction}>
-            <Button size="sm" onClick={() => setCreating((open) => !open)}>
-              {creating ? 'Cancel' : 'New contact'}
+            <Button variant="primary" onClick={() => setCreating(true)}>
+              New contact
             </Button>
           </div>
         </div>
-
-        {creating && <NewContactForm run={run} apply={apply} onDone={() => setCreating(false)} />}
 
         <p className={styles.count}>
           {contacts.length} of {Object.keys(account.contacts).length} contacts
@@ -355,23 +338,34 @@ function ContactsArea({
         {contacts.length === 0 && <p className={styles.empty}>No contact matches that.</p>}
       </div>
 
-      {!narrow && selected && (
-        <div className={styles.detailPane}>
-          <Inspector title={fullName(selected)} density="high" onClose={() => onSelect(null)}>
-            {detail}
-          </Inspector>
-        </div>
-      )}
-      {narrow && (
-        <Sheet
-          open={Boolean(selected)}
-          onClose={() => onSelect(null)}
-          title={selected ? fullName(selected) : 'Contact'}
-          side="bottom"
-        >
-          {detail}
-        </Sheet>
-      )}
+      <Sheet
+        open={!!selected}
+        className={styles.drawer}
+        onClose={() => onSelect(null)}
+        title={selected ? fullName(selected) : 'Contact'}
+        side="end"
+      >
+        {detail}
+      </Sheet>
+      <Sheet
+        open={creating}
+        className={styles.drawer}
+        onClose={() => setCreating(false)}
+        title="New contact"
+        side="end"
+        footer={
+          <div className={styles.actions}>
+            <Button variant="ghost" onClick={() => setCreating(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" form="create-contact" variant="primary">
+              Create contact
+            </Button>
+          </div>
+        }
+      >
+        {creating && <NewContactForm run={run} apply={apply} onDone={() => setCreating(false)} />}
+      </Sheet>
     </div>
   );
 }
@@ -393,7 +387,8 @@ function NewContactForm({
 
   return (
     <form
-      className={styles.formGrid}
+      id="create-contact"
+      className={styles.newContact}
       onSubmit={(event) => {
         event.preventDefault();
         if (!first.trim()) return;
@@ -432,11 +427,6 @@ function NewContactForm({
           ))}
         </Select>
       </Field>
-      <div className={styles.actions}>
-        <Button type="submit" variant="primary" size="sm">
-          Create contact
-        </Button>
-      </div>
     </form>
   );
 }

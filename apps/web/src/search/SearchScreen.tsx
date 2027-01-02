@@ -1,8 +1,21 @@
-import { ContentTitle, Meta } from '@bloomlab/design-system';
+import { displayTime } from '../app/displayTime';
+import { displayText, ContentTitle, Meta, PageHeader } from '@bloomlab/design-system';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Button, Field, Input, Select, StatusPill } from '@bloomlab/design-system';
+import {
+  Button,
+  Field,
+  Input,
+  IconMap,
+  IconBolt,
+  IconBook,
+  IconRecords,
+  IconClients,
+  IconSandbox,
+  IconCheck,
+  StatusPill,
+} from '@bloomlab/design-system';
 import { content, featureGuide } from '../content/bundle';
 import { db } from '../data/db';
 import { ResultView } from '../exercise/ResultView';
@@ -28,6 +41,7 @@ export default function SearchScreen() {
   const params = useMemo(() => new URLSearchParams(location.hash.slice(1)), [location.hash]);
   const setParams = (next: URLSearchParams | Record<string, string>, options = {}) =>
     navigate(`/search#${new URLSearchParams(next)}`, options);
+  const [recent, remember] = useState<string[]>([]);
   const [retry, setRetry] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -84,12 +98,15 @@ export default function SearchScreen() {
   };
   return (
     <div className={styles.screen}>
-      {detail && (
-        <p>
-          <Link to={`/search#${back}`}>Back to search</Link>
-        </p>
-      )}
-      <h1 ref={heading} tabIndex={-1} className={styles.title}>
+      <PageHeader
+        intro={
+          detail
+            ? undefined
+            : 'Search this device for skills, GHL features, lessons, terms, clients and saved exercises.'
+        }
+        ref={heading}
+        tabIndex={-1}
+      >
         <ContentTitle
           title={
             feature?.official_name ??
@@ -101,34 +118,45 @@ export default function SearchScreen() {
                 : 'Search Bloomdeck')
           }
         />
-      </h1>
+      </PageHeader>
+      {detail && (
+        <p>
+          <Link to={`/search#${back}`}>Back to search</Link>
+        </p>
+      )}
       {!detail && (
         <>
-          <p className={styles.intro}>
-            Find a capability, GHL feature, lesson, glossary term, client or saved exercise. Search
-            stays on this device.
-          </p>
           <div className={styles.tools} role="search" aria-label="Bloomdeck">
             <Field label="Search Bloomdeck">
               <Input
                 ref={input}
                 type="search"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') e.currentTarget.blur();
+                }}
+                onBlur={() => {
+                  const term = query.trim();
+                  if (term)
+                    remember((prev) => [term, ...prev.filter((v) => v !== term)].slice(0, 5));
+                }}
                 data-global-search
                 maxLength={200}
                 value={query}
                 onChange={(e) => change('q', e.target.value)}
               />
             </Field>
-            <Field label="Look in">
-              <Select value={kind} onChange={(e) => change('kind', e.target.value)}>
-                <option value="all">Everything</option>
-                {SEARCH_KINDS.map((k) => (
-                  <option key={k} value={k}>
-                    {SEARCH_LABELS[k]}
-                  </option>
-                ))}
-              </Select>
-            </Field>
+            <div className={styles.chips} role="group" aria-label="Look in">
+              {(['all', ...SEARCH_KINDS] as const).map((k) => (
+                <button
+                  type="button"
+                  key={k}
+                  aria-pressed={kind === k}
+                  onClick={() => change('kind', k === 'all' ? '' : k)}
+                >
+                  {k === 'all' ? 'Everything' : SEARCH_LABELS[k]}
+                </button>
+              ))}
+            </div>
             <Button
               variant="ghost"
               onClick={() => {
@@ -157,21 +185,63 @@ export default function SearchScreen() {
             </div>
           )}
           {!query.trim() && kind === 'all' && (
-            <p>
-              <Meta
-                items={[
-                  {
-                    kind: 'text',
-                    label: (
-                      <>
-                        <Link to="/search#kind=glossary">Browse the glossary</Link>
-                      </>
-                    ),
-                  },
-                  { kind: 'text', label: 'Ctrl/⌘ K opens search.' },
-                ]}
-              />
-            </p>
+            <>
+              <div className={styles.chips}>
+                Try{' '}
+                {['Lead capture', 'Workflows', 'Bookings', 'Funnel math'].map((t) => (
+                  <button key={t} onClick={() => change('q', t)}>
+                    {t}
+                  </button>
+                ))}
+              </div>
+              {recent.length > 0 && (
+                <div className={styles.chips}>
+                  Recent searches{' '}
+                  {recent.map((t) => (
+                    <button key={t} onClick={() => change('q', t)}>
+                      {t}
+                    </button>
+                  ))}
+                  <button onClick={() => remember([])}>Forget all</button>
+                </div>
+              )}
+              <div className={styles.categories}>
+                {SEARCH_KINDS.map((k, i) => {
+                  const Icon =
+                    [IconMap, IconBolt, IconBook, IconRecords, IconClients, IconSandbox, IconCheck][
+                      i
+                    ] ?? IconBook;
+                  return (
+                    <button
+                      key={k}
+                      data-palette={
+                        ['lavender', 'sky', 'yellow', 'pink', 'teal', 'peach', 'mint'][i]
+                      }
+                      onClick={() => change('kind', k)}
+                    >
+                      <Icon size={26} />
+                      {SEARCH_LABELS[k]}
+                      <b>{documents.filter((d) => d.kind === k).length}</b>
+                    </button>
+                  );
+                })}
+              </div>
+              <p>
+                <Meta
+                  items={[
+                    {
+                      kind: 'text',
+                      label: (
+                        <>
+                          <Link to="/search#kind=glossary">Browse the glossary</Link>
+                        </>
+                      ),
+                    },
+                    { kind: 'text', label: 'Ctrl/⌘ K opens search.' },
+                  ]}
+                />
+              </p>
+            </>
           )}
           {(query.trim() || kind !== 'all') && matches.length === 0 && (
             <p>
@@ -179,44 +249,46 @@ export default function SearchScreen() {
               submit work.
             </p>
           )}
-          <ol className={styles.results}>
-            {matches.map((match) => (
-              <li
-                className={styles.result}
-                key={`${match.kind}:${match.id}`}
-                data-search-kind={match.kind}
-              >
-                <Link to={open(match.destination)}>
-                  <ContentTitle title={match.title} />
-                </Link>
-                <p>
-                  <Meta
-                    items={[
-                      { kind: 'text', label: SEARCH_LABELS[match.kind] },
-                      {
-                        kind: 'text',
-                        label: (
-                          <>
-                            {' '}
-                            {match.kind === 'attempts'
-                              ? 'View this saved attempt'
-                              : match.kind === 'ghl-features'
-                                ? 'Read registry guidance'
-                                : match.kind === 'glossary'
-                                  ? 'Read definition'
-                                  : match.kind === 'exercises'
-                                    ? 'Open exercise'
-                                    : 'Open'}
-                          </>
-                        ),
-                      },
-                    ]}
-                  />
-                </p>
-                {match.description && <p>{match.description}</p>}
-              </li>
-            ))}
-          </ol>
+          {matches.length > 0 && (
+            <ol className={styles.results}>
+              {matches.map((match) => (
+                <li
+                  className={styles.result}
+                  key={`${match.kind}:${match.id}`}
+                  data-search-kind={match.kind}
+                >
+                  <Link to={open(match.destination)}>
+                    <ContentTitle title={match.title} />
+                  </Link>
+                  <p>
+                    <Meta
+                      items={[
+                        { kind: 'text', label: SEARCH_LABELS[match.kind] },
+                        {
+                          kind: 'text',
+                          label: (
+                            <>
+                              {' '}
+                              {match.kind === 'attempts'
+                                ? 'View this saved attempt'
+                                : match.kind === 'ghl-features'
+                                  ? 'Read registry guidance'
+                                  : match.kind === 'glossary'
+                                    ? 'Read definition'
+                                    : match.kind === 'exercises'
+                                      ? 'Open exercise'
+                                      : 'Open'}
+                            </>
+                          ),
+                        },
+                      ]}
+                    />
+                  </p>
+                  {match.description && <p>{displayText(match.description)}</p>}
+                </li>
+              ))}
+            </ol>
+          )}
         </>
       )}
       {feature && guide && (
@@ -226,7 +298,7 @@ export default function SearchScreen() {
           </div>
           {guide.caution && <p>{guide.caution}</p>}
           <p>{fidelity[feature.simulation_fidelity]}</p>
-          {feature.approximation_note && <p>{feature.approximation_note}</p>}
+          {feature.approximation_note && <p>{displayText(feature.approximation_note)}</p>}
           {feature.verification_note && (
             <>
               <h2>Verification context</h2>
@@ -260,7 +332,7 @@ export default function SearchScreen() {
       )}
       {term && (
         <section className={styles.detail} aria-label="Glossary definition">
-          <p>{term.definition}</p>
+          <p>{displayText(term.definition)}</p>
           {term.aliases.length > 0 && <p>Also called: {term.aliases.join(', ')}.</p>}
           <div className={styles.links}>
             {term.related_skills.map((id) => (
@@ -297,7 +369,7 @@ export default function SearchScreen() {
             <Meta
               items={[
                 { kind: 'text', label: 'Saved attempt' },
-                { kind: 'text', label: new Date(attempt.completed_at).toLocaleString() },
+                { kind: 'text', label: displayTime(attempt.completed_at) },
                 {
                   kind: 'text',
                   label: <>{attempt.result}. This is historical work, not a new result.</>,
@@ -327,7 +399,7 @@ export default function SearchScreen() {
           )}
           {exercise && (
             <p>
-              <Link to={`/exercise/${exercise.id}`}>Open exercise</Link> — this saved attempt stays
+              <Link to={`/exercise/${exercise.id}`}>Open exercise</Link>. This saved attempt stays
               unchanged.
             </p>
           )}

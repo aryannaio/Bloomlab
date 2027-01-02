@@ -1,6 +1,5 @@
 /* Light node for the dark ink canvas (spec §53, §77). */
 .node {
-  --node-accent: var(--bl-color-ink-soft);
   /* Child status pills must use light-surface roles even on an ink canvas. */
   --bl-color-text: var(--bl-color-ink);
   --bl-color-text-soft: var(--bl-color-ink-soft);
@@ -36,29 +35,18 @@
 }
 
 .accent {
-  background: var(--node-accent);
+  background: var(--bl-area-strong);
 }
-
-.trigger {
-  --node-accent: var(--bl-color-lavender);
+.tile {
+  background: var(--bl-area-soft);
+  color: var(--bl-area-ink);
+  width: 26px;
+  height: 26px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 8px;
+  flex: none;
 }
-
-.action {
-  --node-accent: var(--bl-color-sky);
-}
-
-.wait {
-  --node-accent: var(--bl-color-lemon);
-}
-
-.if_else {
-  --node-accent: var(--bl-color-peach);
-}
-
-.end {
-  --node-accent: var(--bl-color-ink-faint);
-}
-
 .body {
   display: flex;
   flex-direction: column;
@@ -70,7 +58,7 @@
 .kind {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: var(--bl-space-2);
   margin: 0;
   color: var(--bl-color-ink-soft);
@@ -91,9 +79,8 @@
   margin: 0;
   color: var(--bl-color-ink-soft);
   font-size: var(--bl-font-size-xs);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 .foot {

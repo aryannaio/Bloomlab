@@ -1,4 +1,5 @@
-import { Meta } from '@bloomlab/design-system';
+import { displayText } from '@bloomlab/design-system';
+import { Meta, Input, Select, Textarea } from '@bloomlab/design-system';
 import { useState } from 'react';
 import type { Exercise } from '@bloomlab/content-schema';
 import { saveNegotiationDraft, sendNegotiationTurn, type AttemptContext } from '../attempt';
@@ -66,7 +67,8 @@ export function NegotiationThread({
   const amount = (key: 'project' | 'phase_two_project' | 'timeline_days', label: string) => (
     <label className={styles.field}>
       <span className={styles.fieldLabel}>{label}</span>
-      <input
+      <Input
+        standalone
         type="number"
         min="0"
         max="1000000"
@@ -87,7 +89,7 @@ export function NegotiationThread({
       aria-label="Negotiation conversation"
     >
       <header className={styles.threadHead}>
-        <h3 className={styles.deskTitle}>{config.subject}</h3>
+        <h3 className={styles.deskTitle}>{displayText(config.subject)}</h3>
         <p className={styles.deskNote}>
           <Meta
             items={[
@@ -137,7 +139,8 @@ export function NegotiationThread({
                 <legend className={styles.legend}>Shape your reply</legend>
                 <label className={styles.field}>
                   <span className={styles.fieldLabel}>How you will respond</span>
-                  <select
+                  <Select
+                    standalone
                     value={draft.approach}
                     data-testid="neg-approach"
                     onChange={(e) =>
@@ -148,12 +151,13 @@ export function NegotiationThread({
                     <option value="pitch">Pitch the solution again</option>
                     <option value="ignore">Move past this objection</option>
                     <option value="defensive">Challenge the client’s judgment</option>
-                  </select>
+                  </Select>
                 </label>
                 {draft.action === 'clarify' && (
                   <label className={styles.field}>
                     <span className={styles.fieldLabel}>What you want to establish</span>
-                    <select
+                    <Select
+                      standalone
                       value={draft.diagnosis ?? ''}
                       data-testid="neg-diagnosis"
                       onChange={(e) => change({ diagnosis: e.target.value || null })}
@@ -164,7 +168,7 @@ export function NegotiationThread({
                           {d.label}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </label>
                 )}
                 {draft.action === 'reduce_scope' && (
@@ -207,7 +211,8 @@ export function NegotiationThread({
                   <>
                     <label className={styles.field}>
                       <span className={styles.fieldLabel}>Delivery stages</span>
-                      <select
+                      <Select
+                        standalone
                         value={draft.phase ?? ''}
                         data-testid="neg-phase"
                         onChange={(e) => change({ phase: e.target.value || null })}
@@ -218,7 +223,7 @@ export function NegotiationThread({
                             {p.label}
                           </option>
                         ))}
-                      </select>
+                      </Select>
                     </label>
                     {amount('project', 'Phase 1 fee (USD)')}
                     {amount('phase_two_project', 'Phase 2 fee (USD)')}
@@ -235,7 +240,8 @@ export function NegotiationThread({
                   <>
                     <label className={styles.field}>
                       <span className={styles.fieldLabel}>The concession and trade</span>
-                      <select
+                      <Select
+                        standalone
                         value={draft.concession ?? ''}
                         data-testid="neg-concession"
                         onChange={(e) => change({ concession: e.target.value || null })}
@@ -246,7 +252,7 @@ export function NegotiationThread({
                             {c.label}
                           </option>
                         ))}
-                      </select>
+                      </Select>
                     </label>
                     {concession && (
                       <p className={styles.help}>
@@ -260,7 +266,8 @@ export function NegotiationThread({
                 )}
                 <label className={styles.field}>
                   <span className={styles.fieldLabel}>Your reply</span>
-                  <textarea
+                  <Textarea
+                    standalone
                     rows={5}
                     value={draft.text}
                     className={styles.textarea}
@@ -354,7 +361,7 @@ export function NegotiationThread({
                       ? `Excluded. ${s.consequence}`
                       : state.deal.phase?.deferred.includes(s.id)
                         ? `Phase 2. Until then: ${s.consequence}`
-                        : `${state.deal.phase ? 'Phase 1. ' : ''}${s.description}`}
+                        : `${state.deal.phase ? 'Phase 1. ' : ''}${displayText(s.description)}`}
                   </p>
                 </li>
               ))}

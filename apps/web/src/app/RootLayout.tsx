@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type CSSProperties } from 'react';
-import { Outlet, useNavigate } from 'react-router';
+import { Outlet, useLocation, useNavigate } from 'react-router';
 import { BUILD_ID } from '@bloomlab/shared';
 
 import {
@@ -10,7 +10,9 @@ import {
   startSyncScheduler,
   syncApi,
 } from '../data';
+import { AreaContext } from '@bloomlab/design-system';
 import { AppRail } from './AppRail';
+import { areaForPath } from './areas';
 import { SidebarResizer } from './SidebarResizer';
 import { useSidebarPreference } from './useSidebarPreference';
 import { ConflictChooser } from './ConflictChooser';
@@ -27,6 +29,7 @@ import { SoundToggle } from '../moments/SoundToggle';
  */
 export function RootLayout() {
   const navigate = useNavigate();
+  const area = areaForPath(useLocation().pathname);
   const { collapsed, toggle, width, maximum, resize } = useSidebarPreference();
   const frame = useRef<HTMLDivElement>(null);
   const sidebarId = useId();
@@ -77,7 +80,7 @@ export function RootLayout() {
         <SoundToggle />
         <SyncStatusIndicator />
       </div>
-      <main id="main" className={styles.main} tabIndex={-1}>
+      <main data-palette={area.palette} id="main" className={styles.main} tabIndex={-1}>
         {!collapsed && (
           <SidebarResizer
             frame={frame}
@@ -88,7 +91,9 @@ export function RootLayout() {
           />
         )}
         <UpdateNotice />
-        <Outlet />
+        <AreaContext.Provider value={area}>
+          <Outlet />
+        </AreaContext.Provider>
       </main>
       <ConflictChooser />
     </div>

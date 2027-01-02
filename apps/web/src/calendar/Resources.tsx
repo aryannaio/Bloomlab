@@ -56,7 +56,7 @@ export function Resources({
       >
         Save resource
       </Button>
-      <p role="status">{status}</p>
+      {status && <p role="status">{status}</p>}
     </Stack>
   );
 }

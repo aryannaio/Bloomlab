@@ -1,3 +1,6 @@
+import { displayText } from '@bloomlab/design-system';
+import { ProgressRing } from './ProgressRing';
+import type { CSSProperties } from 'react';
 import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 
@@ -7,7 +10,16 @@ import {
   Meta,
   IconBook,
   IconClock,
-  HoloTerritory,
+  IconMap,
+  IconSandbox,
+  IconBolt,
+  IconRecords,
+  IconFlag,
+  IconSearch,
+  IconGlobe,
+  IconBriefcase,
+  IconCheck,
+  IconReport,
   MasteryBadge,
   MASTERY_LABELS,
   Sheet,
@@ -16,10 +28,10 @@ import {
   StatusPill,
   Surface,
   TERRITORY_LABELS,
-  cx,
   type StatusGlyph,
   type StatusTone,
   type Territory,
+  PageHeader,
 } from '@bloomlab/design-system';
 import {
   nextStepForSkill,
@@ -199,12 +211,11 @@ function SkillDetail({
             />
           </div>
         </div>
-        <p className={styles.detailSummary}>{skill.summary}</p>
+        <p className={styles.detailSummary}>{displayText(skill.summary)}</p>
         <p className={styles.detailSentence}>{stateSentence(evaluation)}</p>
         {availability.locked && (
           <p className={styles.detailSentence}>
-            Opens after {joinWords(availability.after.map((id) => skillTitle(id)))} — demonstrate
-            those first. Nothing here waits for a date.
+            Locked. Finish {joinWords(availability.after.map((id) => skillTitle(id)))} first.
           </p>
         )}
         {evaluation.review_due && evaluation.state !== 'NEEDS_REFRESH' && (
@@ -351,11 +362,30 @@ function SkillDetail({
   );
 }
 
-/**
- * Skill Map (spec §75, DES-011, PRD-013): nine territories around JUDGMENT, each a holographic
- * object counting real demonstrated capabilities; a territory opens to its skills; a skill opens
- * to its state, prerequisites, next step and evidence.
- */
+const icons = [
+  IconMap,
+  IconSandbox,
+  IconBolt,
+  IconRecords,
+  IconFlag,
+  IconSearch,
+  IconGlobe,
+  IconBriefcase,
+  IconCheck,
+  IconReport,
+];
+const colors = [
+  'lavender',
+  'sky',
+  'yellow',
+  'teal',
+  'slate',
+  'rose',
+  'peach',
+  'pink',
+  'mint',
+  'apricot',
+];
 export default function SkillMap() {
   const snapshot = useLearnerSnapshot();
   const focus = useFocus();
@@ -385,6 +415,9 @@ export default function SkillMap() {
 
   const select = (territory: Territory) => {
     setSearch({ territory }, { replace: true });
+    requestAnimationFrame(() =>
+      document.getElementById('territory-panel')?.scrollIntoView?.({ block: 'nearest' }),
+    );
   };
 
   const back = () => navigate(`/skills?territory=${selected}`);
@@ -401,19 +434,21 @@ export default function SkillMap() {
     }
   }, [detail]);
 
+  const activeIndex = TERRITORIES.indexOf(selected);
+  const row = (count: number) =>
+    requested || detail ? Math.floor(activeIndex / count) + 2 : 'auto';
   const selectedSkills = skillsOf(selected);
   const selectedDemonstrated = evaluationsOf(selected).filter(isDemonstrated).length;
 
   return (
     <Stack as="section" gap={6} className={styles.screen} aria-labelledby="map-title">
       <header className={styles.header}>
-        <h1 id="map-title" className={styles.title}>
+        <PageHeader
+          id="map-title"
+          intro="See what you’ve learned, what each skill unlocks and where to practise next."
+        >
           Skill Map
-        </h1>
-        <p className={styles.lead}>
-          Nine territories with judgment at the centre. Every capability, where it stands, and what
-          it opens. Prerequisites decide what is available; no date does.
-        </p>
+        </PageHeader>
       </header>
 
       {!snapshot && (
@@ -422,96 +457,120 @@ export default function SkillMap() {
         </p>
       )}
 
-      <div className={styles.map} role="group" aria-label="Territories">
-        {TERRITORIES.map((territory) => {
-          const skills = skillsOf(territory);
-          const demonstrated = evaluationsOf(territory).filter(isDemonstrated).length;
-          return (
-            <HoloTerritory
-              key={territory}
-              territory={territory}
-              scope={TERRITORY_SCOPE[territory]}
-              demonstrated={demonstrated}
-              total={skills.length}
-              aria-pressed={selected === territory}
-              data-territory={territory}
-              className={cx(styles.territory, styles[territory.toLowerCase()])}
-              onClick={() => select(territory)}
-            />
-          );
-        })}
-      </div>
-
-      <section
-        aria-labelledby="territory-title"
-        className={styles.panel}
-        data-testid="territory-panel"
-      >
-        <header className={styles.panelHeader}>
-          <div>
-            <h2 id="territory-title" className={styles.panelTitle}>
-              {TERRITORY_LABELS[selected]}
-            </h2>
-            <p className={styles.panelScope}>{TERRITORY_SCOPE[selected]}</p>
-          </div>
-          <p className={styles.panelCount}>
-            {selectedSkills.length === 0
-              ? 'No capabilities authored yet'
-              : `${selectedDemonstrated} of ${selectedSkills.length} ${selectedSkills.length === 1 ? 'capability' : 'capabilities'} demonstrated`}
-          </p>
-        </header>
-        {selectedSkills.length === 0 ? (
-          <p className={styles.muted}>
-            This territory's capabilities are authored in a later content phase.
-          </p>
-        ) : !snapshot ? null : (
-          <ul className={styles.skills}>
-            {selectedSkills.map((skill) => {
-              const evaluation = snapshot?.evaluations.get(skill.id);
-              const availability = snapshot ? availabilityOf(skill, snapshot, campaign) : null;
-              return (
-                <li key={skill.id} className={styles.skill}>
-                  <SkillCard
-                    title={skill.title}
-                    territory={skill.territory as Territory}
-                    state={evaluation?.state ?? 'UNSEEN'}
-                    summary={skill.summary}
-                    demonstrations={evaluation?.counts.independent_demonstrations ?? 0}
-                    aria-describedby={`${skill.id}-availability`}
-                    data-skill={skill.id}
-                    data-locked={availability?.locked ? 'true' : undefined}
-                    className={styles.card}
-                    onClick={() => {
-                      void playSound('selection');
-                      navigate(`/skills/${skill.id}`);
-                    }}
+      <div className={styles.grid}>
+        <div className={styles.map} role="group" aria-label="Territories">
+          {TERRITORIES.map((territory, i) => {
+            const skills = skillsOf(territory);
+            const demonstrated = evaluationsOf(territory).filter(isDemonstrated).length;
+            const Icon = icons[i] ?? IconBook;
+            return (
+              <button
+                key={territory}
+                type="button"
+                className={styles.territory}
+                data-palette={colors[i]}
+                aria-pressed={selected === territory}
+                aria-controls="territory-panel"
+                data-territory={territory}
+                onClick={() => select(territory)}
+              >
+                <span className={styles.symbols}>
+                  <Icon size={48} />
+                  <ProgressRing
+                    label={TERRITORY_LABELS[territory]}
+                    value={demonstrated}
+                    total={skills.length}
                   />
-                  <div id={`${skill.id}-availability`} className={styles.availability}>
-                    {availability && (
-                      <StatusPill
-                        label={availability.label}
-                        tone={availability.tone}
-                        glyph={availability.glyph}
-                      />
-                    )}
-                    {availability?.locked && (
-                      <span className={styles.after}>
-                        after {joinWords(availability.after.map((id) => skillTitle(id)))}
-                      </span>
-                    )}
-                    {evaluation?.state === 'NEEDS_REFRESH' && (
-                      <span className={styles.after}>
-                        was {MASTERY_LABELS[evaluation.refresh_from ?? 'INDEPENDENT']}
-                      </span>
-                    )}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
+                </span>
+                <strong>{TERRITORY_LABELS[territory]}</strong>
+                <span>{TERRITORY_SCOPE[territory]}</span>
+                <small>
+                  {demonstrated} of {skills.length} skills shown
+                </small>
+              </button>
+            );
+          })}
+        </div>
 
+        <section
+          aria-labelledby="territory-title"
+          className={styles.panel}
+          id="territory-panel"
+          data-testid="territory-panel"
+          style={
+            {
+              '--row5': row(5),
+              '--row3': row(3),
+              '--row2': row(2),
+              '--row1': row(1),
+            } as CSSProperties
+          }
+        >
+          <header className={styles.panelHeader}>
+            <div>
+              <h2 id="territory-title" className={styles.panelTitle}>
+                {TERRITORY_LABELS[selected]}
+              </h2>
+              <p className={styles.panelScope}>{TERRITORY_SCOPE[selected]}</p>
+            </div>
+            <p className={styles.panelCount}>
+              {selectedSkills.length === 0
+                ? 'No capabilities authored yet'
+                : `${selectedDemonstrated} of ${selectedSkills.length} ${selectedSkills.length === 1 ? 'skill' : 'skills'} shown`}
+            </p>
+          </header>
+          {selectedSkills.length === 0 ? (
+            <p className={styles.muted}>
+              This territory's capabilities are authored in a later content phase.
+            </p>
+          ) : !snapshot ? null : (
+            <ul className={styles.skills}>
+              {selectedSkills.map((skill) => {
+                const evaluation = snapshot?.evaluations.get(skill.id);
+                const availability = snapshot ? availabilityOf(skill, snapshot, campaign) : null;
+                return (
+                  <li key={skill.id} className={styles.skill}>
+                    <SkillCard
+                      title={skill.title}
+                      territory={skill.territory as Territory}
+                      state={evaluation?.state ?? 'UNSEEN'}
+                      summary={skill.summary}
+                      demonstrations={evaluation?.counts.independent_demonstrations ?? 0}
+                      aria-describedby={`${skill.id}-availability`}
+                      data-skill={skill.id}
+                      data-locked={availability?.locked ? 'true' : undefined}
+                      className={styles.card}
+                      onClick={() => {
+                        void playSound('selection');
+                        navigate(`/skills/${skill.id}`);
+                      }}
+                    />
+                    <div id={`${skill.id}-availability`} className={styles.availability}>
+                      {availability && (
+                        <StatusPill
+                          label={availability.label}
+                          tone={availability.tone}
+                          glyph={availability.glyph}
+                        />
+                      )}
+                      {availability?.locked && (
+                        <span className={styles.after}>
+                          Finish {joinWords(availability.after.map((id) => skillTitle(id)))} first
+                        </span>
+                      )}
+                      {evaluation?.state === 'NEEDS_REFRESH' && (
+                        <span className={styles.after}>
+                          was {MASTERY_LABELS[evaluation.refresh_from ?? 'INDEPENDENT']}
+                        </span>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+      </div>
       {detail && snapshot && (
         <SkillDetail
           skill={detail}

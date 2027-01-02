@@ -3,8 +3,8 @@ import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { cx } from '../utils/cx';
 import styles from './Button.module.css';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
-export type ButtonSize = 'md' | 'sm';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'quiet' | 'link' | 'danger';
+export type ButtonSize = 'md' | 'sm' | 'lg';
 
 export interface ButtonProps extends ComponentPropsWithRef<'button'> {
   variant?: ButtonVariant;
@@ -15,6 +15,14 @@ export interface ButtonProps extends ComponentPropsWithRef<'button'> {
   icon?: ReactNode;
   /** Decorative icon after the label. */
   iconEnd?: ReactNode;
+}
+
+export function buttonClass(variant: ButtonVariant = 'secondary', size: ButtonSize = 'md') {
+  return cx(
+    styles.button,
+    styles[variant === 'ghost' ? 'quiet' : variant],
+    size !== 'md' && styles[size],
+  );
 }
 
 export function Button({
@@ -32,7 +40,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={cx(styles.button, styles[variant], size === 'sm' && styles.sm, className)}
+      className={cx(buttonClass(variant, size), className)}
       aria-busy={loading || undefined}
       aria-disabled={loading || undefined}
       onClick={loading ? (event) => event.preventDefault() : onClick}
@@ -47,7 +55,7 @@ export function Button({
           </span>
         )
       )}
-      <span className={styles.label}>{children}</span>
+      {icon || iconEnd || loading ? <span className={styles.label}>{children}</span> : children}
       {iconEnd && !loading && (
         <span className={styles.icon} aria-hidden="true">
           {iconEnd}

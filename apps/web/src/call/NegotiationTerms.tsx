@@ -1,3 +1,4 @@
+import { Input, Select } from '@bloomlab/design-system';
 import type { Exercise } from '@bloomlab/content-schema';
 import type { CallNegotiationInput, CallSnapshot } from '@bloomlab/shared';
 import { emptyNegotiationAction } from '@bloomlab/exercise-engine/negotiation/engine';
@@ -30,7 +31,8 @@ export function NegotiationTerms({
   const amount = (key: 'project' | 'phase_two_project' | 'timeline_days', label: string) => (
     <label>
       {label}
-      <input
+      <Input
+        standalone
         type="number"
         min="0"
         max="1000000"
@@ -49,7 +51,8 @@ export function NegotiationTerms({
       <legend>Terms offered in this turn</legend>
       <label>
         My intended move
-        <select
+        <Select
+          standalone
           value={draft.action ?? ''}
           onChange={(e) =>
             change({ action: (e.target.value || null) as CallNegotiationInput['action'] })
@@ -62,11 +65,12 @@ export function NegotiationTerms({
           <option value="phase">Phase the project</option>
           <option value="concession">Offer a concession</option>
           <option value="walk_away">Walk away</option>
-        </select>
+        </Select>
       </label>
       <label>
         How I am responding
-        <select
+        <Select
+          standalone
           value={draft.approach}
           onChange={(e) => change({ approach: e.target.value as CallNegotiationInput['approach'] })}
         >
@@ -74,12 +78,13 @@ export function NegotiationTerms({
           <option value="pitch">Pitch the solution again</option>
           <option value="ignore">Move past the objection</option>
           <option value="defensive">Challenge the client’s judgment</option>
-        </select>
+        </Select>
       </label>
       {draft.action === 'clarify' && (
         <label>
           What I want to establish
-          <select
+          <Select
+            standalone
             value={draft.diagnosis ?? ''}
             onChange={(e) => change({ diagnosis: e.target.value || null })}
           >
@@ -89,7 +94,7 @@ export function NegotiationTerms({
                 {d.label}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       )}
       {draft.action === 'reduce_scope' && (
@@ -121,7 +126,8 @@ export function NegotiationTerms({
         <>
           <label>
             Delivery stages
-            <select
+            <Select
+              standalone
               value={draft.phase ?? ''}
               onChange={(e) => change({ phase: e.target.value || null })}
             >
@@ -131,7 +137,7 @@ export function NegotiationTerms({
                   {p.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <p>{config.phases.find((p) => p.id === draft.phase)?.consequence}</p>
           {amount('project', 'Phase 1 fee (USD)')}
@@ -143,7 +149,8 @@ export function NegotiationTerms({
         <>
           <label>
             Concession and reciprocal trade
-            <select
+            <Select
+              standalone
               value={draft.concession ?? ''}
               onChange={(e) => change({ concession: e.target.value || null })}
             >
@@ -153,7 +160,7 @@ export function NegotiationTerms({
                   {c.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <p>
             {concession?.consequence} {concession?.trade?.label}

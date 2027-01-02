@@ -82,7 +82,7 @@ describe('WorkflowNode', () => {
       />,
     );
     expect(screen.getByText('Waiting')).toBeInTheDocument();
-    expect(screen.getByText('Training approximation')).toBeInTheDocument();
+    expect(screen.getByText('Close to GHL')).toBeInTheDocument();
     expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', 'false');
   });
 });
@@ -158,7 +158,7 @@ describe('PricingScopeItem', () => {
 
   it('hides economics until submit when priceImpact is null', () => {
     render(<PricingScopeItem name="Calendar" priceImpact={null} included locked />);
-    expect(screen.getByText('—')).toBeInTheDocument();
+    expect(screen.getByText('None')).toBeInTheDocument();
     expect(screen.getByLabelText(/Calendar/)).toBeDisabled();
     expect(screen.getByText('Required')).toBeInTheDocument();
   });

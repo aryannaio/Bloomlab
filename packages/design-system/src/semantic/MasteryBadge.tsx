@@ -65,7 +65,16 @@ function Glyph({ state }: { state: MasteryState }) {
 export function MasteryBadge({ state, size = 'md', className }: MasteryBadgeProps) {
   return (
     <span
-      className={cx(styles.badge, styles[state], size === 'lg' && styles.lg, className)}
+      data-palette={
+        state === 'UNSEEN'
+          ? 'slate'
+          : state === 'NEEDS_REFRESH'
+            ? 'yellow'
+            : ['INDEPENDENT', 'PRESSURE_TESTED', 'MASTERED'].includes(state)
+              ? 'mint'
+              : 'sky'
+      }
+      className={cx(styles.badge, size === 'lg' && styles.lg, className)}
       data-state={state}
     >
       <svg

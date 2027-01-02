@@ -1,3 +1,4 @@
+import { PageHeader, Input, Button } from '@bloomlab/design-system';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { signIn } from './email';
@@ -43,7 +44,7 @@ export function Access({
     <section className="career">
       <div className="cs-banner">
         <small>Bloomdeck / Career Studio</small>
-        <h1>Six months of working together</h1>
+        <PageHeader>Six months of working together</PageHeader>
         <p>
           Build a portfolio, practise selling and work toward a paid project in 130 weekday
           sessions.
@@ -60,11 +61,19 @@ export function Access({
           <form onSubmit={submit} data-review-private>
             <label>
               Email
-              <input type="email" autoComplete="username" name="email" required maxLength={254} />
+              <Input
+                standalone
+                type="email"
+                autoComplete="username"
+                name="email"
+                required
+                maxLength={254}
+              />
             </label>
             <label>
               Password
-              <input
+              <Input
+                standalone
                 type="password"
                 autoComplete={setup ? 'new-password' : 'current-password'}
                 name="password"
@@ -78,7 +87,8 @@ export function Access({
                 <p>Use at least 15 characters. A unique passphrase works well.</p>
                 <label>
                   Confirm password
-                  <input
+                  <Input
+                    standalone
                     type="password"
                     autoComplete="new-password"
                     name="confirm"
@@ -98,13 +108,13 @@ export function Access({
             )}
             {error && <p role="alert">{error}</p>}
             <div className="cs-row">
-              <button disabled={busy} className="cs-main">
+              <Button type="submit" disabled={busy} variant="primary">
                 {busy ? 'Connecting…' : setup ? 'Activate my account' : 'Sign in'}
-              </button>
+              </Button>
               {!setup && (
-                <button type="button" disabled={busy} onClick={() => open('')}>
+                <Button type="button" disabled={busy} onClick={() => open('')}>
                   Forgot password?
-                </button>
+                </Button>
               )}
             </div>
           </form>

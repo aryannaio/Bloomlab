@@ -164,7 +164,8 @@ describe('the palette is the registry (WFL-011)', () => {
     const palette = paletteFrom([...PALETTE.map((entry) => entry.feature), invented as never]);
     const pigeon = palette.find((entry) => entry.id === invented.id);
     expect(pigeon).toMatchObject({ name: 'Send Carrier Pigeon', runnable: false, kind: 'action' });
-    expect(pigeon?.practised).toBe('Conceptual demonstration — a test record.');
+    expect(pigeon?.practised).toBe('Conceptual demonstration, a test record.');
+    expect(pigeon?.feature.approximation_note).toBe(invented.approximation_note);
     // Runnable entries come first, so a non-running record never sits among them.
     const firstNonRunnable = palette.findIndex((entry) => !entry.runnable);
     expect(palette.slice(firstNonRunnable).every((entry) => !entry.runnable)).toBe(true);

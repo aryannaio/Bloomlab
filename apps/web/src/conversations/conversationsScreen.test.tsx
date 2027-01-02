@@ -118,4 +118,28 @@ describe('Conversations shows the account’s messages and a reply reaches the w
     });
     expect(screen.getByText('Waiting for a reply').nextElementSibling).toHaveTextContent('0');
   });
+
+  it('keeps the draft and explains a skipped text so staff can send it by email', async () => {
+    renderAt('/conversations');
+    const contacts = await screen.findByRole('list', { name: 'Contacts' }, { timeout: 8000 });
+    fireEvent.click(within(contacts).getByText('Jordan Pike'));
+    const thread = await screen.findByTestId('thread');
+    const editor = within(thread);
+    fireEvent.change(editor.getByLabelText('Writing as'), { target: { value: 'staff' } });
+    const message = editor.getByLabelText('Message');
+    fireEvent.change(message, { target: { value: 'See you tomorrow' } });
+    fireEvent.click(editor.getByTestId('send-message'));
+    expect(await editor.findByText(/no phone number/i)).toBeInTheDocument();
+    expect(message).toHaveValue('See you tomorrow');
+    expect(thread.querySelector('[data-direction="outbound"]')).toBeNull();
+    fireEvent.change(editor.getByLabelText('Channel'), { target: { value: 'email' } });
+    expect(editor.queryByText(/no phone number/i)).toBeNull();
+    fireEvent.click(editor.getByTestId('send-message'));
+    await waitFor(() =>
+      expect(thread.querySelector('[data-direction="outbound"]')).toHaveTextContent(
+        'See you tomorrow',
+      ),
+    );
+    expect(message).toHaveValue('');
+  });
 });

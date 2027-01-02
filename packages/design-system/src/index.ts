@@ -23,6 +23,7 @@ export { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion';
 export { cx } from './utils/cx';
 
 // Layout
+export { PageHeader, EmptyState, Tabs, Badge } from './layout/PageParts';
 export { Cluster, Grid, Stack, VisuallyHidden } from './layout';
 
 // Icons
@@ -42,7 +43,13 @@ export {
 export { Sheet, type SheetProps } from './primitives/Sheet';
 export { Popover, type PopoverProps, type PopoverTriggerProps } from './primitives/Popover';
 export { Field, Input, Select, Textarea, type FieldProps } from './primitives/Field';
-export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from './primitives/Button';
+export {
+  Button,
+  buttonClass,
+  type ButtonProps,
+  type ButtonSize,
+  type ButtonVariant,
+} from './primitives/Button';
 export { IconButton, type IconButtonProps } from './primitives/IconButton';
 
 // Motion (MOT-001)
@@ -107,3 +114,9 @@ export { Meta, type MetaItem, type MetaProps } from './semantic/Meta';
 export { ProgressMeter } from './semantic/ProgressMeter';
 
 export { ContentTitle } from './semantic/ContentTitle';
+
+export { AreaContext, Avatar, Tag, StageBadge, stageColor, type Palette } from './layout/Visuals';
+export { StepIcon } from './semantic/WorkflowNode';
+
+export { BandArt } from './layout/BandArt';
+export { displayText } from './semantic/displayText';

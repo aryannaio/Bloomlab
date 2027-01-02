@@ -5,7 +5,16 @@ const CallRoom = lazy(() => import('../call/CallRoom'));
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 
-import { ContentTitle, Meta, Button, Stack, Surface, cx } from '@bloomlab/design-system';
+import {
+  ContentTitle,
+  displayText,
+  Meta,
+  Button,
+  Stack,
+  Surface,
+  cx,
+  PageHeader,
+} from '@bloomlab/design-system';
 import type { Exercise } from '@bloomlab/content-schema';
 import type { HintLevel } from '@bloomlab/mastery-engine';
 
@@ -74,7 +83,7 @@ function Brief({ exercise }: { exercise: Exercise }) {
       )}
       <Markdown text={exercise.instructions} className={styles.instructions} />
       {exercise.starting_state.notes && (
-        <p className={styles.startingState}>{exercise.starting_state.notes}</p>
+        <p className={styles.startingState}>{displayText(exercise.starting_state.notes)}</p>
       )}
       {features.length > 0 && (
         <div className={styles.features}>
@@ -143,9 +152,7 @@ export default function ExerciseRunner() {
   if (!exercise) {
     return (
       <Stack as="section" gap={3} className={styles.screen} aria-labelledby="missing-title">
-        <h1 id="missing-title" className={styles.title}>
-          No exercise at this address.
-        </h1>
+        <PageHeader id="missing-title">No exercise at this address.</PageHeader>
         <p className={styles.help}>
           <Link to="/skills">Open the Skill Map</Link> to find the capability you were working on.
         </p>
@@ -204,9 +211,9 @@ export default function ExerciseRunner() {
     if (!flags.voice_calls)
       return (
         <article className={styles.screen}>
-          <h1 className={styles.title}>
+          <PageHeader>
             <ContentTitle title={exercise.title} />
-          </h1>
+          </PageHeader>
           <p>Voice calls are not enabled in this environment yet.</p>
           <p>{exercise.call.objective}</p>
         </article>
@@ -258,10 +265,10 @@ export default function ExerciseRunner() {
       aria-labelledby="exercise-title"
     >
       <header className={styles.masthead}>
-        <h1 id="exercise-title" className={styles.title}>
+        <PageHeader id="exercise-title" intro={treatment.stance}>
           <ContentTitle title={exercise.title} />
-        </h1>
-        <p className={styles.stance}>{treatment.stance}</p>
+        </PageHeader>
+
         <Meta
           className={styles.meta}
           items={[

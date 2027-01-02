@@ -63,7 +63,7 @@ it('waits for a fictional pricing example before offering a paid review', () => 
   const check = screen.getByRole('button', { name: 'Check AI availability' });
   expect(check).toBeDisabled();
   const area = screen.getByLabelText('Text for the coach');
-  expect(area).not.toHaveValue('Fee — 9000');
+  expect(area).not.toHaveValue('Fee: 9000');
   fireEvent.change(area, { target: { value: 'Example fee of 600 for 12 hours.' } });
   expect(check).toBeEnabled();
   expect(transport).not.toHaveBeenCalled();
@@ -73,7 +73,7 @@ it('requires explicit approval of the edited copy, never sends a whole worksheet
   show();
   prepare();
   const area = screen.getByLabelText('Text for the coach');
-  expect(area).toHaveValue('Audience — Owner\nOutcome — an offer at [removed] for [removed]');
+  expect(area).toHaveValue('Audience: Owner\nOutcome: an offer at [removed] for [removed]');
   expect(transport).not.toHaveBeenCalled();
   const send = await ready();
   expect(send).toBeDisabled();

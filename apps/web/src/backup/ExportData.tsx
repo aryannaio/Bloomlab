@@ -41,7 +41,7 @@ export function ExportData() {
         <Button loading={busy} onClick={() => void run()}>
           Export Bloomdeck Data
         </Button>
-        <p role={error ? 'alert' : 'status'}>{status}</p>
+        {status && <p role={error ? 'alert' : 'status'}>{status}</p>}
       </section>
       <RestoreData />
       <PrivateMediaRecovery />
