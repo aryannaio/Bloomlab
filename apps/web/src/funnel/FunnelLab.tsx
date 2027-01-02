@@ -330,7 +330,7 @@ export default function FunnelLab() {
                   <IconBriefcase size={16} />
                   Account
                 </dt>
-                <dd>{account.account.name.replaceAll(' — ', ' · ')}</dd>
+                <dd>{account.account.name.replaceAll(' — ', ', ')}</dd>
               </div>
               <div>
                 <dt>
@@ -355,7 +355,7 @@ export default function FunnelLab() {
               </div>
             </dl>
           }
-          intro={<>Build and test a visitor path for {scenario.title?.replaceAll(' — ', ' · ')}.</>}
+          intro={<>Build and test a visitor path for {scenario.title?.replaceAll(' — ', ', ')}.</>}
         >
           Funnel Lab
         </PageHeader>
@@ -495,7 +495,7 @@ export default function FunnelLab() {
                   <b />
                   <i />
                   <i />
-                  {i === 1 ? <span>1 · 2 · 3 · 4 · 5</span> : i === 2 ? <strong>$</strong> : <i />}
+                  {i === 1 ? <span>1, 2, 3, 4, 5</span> : i === 2 ? <strong>$</strong> : <i />}
                   <em />
                 </span>
                 <strong>{t.name}</strong>

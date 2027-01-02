@@ -823,3 +823,10 @@
 .screen .funnelBar [role='group'] button {
   min-height: 40px;
 }
+
+@media (max-width: 767px), (any-pointer: coarse) {
+  .screen .funnelBar :is(button, select),
+  .screen .funnelBar [role='group'] button {
+    min-height: 44px;
+  }
+}

@@ -431,7 +431,7 @@ export default function ClientsScreen() {
                     .filter((row) => row.client === client.id)
                     .map((row) => (
                       <li key={row.id}>
-                        <Link to={`/projects/${row.id}`}>{row.title.replaceAll(' — ', ' · ')}</Link>
+                        <Link to={`/projects/${row.id}`}>{row.title.replaceAll(' — ', ', ')}</Link>
                         <p>
                           <Meta
                             items={[
@@ -524,9 +524,9 @@ export default function ClientsScreen() {
               .filter((p) => p.tier === 'field_ready')
               .map((p) => (
                 <li key={p.id}>
-                  <Link to={'/projects/' + p.id}>{p.title.replaceAll(' — ', ' · ')}</Link>
+                  <Link to={'/projects/' + p.id}>{p.title.replaceAll(' — ', ', ')}</Link>
                   <p>
-                    {p.stages.length} stages {p.boss_client && ' · Boss Client engagement'}
+                    {p.stages.length} stages {p.boss_client && ', Boss Client engagement'}
                   </p>
                 </li>
               ))}

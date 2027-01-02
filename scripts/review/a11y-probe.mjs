@@ -123,7 +123,7 @@ try {
     assert(
       await waitFor(
         page,
-        `document.querySelector('main [role=alert]')?.textContent.includes('Controlled connection failure')`,
+        `document.querySelector('main [role=alert]')?.textContent.includes('Could not connect to sync. Check your connection and try again.') && !document.body.innerText.includes('Controlled connection failure')`,
       ),
     );
     await scan('sync-link-error', width);

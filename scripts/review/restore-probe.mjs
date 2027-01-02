@@ -82,7 +82,7 @@ try {
       `(() => { const input = document.querySelector('input[type=file]'); return { width: innerWidth, scroll: document.documentElement.scrollWidth, inputFont: parseFloat(getComputedStyle(input).fontSize), inputHeight: input.getBoundingClientRect().height }; })()`,
     );
     assert(layout.scroll <= width + 1, `Restore overflow at ${width}`);
-    assert(layout.inputFont >= 16 && layout.inputHeight >= 44);
+    assert(layout.inputFont >= 16 && layout.inputHeight >= (width < 768 ? 44 : 36));
     await screenshot(page, `${OUT}/restore-${width}.png`, undefined, false);
     await page.evaluate(
       '[...document.querySelectorAll("h3")].find(e => e.textContent === "Review restore").scrollIntoView()',

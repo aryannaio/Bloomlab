@@ -149,3 +149,10 @@
 .detail > p {
   margin: 0;
 }
+
+@media (max-width: 767px), (any-pointer: coarse) {
+  .chips button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

@@ -104,7 +104,7 @@
 }
 
 .toolbar .search {
-  flex: 1 1 0;
+  flex: 1 1 15rem;
 }
 
 .tableHead + .rows {
@@ -800,5 +800,12 @@
     align-items: flex-start;
     justify-content: start;
     min-height: 72px;
+  }
+}
+
+@media (max-width: 767px), (any-pointer: coarse) {
+  .sortable button {
+    min-height: 44px;
+    min-width: 44px;
   }
 }

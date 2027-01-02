@@ -258,3 +258,10 @@
 .directory [data-palette] {
   flex: none;
 }
+
+@media (max-width: 767px), (any-pointer: coarse) {
+  .filters button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

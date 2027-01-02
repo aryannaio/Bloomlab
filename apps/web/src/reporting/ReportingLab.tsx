@@ -100,7 +100,11 @@ export default function ReportingLab() {
             />
           }
           id="reporting-title"
-          intro={<>Follow visits through to sales and check the numbers.</>}
+          intro={
+            <>
+              Follow visits through to sales for {state.account.account.name.replace(/ — .*/, '')}.
+            </>
+          }
         >
           Reporting
         </PageHeader>
@@ -152,7 +156,10 @@ export default function ReportingLab() {
         <Surface padding="lg" className={styles.emptyState} data-testid="reporting-empty">
           <EmptyState>
             <p className={styles.windowTitle}>Nothing to report on.</p>
-            <p className={styles.muted}>Visits, leads, bookings and sales will appear here.</p>
+            <p className={styles.muted}>
+              Until there are visits, there’s nothing to divide sales by. Run the simulation to see
+              conversion rates.
+            </p>
           </EmptyState>
         </Surface>
       ) : (

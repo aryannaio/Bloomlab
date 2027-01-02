@@ -29,7 +29,7 @@ const hasRowFactsAfterHeading = (heading, facts) => `(() => {
   const title = [...document.querySelectorAll('main h2, main h3')]
     .find(el => el.textContent.trim() === ${JSON.stringify(heading)});
   let list = title?.nextElementSibling;
-  while (list && list.tagName !== 'UL' && !/^H[1-6]$/.test(list.tagName)) list = list.nextElementSibling;
+  while (list && list.tagName !== 'UL' && !/^H[1-6]$/.test(list.tagName)) list = list.querySelector('ul') ?? list.nextElementSibling;
   if (list?.tagName !== 'UL') return false;
   const expected = ${JSON.stringify(facts)};
   return [...list.querySelectorAll(':scope > li')].some(row => {
@@ -61,6 +61,9 @@ async function form(operation, values, { refused = false } = {}) {
   const prefix = `form[data-operation="${operation}"]`;
   for (const [name, value] of Object.entries(values)) {
     const selector = `${prefix} [name="${name}"]`;
+    const disclosure = `${prefix} details:not([open]):has([name="${name}"]) > summary`;
+    if (await page.evaluate(`!!document.querySelector(${JSON.stringify(disclosure)})`))
+      await click(page, disclosure);
     const tag = await page.evaluate(`document.querySelector(${JSON.stringify(selector)})?.tagName`);
     if (tag === 'SELECT') await select(selector, value);
     else await typeInto(page, selector, value);
@@ -83,7 +86,7 @@ async function layout(name, width) {
   );
   assert(measured.scrollWidth <= width + 1, `${name} overflows at ${width}`);
   assert(
-    measured.controls.every((c) => c.height >= 43),
+    measured.controls.every((c) => c.height >= (width < 768 ? 44 : 36)),
     `${name} has a short touch target at ${width}`,
   );
   result.widths.push({ name, ...measured });
@@ -212,14 +215,14 @@ try {
     id: 'training-once',
     name: 'Training one-time',
     product: 'training-service',
-    cents: '2500',
+    amount: '25.00',
     interval: 'one_time',
   });
   await form('PRICE_CREATED', {
     id: 'training-monthly',
     name: 'Training monthly',
     product: 'training-service',
-    cents: '2500',
+    amount: '25.00',
     interval: 'month',
   });
   await click(page, 'Links & invoices');

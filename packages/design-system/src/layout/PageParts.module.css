@@ -206,7 +206,7 @@ h1.title {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  font: 700 11px/1 var(--bl-font-ui);
+  font: 700 12px/1 var(--bl-font-ui);
   vertical-align: middle;
   margin-inline-end: 6px;
 }

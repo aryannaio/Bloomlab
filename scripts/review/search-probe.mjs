@@ -48,7 +48,7 @@ try {
     await waitFor(page, 'document.querySelectorAll("[data-search-kind=attempts]").length === 1'),
   );
   const attemptLink = (await resultsFor('attempts'))[0];
-  assert.equal(attemptLink.text, exercise.title);
+  assert.equal(attemptLink.text, exercise.title.replaceAll(' — ', ', '));
   assert(attemptLink.href.startsWith('/search#attempt='));
   for (const width of [1440, 1024, 768, 390, 320]) {
     await setViewport(page, width, 600);
@@ -76,7 +76,7 @@ try {
     );
     assert(
       await page.evaluate(
-        `document.querySelector('main').textContent.includes(${JSON.stringify(term.definition)})`,
+        `document.querySelector('main').textContent.includes(${JSON.stringify(term.definition.replaceAll(' — ', ', '))})`,
       ),
     );
     cases.push(await layout('glossary', width));
@@ -174,8 +174,12 @@ try {
   );
   await typeInto(page, '[data-global-search]', 'workflow');
   assert(await waitFor(page, 'document.querySelectorAll("[data-search-kind=skills]").length > 0'));
-  await page.evaluate(
-    `(() => { const el=document.querySelector('select'); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(el,'glossary'); el.dispatchEvent(new Event('change',{bubbles:true})); })()`,
+  await click(page, 'Glossary');
+  assert(
+    await waitFor(
+      page,
+      `[...document.querySelectorAll('main button[aria-pressed=true]')].some(b=>b.textContent.trim()==='Glossary')`,
+    ),
   );
   await typeInto(page, '[data-global-search]', term.term);
   const point = await page.evaluate(

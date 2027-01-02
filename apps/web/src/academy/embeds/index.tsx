@@ -104,12 +104,12 @@ export function Feature({ id }: { id: string }) {
         ]}
       />
       {feature.approximation_note && (
-        <p className={styles.featureText}>{feature.approximation_note.replaceAll(' — ', ' · ')}</p>
+        <p className={styles.featureText}>{feature.approximation_note.replaceAll(' — ', ', ')}</p>
       )}
       {feature.known_limitations.length > 0 && (
         <ul className={styles.featureList}>
           {feature.known_limitations.slice(0, 2).map((limitation) => (
-            <li key={limitation}>{limitation.replaceAll(' — ', ' · ')}</li>
+            <li key={limitation}>{limitation.replaceAll(' — ', ', ')}</li>
           ))}
         </ul>
       )}

@@ -39,7 +39,7 @@ function cleanLine(children: ReactNode): ReactNode {
   return typeof children === 'string'
     ? children
         .replace(/ — ([^—]+?) — /g, ' ($1) ')
-        .replace(/^ — /, ' · ')
+        .replace(/^ — /, ' ')
         .replaceAll(' — ', ', ')
     : children;
 }

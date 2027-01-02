@@ -156,6 +156,13 @@ for (const width of [1440, 390]) {
         report.flows.push({ width, flow: 'keyboard-execute-workflow' });
       }
       if (path === '/funnel') {
+        if (
+          !(await page.evaluate("!!document.querySelector('[data-testid=funnel-mode-preview]')"))
+        ) {
+          await focus('[data-testid="funnel-new"]');
+          await key('Enter');
+          await wait("!!document.querySelector('[data-testid=funnel-mode-preview]')");
+        }
         await focus('[data-testid="funnel-mode-preview"]');
         await key('Enter');
         await wait(

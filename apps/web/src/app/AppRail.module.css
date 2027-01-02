@@ -30,7 +30,7 @@
   border-radius: var(--bl-radius-sm);
   background: var(--bl-color-ink);
   color: var(--bl-color-text-inverse);
-  font-size: var(--bl-font-size-sm);
+  font-size: 14px;
   line-height: var(--bl-font-leading-normal);
 }
 
@@ -206,7 +206,7 @@
   }
 
   .moreEntry .label {
-    font-size: var(--bl-font-size-sm);
+    font-size: 14px;
     font-weight: var(--bl-font-weight-medium);
   }
 }
@@ -339,7 +339,7 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    font-size: var(--bl-font-size-sm);
+    font-size: 14px;
     font-weight: var(--bl-font-weight-medium);
     letter-spacing: 0;
   }

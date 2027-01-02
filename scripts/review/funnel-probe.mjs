@@ -153,7 +153,9 @@ try {
   /* ---- 1. the route opens on the shared account (FUN-001) -------------------------------- */
   await setViewport(page, 1440, 950, { mobile: false });
   await openPage(page, LAB);
-  const ready = await waitFor(page, READY);
+  const ready = await waitFor(page, `Boolean(${q('[data-testid="funnel-new"]')})`);
+  await click(page, '[data-testid="funnel-new"]');
+  await waitFor(page, READY);
   await sleep(300);
   const body = await text(page, 'body');
   section('route-opens', {
@@ -174,7 +176,6 @@ try {
   await screenshot(page, resolve(OUT, 'funnel-1440.png'), null, false);
 
   /* ---- 2. BUILD is a real editor (FUN-001) ----------------------------------------------- */
-  await click(page, '[data-testid="funnel-new"]');
   await waitFor(page, `Boolean(${q('[data-testid="funnel-step-name"]')})`, { timeout: 4000 });
   const stepOne = await addStep(page, 'Consultation offer', 'capture');
   const stepTwo = await addStep(page, 'Pick a time', 'booking');

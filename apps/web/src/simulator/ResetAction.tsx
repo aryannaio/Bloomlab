@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Button, Popover, Stack } from '@bloomlab/design-system';
+import { Button, IconMore, Popover, Stack } from '@bloomlab/design-system';
 
 interface Props {
   lab: string;
@@ -35,7 +35,7 @@ export function ResetAction({ lab, busy, onReset }: Props) {
           aria-label="Reset account"
           title="Start over"
         >
-          •••
+          <IconMore size={18} />
         </Button>
       )}
     >

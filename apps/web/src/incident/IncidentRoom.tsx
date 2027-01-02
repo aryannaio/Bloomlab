@@ -225,7 +225,7 @@ function CaseFile({ row }: { row: IncidentCase }) {
           <Meta
             items={[
               { kind: 'text', label: clientName(row.client_id) },
-              { kind: 'text', label: row.title.replaceAll(' — ', ' · ') },
+              { kind: 'text', label: row.title.replaceAll(' — ', ', ') },
             ]}
           />
         </p>

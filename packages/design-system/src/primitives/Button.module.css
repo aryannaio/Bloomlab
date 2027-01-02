@@ -56,11 +56,7 @@
 .lg {
   min-height: 44px;
 }
-@media (pointer: coarse), (max-width: 639px) {
-  .button {
-    min-height: 44px;
-  }
-}
+
 .primary {
   --button-bg: #31235a;
   --button-fg: white;
@@ -147,5 +143,12 @@
     animation: none;
     border-right-color: currentColor;
     opacity: 0.5;
+  }
+}
+
+@media (max-width: 767px), (any-pointer: coarse) {
+  .button {
+    min-height: 44px;
+    min-width: 44px;
   }
 }

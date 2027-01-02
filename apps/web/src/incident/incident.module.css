@@ -370,3 +370,10 @@
     overflow: auto;
   }
 }
+
+@media (max-width: 767px), (any-pointer: coarse) {
+  .check label {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

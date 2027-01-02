@@ -450,7 +450,7 @@ try {
     newTimeIsTaken: !timesAfterMove.includes('2026-09-11T10:00:00-05:00'),
     movePickerOffersItsOwnTime: timesWhileSelected.includes('2026-09-11T10:00:00-05:00'),
     listShowsTheNewTime: await page.evaluate(
-      `document.querySelector('[data-testid="appointments"]').textContent.includes('11 Sep')`,
+      `document.querySelector('[data-testid="appointments"]').textContent.includes('Sep 11, 10:00 AM')`,
     ),
   });
 

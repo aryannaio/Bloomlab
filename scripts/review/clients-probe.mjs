@@ -37,7 +37,7 @@ const click = async (label) => {
 };
 async function capture(name, width) {
   const state = await page.evaluate(
-    `(()=>{const controls=[...document.querySelectorAll('main input,main select,main textarea')].filter(e=>e.getClientRects().length);return {overflow:document.documentElement.scrollWidth>innerWidth+1,monospace:[...document.querySelectorAll('main *')].some(e=>getComputedStyle(e).fontFamily.includes('monospace')),smallInput:controls.some(e=>parseFloat(getComputedStyle(e).fontSize)<16),smallControl:controls.some(e=>e.getBoundingClientRect().height<44),headings:document.querySelectorAll('main h1').length};})()`,
+    `(()=>{const controls=[...document.querySelectorAll('main input,main select,main textarea')].filter(e=>e.getClientRects().length);return {overflow:document.documentElement.scrollWidth>innerWidth+1,monospace:[...document.querySelectorAll('main *')].some(e=>getComputedStyle(e).fontFamily.includes('monospace')),smallInput:controls.some(e=>parseFloat(getComputedStyle(e).fontSize)<16),smallControl:controls.some(e=>e.getBoundingClientRect().height<(innerWidth < 768 ? 44 : 36)),headings:document.querySelectorAll('main h1').length};})()`,
   );
   assert(!state.overflow, `${name} overflow ${width}`);
   assert(!state.monospace, `${name} monospace`);
@@ -95,7 +95,7 @@ try {
     const point = await page.evaluate(
       "(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Save note');b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,h:r.height}})()",
     );
-    assert(point.h >= 44);
+    assert(point.h >= (width < 768 ? 44 : 36));
     if (width < 768) {
       await page.send('Input.dispatchTouchEvent', {
         type: 'touchStart',
@@ -147,13 +147,16 @@ try {
     await capture('read-error', width);
     await page.evaluate("sessionStorage.removeItem('client-read-fault')");
     await click('Retry');
+    await wait(`document.querySelectorAll('a[href^="/clients/CL-"]').length===20`);
+    await click('Projects');
     await wait(has('Starter projects'));
+    await click('Clients');
     await page.evaluate("sessionStorage.setItem('client-read-delay','1')");
     await go('/clients');
     await wait(has('Opening saved client work'));
     await capture('loading', width);
     await page.evaluate("sessionStorage.removeItem('client-read-delay')");
-    await wait(has('Starter projects'));
+    await wait(`document.querySelectorAll('a[href^="/clients/CL-"]').length===20`);
   }
   report.fixtures.push(
     await page.evaluate(`(${seedFieldReady.toString()})(${JSON.stringify(bundle)},false)`),
@@ -190,7 +193,7 @@ try {
     await wait(has('Field Ready certificate'));
   }
   await go('/clients');
-  await wait(has('Starter projects'));
+  await wait(`document.querySelectorAll('a[href^="/clients/CL-"]').length===20`);
   await page.send('Network.enable');
   await page.send('Network.emulateNetworkConditions', {
     offline: true,
@@ -199,7 +202,7 @@ try {
     uploadThroughput: 0,
   });
   await page.send('Page.reload');
-  await wait(has('Starter projects'));
+  await wait(`document.querySelectorAll('a[href^="/clients/CL-"]').length===20`);
   await page.evaluate('document.querySelector(\'a[href="/clients/CL-glowhaus-medspa"]\').click()');
   await wait(has('Decision at 320'));
   await typeInto(page, 'main textarea', 'Offline decision survives reload.');

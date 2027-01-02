@@ -699,3 +699,9 @@
     min-height: 44px;
   }
 }
+
+@container week (max-width:326px) {
+  .dayPicker {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

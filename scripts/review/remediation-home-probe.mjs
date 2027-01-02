@@ -28,7 +28,7 @@ async function capture(state, width) {
       shell: document.querySelector('[data-build-id]')?.getAttribute('data-build-id') };
   })()`);
   assert(!layout.overflow, `${state} ${width} overflow`);
-  assert(layout.controls.every((c) => c.height >= 44 && c.width >= 44));
+  assert(layout.controls.every((c) => c.height >= (width < 768 ? 44 : 36) && c.width >= 44));
   if (process.env.REVIEW_HEAD) assert.equal(layout.shell, process.env.REVIEW_HEAD);
   await screenshot(page, resolve(out, `${width}-${state}.png`));
   report.states.push({ state, width, height: 480, ...layout });

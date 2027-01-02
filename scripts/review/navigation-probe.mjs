@@ -125,10 +125,10 @@ const state = () =>
     icons:links.every(a=>!!a.querySelector('svg')),behavior:getComputedStyle(s).scrollBehavior,
     build:frame.dataset.buildId,
     territoryNamesFit: [...document.querySelectorAll('[data-territory]')].every(c => {
-      const b=c.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(c.querySelector('[class*="name"]'));
+      const b=c.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(c.querySelector('strong'));
       const r=range.getBoundingClientRect();return r.left>=b.left&&r.right<=b.right;
     }),
-    selectionCueFits: (()=>{const c=document.querySelector('[data-territory][aria-pressed="true"]'),hint=c?.querySelector('[class*="showing"]');if(!hint)return false;
+    selectionCueFits: (()=>{const c=document.querySelector('[data-territory][aria-pressed="true"]'),hint=c?.querySelector('[role=progressbar]');if(!hint||getComputedStyle(c).borderColor==='rgba(0, 0, 0, 0)')return false;
       const b=c.getBoundingClientRect(),r=hint.getBoundingClientRect();return r.left>=b.left&&r.right<=b.right&&r.top>=b.top&&r.bottom<=b.bottom;
     })()};
 })()`);

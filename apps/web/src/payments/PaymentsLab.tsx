@@ -419,7 +419,9 @@ export default function PaymentsLab() {
                 source,
                 target_id: text(d, 'target'),
                 contact_id: text(d, 'contact'),
-                subscription_id: recordKey('subscription-' + text(d, 'id'), catalog.subscriptions),
+                subscription_id:
+                  text(d, 'subscription') ||
+                  recordKey('subscription-' + text(d, 'id'), catalog.subscriptions),
                 outcome: text(d, 'outcome'),
                 reason: text(d, 'reason'),
               })}
@@ -444,6 +446,12 @@ export default function PaymentsLab() {
               {source === 'payment_link' && (
                 <>
                   <Choice label="Customer" name="contact" options={contacts} />
+                  <details>
+                    <summary>Subscription settings</summary>
+                    <Field label="Subscription identifier (optional)">
+                      <Input name="subscription" placeholder="Generated automatically" />
+                    </Field>
+                  </details>
                 </>
               )}
               <Choice
