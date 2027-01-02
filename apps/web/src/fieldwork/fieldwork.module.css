@@ -1,5 +1,6 @@
 .work {
   min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: var(--bl-space-4);
   line-height: 1.6;
@@ -38,8 +39,13 @@
 }
 .field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   min-width: 0;
+}
+.field input[type='file'] {
+  min-width: 0;
+  width: 100%;
 }
 .field textarea {
   resize: vertical;
@@ -63,6 +69,7 @@
   padding-right: 0.5rem;
 }
 .screenshot {
+  min-width: 0;
   border-bottom: 1px solid var(--bl-color-border);
   padding-bottom: 1rem;
 }
@@ -73,6 +80,7 @@
   align-items: center;
 }
 .asset img {
+  min-width: 0;
   width: 100%;
   max-height: 20rem;
   object-fit: contain;

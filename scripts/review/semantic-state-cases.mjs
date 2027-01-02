@@ -23,7 +23,10 @@ const EMPTY = {
   reporting: ['Nothing to report on.', 'Empty operating report does not invent rates'],
   conversations: ['No messages yet.', 'Empty simulated inbox'],
   'client-detail': ['No relationship notes yet.', 'Empty fictional relationship journal'],
-  'project-detail': ['No eligible result yet.', 'Project has no eligible submitted results'],
+  'project-detail': [
+    'A completed result is required.',
+    'Project has no eligible submitted results',
+  ],
   portfolio: ['Your archive starts with the work.', 'Empty saved-work archive'],
   'portfolio-item': [
     'This project has no assembled work on this device.',
@@ -109,7 +112,7 @@ export async function runSemanticStates({
         : `[...document.querySelectorAll('main button,main a')].find(e=>e.textContent.trim()===${JSON.stringify(wanted)})`;
     await wait(
       `(() => {const e=${expression};return !!e&&!e.disabled&&e.getClientRects().length>0})()`,
-      'Native action ready',
+      `Native action ready: ${wanted}`,
     );
     await click(page, wanted);
   };
@@ -287,6 +290,7 @@ export async function runSemanticStates({
       await activate('[data-testid="start-first-step"]');
       outcome = "!!document.querySelector('[data-testid=timing]')";
     } else if (name === 'payments') {
+      await activate('form[data-operation="PRODUCT_SAVED"] details > summary');
       await enter('main form input[name="id"]', 'exact-state-product');
       await enter('main form input[name="name"]', 'Controlled training product');
       await activate('Save product');
@@ -456,7 +460,11 @@ export async function runSemanticStates({
   await wait(has('10 / 10'), 'Scored answers displayed');
   await go(career);
   await wait(has('Diagnostic complete'), 'Assessment status after reload');
-  await activate('Diagnostic');
+  await activate('Practice');
+  await wait(
+    `document.querySelector('button[data-page="5"]')?.getAttribute('aria-pressed')==='true'`,
+    'Practice opens Diagnostic',
+  );
   await wait(has('10 / 10'), 'Original diagnostic restored');
   assert(
     await page.evaluate(

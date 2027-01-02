@@ -103,7 +103,7 @@ async function buildConsultationFunnel() {
 describe('FUN-001: the Lab opens on the shared account and holds the eight capabilities', () => {
   it('shows the account it works in, and no gamification', async () => {
     await openLab();
-    expect(screen.getByText('Glowhaus · traffic with nowhere to land')).toBeInTheDocument();
+    expect(screen.getByText('Glowhaus, traffic with nowhere to land')).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(GAMIFICATION);
   });
 
